@@ -15,7 +15,7 @@ npm run build    # type-check + static build to dist/
 ## Content
 
 - All text lives in `src/data/content.ts`, taken from the CV and LinkedIn profile.
-- Robotics videos and images (`/robotics/` page) are the original, uncompressed files from [robotics-and-ai](https://github.com/falgunsinha/robotics-and-ai), in `public/media/robotics/`.
+- Robotics videos and images (collapsed "Robotics & AI" section under Projects) are the original, uncompressed files from [robotics-and-ai](https://github.com/falgunsinha/robotics-and-ai), in `public/media/robotics/`.
 - The CV linked in the navigation is `public/Falgun_cv.pdf`.
 
 ## Deploy

@@ -16,7 +16,7 @@ if (!reduced) {
   gsap.ticker.lagSmoothing(0);
 }
 
-// In-page anchors glide through Lenis.
+// Anchor links go through Lenis so they glide.
 document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href')!;
@@ -24,33 +24,22 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
     if (!el) return;
     e.preventDefault();
     document.getElementById('mobile-menu')?.classList.add('hidden');
-    if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -64, duration: 1.1 });
+    if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -72, duration: 1.2 });
     else (el as HTMLElement).scrollIntoView();
     history.replaceState(null, '', id);
   });
 });
 
-// Arriving from another page with a hash (e.g. /robotics -> /#projects).
-if (location.hash && lenis) {
-  const target = document.querySelector(location.hash);
-  if (target) window.addEventListener('load', () => lenis!.scrollTo(target as HTMLElement, { offset: -64, immediate: true }));
-}
-
-// ---- Nav turns solid (white) after the hero ----
+// ---- Nav: solid background after hero ----
 const nav = document.getElementById('site-nav');
-const hero = document.getElementById('hero');
-if (nav && hero) {
-  ScrollTrigger.create({
-    trigger: hero,
-    start: 'bottom top+=64',
-    onToggle: (self) => nav.classList.toggle('nav-solid', self.isActive),
-    end: 'max',
-  });
-}
+ScrollTrigger.create({
+  start: () => window.innerHeight * 0.75,
+  onToggle: (self) => nav?.classList.toggle('nav-solid', self.isActive),
+});
 
 if (!reduced) {
+  // ---- Hero headline: split into lines/words and rise in ----
   document.fonts.ready.then(() => {
-    // Hero headline: words rise in once.
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       let played = false;
       SplitText.create(el, {
@@ -60,12 +49,18 @@ if (!reduced) {
         onSplit: (self) => {
           if (played) return;
           played = true;
-          return gsap.from(self.words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.025, delay: 0.1 });
+          return gsap.from(self.words, {
+            yPercent: 110,
+            duration: 1.1,
+            ease: 'expo.out',
+            stagger: 0.05,
+            delay: el.dataset.delay ? Number(el.dataset.delay) : 0.15,
+          });
         },
       });
     });
 
-    // Section headings: line reveal on scroll.
+    // Section headings: per-line reveal on scroll
     document.querySelectorAll<HTMLElement>('[data-split-scroll]').forEach((el) => {
       let played = false;
       SplitText.create(el, {
@@ -80,19 +75,35 @@ if (!reduced) {
             duration: 1,
             ease: 'expo.out',
             stagger: 0.08,
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
           });
         },
       });
     });
   });
 
-  gsap.from('[data-hero-fade]', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.35 });
+  gsap.from('[data-hero-fade]', { opacity: 0, y: 18, duration: 1, ease: 'power3.out', stagger: 0.1, delay: 0.6 });
 
+  // ---- Generic reveals, batched for performance ----
   ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%',
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, overwrite: true }),
+    start: 'top 88%',
+    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, overwrite: true }),
   });
+
+  // ---- Parallax media ----
+  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+    gsap.fromTo(el, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el.parentElement, scrub: true } });
+  });
+
+  // ---- Logo marquee ----
+  const track = document.querySelector<HTMLElement>('[data-marquee]');
+  if (track) gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+
+  // ---- Timeline progress line ----
+  const line = document.querySelector('[data-timeline-line]');
+  if (line) {
+    gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '#experience-list', start: 'top 70%', end: 'bottom 70%', scrub: true } });
+  }
 } else {
   document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
     el.style.opacity = '1';
@@ -103,29 +114,43 @@ if (!reduced) {
 // ---- Count-up stats ----
 document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
   const end = Number(el.dataset.count);
+  const decimals = Number(el.dataset.decimals ?? 0);
   const obj = { v: reduced ? end : 0 };
-  const render = () => (el.textContent = String(Math.round(obj.v)));
+  const render = () => (el.textContent = obj.v.toFixed(decimals));
   render();
-  if (!reduced) gsap.to(obj, { v: end, duration: 1.6, ease: 'power2.out', delay: 0.6, onUpdate: render });
+  if (reduced) return;
+  gsap.to(obj, { v: end, duration: 2, ease: 'power2.out', delay: 0.9, onUpdate: render });
 });
 
-// ---- Robotics page: tabs ----
-const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
-tabs.forEach((tab) =>
-  tab.addEventListener('click', () => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== tab.dataset.tab));
-    document.querySelectorAll<HTMLVideoElement>('video[data-hover-play]').forEach((v) => v.pause());
+// ---- Videos: play only while visible ----
+const io = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) {
+        if (v.preload === 'none') v.preload = 'auto';
+        if (!reduced) v.play().catch(() => {});
+      } else v.pause();
+    });
+  },
+  { threshold: 0.25 },
+);
+document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => io.observe(v));
+
+// ---- Robotics filter ----
+const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+filters.forEach((btn) =>
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter!;
+    filters.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((card) => {
+      const show = f === 'All' || card.dataset.group === f;
+      card.classList.toggle('hidden', !show);
+    });
     ScrollTrigger.refresh();
+    if (!reduced) gsap.fromTo('[data-group]:not(.hidden)', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.03 });
   }),
 );
-
-// ---- Robotics page: videos play only on hover ----
-document.querySelectorAll<HTMLVideoElement>('video[data-hover-play]').forEach((v) => {
-  const card = v.closest('button') ?? v;
-  card.addEventListener('mouseenter', () => v.play().catch(() => {}));
-  card.addEventListener('mouseleave', () => v.pause());
-});
 
 // ---- Lightbox ----
 const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
@@ -135,10 +160,9 @@ document.querySelectorAll<HTMLElement>('[data-lightbox]').forEach((card) =>
   card.addEventListener('click', () => {
     if (!dlg || !slot || !cap) return;
     const src = card.dataset.lightbox!;
-    card.querySelector('video')?.pause();
     slot.innerHTML = src.endsWith('.mp4')
-      ? `<video src="${src}" controls autoplay muted loop playsinline class="max-h-[80vh] w-full bg-black"></video>`
-      : `<img src="${src}" alt="" class="max-h-[80vh] w-full object-contain bg-white" />`;
+      ? `<video src="${src}" controls autoplay muted loop playsinline class="max-h-[78vh] w-full rounded-xl bg-black"></video>`
+      : `<img src="${src}" alt="" class="max-h-[80vh] w-full rounded-xl object-contain bg-white" />`;
     cap.textContent = card.dataset.title ?? '';
     lenis?.stop();
     dlg.showModal();
@@ -153,10 +177,31 @@ dlg?.addEventListener('click', (e) => {
 });
 
 // ---- Mobile menu ----
-const toggle = document.getElementById('menu-toggle');
-toggle?.addEventListener('click', () => {
-  const menu = document.getElementById('mobile-menu');
-  menu?.classList.toggle('hidden');
-  toggle.setAttribute('aria-expanded', String(!menu?.classList.contains('hidden')));
-  nav?.classList.add('nav-solid');
+document.getElementById('menu-toggle')?.addEventListener('click', () => {
+  document.getElementById('mobile-menu')?.classList.toggle('hidden');
+});
+
+// ---- Robotics tiles: videos play only while hovered ----
+document.querySelectorAll<HTMLVideoElement>('video[data-hover-play]').forEach((v) => {
+  const tile = v.closest('button') ?? v;
+  tile.addEventListener('mouseenter', () => v.play().catch(() => {}));
+  tile.addEventListener('mouseleave', () => v.pause());
+  tile.addEventListener('click', () => v.pause());
+});
+// Opening the collapsed robotics section changes page height.
+// Media inside it only loads once it is opened.
+const robo = document.getElementById('robotics') as HTMLDetailsElement | null;
+robo?.addEventListener('toggle', () => {
+  if (robo.open) {
+    robo.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => {
+      v.poster = v.dataset.poster!;
+      v.src = v.dataset.src!;
+      v.removeAttribute('data-poster');
+    });
+    robo.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((i) => {
+      i.src = i.dataset.src!;
+      i.removeAttribute('data-src');
+    });
+  }
+  ScrollTrigger.refresh();
 });

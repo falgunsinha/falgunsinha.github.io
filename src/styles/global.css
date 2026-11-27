@@ -1,22 +1,23 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource/cormorant-garamond/400.css';
-@import '@fontsource/cormorant-garamond/500.css';
-@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 @theme {
-  --font-serif: 'Cormorant Garamond', 'Times New Roman', Times, serif;
-  --font-sans: 'Inter Variable', Helvetica, Arial, sans-serif;
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  --color-paper: #ffffff;
-  --color-paper-2: #f6f6f6;
-  --color-ink: #1d1d1f;
-  --color-ink-soft: #5f5f62;
-  --color-mute: #8d8d8e;
-  --color-line: #e3e3e3;
+  --color-paper: #f6f3ea;
+  --color-paper-2: #efeadc;
+  --color-ink: #1b1813;
+  --color-ink-soft: #5b544a;
+  --color-line: #ddd5c3;
   --color-night: #0c0f1d;
   --color-night-2: #151a2e;
   --color-accent: #4f46e5;
+  --color-accent-strong: #4338ca;
+  --color-accent-soft: #ecebfe;
   --color-accent-ring: #c7c3fb;
   --color-amber: #f5b971;
 }
@@ -30,42 +31,54 @@
   }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  body { font-family: var(--font-sans); letter-spacing: -0.01em; }
-  ::selection { background: var(--color-ink); color: #fff; }
-  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
-  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  body { font-family: var(--font-sans); }
+  ::selection { background: var(--color-accent-ring); color: var(--color-ink); }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 480; font-variation-settings: 'SOFT' 50, 'opsz' 96; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
 }
 
 @layer components {
-  .label {
-    font-family: var(--font-sans);
+  .eyebrow {
+    font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
   }
-  .container-x { width: min(1280px, 100% - 2.5rem); margin-inline: auto; }
+  .container-x { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
+  .dash-under {
+    background-image: linear-gradient(to right, currentColor 50%, transparent 50%);
+    background-size: 10px 1.5px;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    padding-bottom: 0.35em;
+  }
+  .card {
+    background: rgb(255 255 255 / 0.55);
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    transition: transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--color-accent-ring); box-shadow: 0 20px 40px -24px rgb(27 24 19 / 0.35); }
+  .pill {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--color-line); border-radius: 999px;
+    padding: 0.2rem 0.65rem; font-size: 0.75rem; color: var(--color-ink-soft);
+    background: rgb(255 255 255 / 0.6);
+  }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-    padding: 0.85rem 1.6rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    border: 1px solid currentColor; transition: background 0.25s, color 0.25s, border-color 0.25s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border-radius: 999px; padding: 0.8rem 1.35rem; font-size: 0.95rem; font-weight: 500;
+    transition: transform 0.25s, background 0.25s, color 0.25s, border-color 0.25s;
   }
-  .btn-light { background: #fff; color: var(--color-ink); border-color: #fff; }
-  .btn-light:hover { background: transparent; color: #fff; }
-  .btn-outline-light { color: #fff; border-color: rgb(255 255 255 / 0.5); }
-  .btn-outline-light:hover { background: #fff; color: var(--color-ink); border-color: #fff; }
-  .btn-dark { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
-  .btn-dark:hover { background: transparent; color: var(--color-ink); }
-  .tag {
-    display: inline-block; background: var(--color-ink); color: #fff;
-    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.45rem;
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--color-accent); color: #fff; }
+  .btn-primary:hover { background: var(--color-accent-strong); }
+  .btn-ghost { border: 1px solid rgb(255 255 255 / 0.35); color: #fff; background: rgb(255 255 255 / 0.06); backdrop-filter: blur(8px); }
+  .btn-ghost:hover { background: rgb(255 255 255 / 0.14); }
+  .grain::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .link-u {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
-    transition: background-size 0.35s ease;
-  }
-  .link-u:hover { background-size: 100% 1px; }
   .grid-sky {
     background-image:
       linear-gradient(rgb(139 133 255 / 0.07) 1px, transparent 1px),
@@ -73,14 +86,10 @@
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse at 70% 40%, #000 30%, transparent 75%);
   }
-  .grain { position: relative; }
-  .grain::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
 }
 
-html.js [data-reveal] { opacity: 0; transform: translateY(24px); }
+/* Reveal defaults: only hide when JS is on (html.js). */
+html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] { opacity: 1; transform: none; }
 }

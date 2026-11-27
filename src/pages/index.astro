@@ -1,61 +1,101 @@
 ---
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
-import ThesisArt from '../components/ThesisArt.astro';
+import Icon from '../components/Icon.astro';
 import HeroScene from '../components/HeroScene.tsx';
 import {
-  profile, stats, about, experience, thesis, projects, education,
-  certifications, courses, achievements, capabilities, roboticsIntro,
+  profile, stats, about, experience, thesis, projects, education, certifications, courses,
+  achievements, capabilities, robotics, roboticsIntro, roboticsRepo,
 } from '../data/content';
 
 const base = import.meta.env.BASE_URL;
+const m = (p: string) => `${base}${p}`;
+const rob = (f: string) => m(`media/robotics/${f}`);
+const poster = (f: string) => rob(f.replace(/\.mp4$/, '.poster.jpg'));
+const cv = m(profile.cv);
+
+const nav = [
+  ['Experience', '#experience'],
+  ['Projects', '#projects'],
+  ['Credentials', '#credentials'],
+  ['Capabilities', '#capabilities'],
+];
+const capIcons = ['compass', 'spark', 'code', 'loop', 'lang'];
+const allProjects = [thesis, ...projects];
+const groups = ['Humanoid', 'Manipulator'] as const;
+const nVideos = robotics.filter((r) => r.type === 'video').length;
+const nImages = robotics.length - nVideos;
+const year = new Date().getFullYear();
 ---
-<Base title={`${profile.name} — AI Product Manager / Product Owner`} description={profile.summary}>
+<Base title={`${profile.name} — AI Product Manager`} description={profile.summary}>
+  <!-- ============ NAV ============ -->
+  <nav id="site-nav" class="group fixed inset-x-0 top-0 z-50 transition-colors duration-500 [&.nav-solid]:border-b [&.nav-solid]:border-line [&.nav-solid]:bg-paper/85 [&.nav-solid]:backdrop-blur-xl">
+    <div class="container-x flex h-16 items-center justify-between">
+      <a href="#top" class="font-serif text-lg leading-none text-white group-[.nav-solid]:text-ink">
+        Falgun<br class="hidden sm:block" /> Sinha
+      </a>
+      <ul class="hidden items-center gap-8 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-white/80 group-[.nav-solid]:text-ink-soft lg:flex">
+        {nav.map(([l, h]) => <li><a href={h} class="transition hover:text-white group-[.nav-solid]:hover:text-ink">{l}</a></li>)}
+      </ul>
+      <div class="flex items-center gap-3">
+        <a href={cv} target="_blank" rel="noopener" class="btn btn-primary !px-5 !py-2 text-[0.78rem] font-medium uppercase tracking-[0.14em]">CV</a>
+        <button id="menu-toggle" class="text-white group-[.nav-solid]:text-ink lg:hidden" aria-label="Open menu">
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden border-t border-line bg-paper lg:hidden">
+      <ul class="container-x flex flex-col py-4 text-sm uppercase tracking-[0.14em] text-ink">
+        {nav.map(([l, h]) => <li><a href={h} class="block py-2">{l}</a></li>)}
+        <li><a href={cv} target="_blank" rel="noopener" class="block py-2">CV</a></li>
+      </ul>
+    </div>
+  </nav>
+
   <main id="top">
     <!-- ============ HERO (fits one screen) ============ -->
     <section id="hero" class="grain relative isolate overflow-hidden bg-night text-white">
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_30%,#2a2470_0%,#151a2e_45%,#0c0f1d_75%)]"></div>
       <div class="grid-sky absolute inset-0 -z-10"></div>
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_110%,rgba(245,185,113,.22),transparent_55%)]"></div>
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_110%,rgba(245,185,113,.28),transparent_55%)]"></div>
       <div class="absolute inset-0 -z-10"><HeroScene client:only="react" targetId="hero" /></div>
 
-      <div class="container-x flex min-h-[100svh] flex-col justify-center pt-20 pb-6 lg:h-[100svh] lg:max-h-[960px] lg:min-h-[640px]">
-        <div class="grid items-center gap-5 lg:grid-cols-[1fr_auto] lg:gap-16">
-          <div class="order-2 lg:order-1">
-            <p class="label mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-white/70" data-hero-fade>
-              <span class="inline-block size-1.5 rounded-full bg-amber"></span>
-              {profile.location} · {profile.openTo}
-            </p>
-            <h1 class="max-w-3xl text-[1.65rem] leading-[1.1] sm:text-[2.5rem] xl:text-[3rem]" data-split>
-              {profile.tagline}
-            </h1>
-            <p class="mt-5 max-w-3xl text-sm font-medium text-white/80" data-hero-fade>
-              {profile.headlineRoles.map((r, i) => <>{i > 0 && <span class="mx-2 text-white/35">|</span>}{r}</>)}
-            </p>
-            <p class="mt-5 hidden max-w-2xl text-[0.95rem] leading-relaxed text-white/65 md:block" data-hero-fade>{profile.summary}</p>
-            <div class="mt-7 flex flex-wrap gap-3" data-hero-fade>
-              <a href="#experience" class="btn btn-light">Experience</a>
-              <a href={`${base}${profile.cv}`} target="_blank" rel="noopener" class="btn btn-outline-light">Download CV</a>
-            </div>
-          </div>
-          <figure class="order-1 lg:order-2" data-hero-fade>
+      <div class="container-x flex min-h-[100svh] flex-col justify-center pt-20 pb-6 lg:h-[100svh] lg:max-h-[940px] lg:min-h-[620px]">
+        <div class="max-w-3xl">
+          <div class="mb-6 flex items-center gap-5" data-hero-fade>
             <img
-              src={`${base}media/falgun.jpg`}
+              src={m('media/falgun.jpg')}
               alt={`Portrait of ${profile.name}`}
               width="1280" height="1328"
-              class="w-24 border border-white/15 sm:w-40 lg:w-64 xl:w-72"
+              class="w-20 shrink-0 rounded-2xl border border-white/15 sm:w-28 lg:w-32"
               fetchpriority="high" decoding="async"
             />
-          </figure>
+            <div>
+              <p class="font-serif text-2xl sm:text-3xl">{profile.name}</p>
+              <p class="eyebrow mt-2 flex items-start gap-2.5 leading-relaxed text-white/70">
+                <span class="mt-[0.45em] inline-block size-1.5 shrink-0 rounded-full bg-amber shadow-[0_0_12px_#f5b971]"></span>
+                <span>{profile.location} · {profile.openTo}</span>
+              </p>
+            </div>
+          </div>
+          <h1 class="text-[2rem] leading-[1.05] tracking-[-0.02em] sm:text-5xl lg:text-[3.4rem]" data-split>
+            {profile.tagline}
+          </h1>
+          <p class="eyebrow mt-5 leading-relaxed text-white/65" data-hero-fade>{profile.headlineRoles.join('  ·  ')}</p>
+          <p class="mt-5 hidden max-w-2xl text-[0.95rem] leading-relaxed text-white/70 md:[@media(min-height:860px)]:block" data-hero-fade>{profile.summary}</p>
+          <div class="mt-7 flex flex-wrap gap-3" data-hero-fade>
+            <a href="#experience" class="btn btn-primary">Experience <Icon name="arrow" class="size-4" /></a>
+            <a href={cv} target="_blank" rel="noopener" class="btn btn-ghost">Download CV</a>
+          </div>
         </div>
 
-        <dl class="mt-7 grid grid-cols-3 md:mt-10 gap-4 border-t border-white/15 pt-6">
+        <dl class="mt-9 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 md:mt-11">
           {stats.map((s) => (
             <div data-hero-fade>
-              <dd class="font-serif text-4xl leading-none [font-variant-numeric:lining-nums] sm:text-5xl">
+              <dd class="font-serif text-4xl leading-none md:text-5xl">
                 <span data-count={s.value}>{s.value}</span>{s.suffix}
               </dd>
-              <dt class="label mt-2 text-[0.65rem] text-white/60 sm:text-xs">{s.label}</dt>
+              <dt class="mt-2 text-xs text-white/60 sm:text-sm">{s.label}</dt>
             </div>
           ))}
         </dl>
@@ -63,37 +103,44 @@ const base = import.meta.env.BASE_URL;
     </section>
 
     <!-- ============ ABOUT ============ -->
-    <section id="about" class="py-20 md:py-28">
-      <div class="container-x grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+    <section id="about" class="py-24 md:py-32">
+      <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <p class="label mb-5 text-mute" data-reveal>About</p>
-          <h2 class="text-4xl leading-[1.1] md:text-5xl" data-split-scroll>{about.lead}</h2>
+          <p class="eyebrow mb-5 text-accent" data-reveal>About</p>
+          <h2 class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-split-scroll>{about.lead}</h2>
           <ul class="mt-8 flex flex-wrap gap-2" data-reveal>
-            {about.focus.map((f) => <li class="tag">{f}</li>)}
+            {about.focus.map((f) => <li class="rounded-full border border-accent-ring bg-accent-soft px-3.5 py-1.5 text-sm font-medium text-accent-strong">{f}</li>)}
           </ul>
         </div>
-        <div class="space-y-5 leading-relaxed text-ink-soft lg:pt-10">
+        <div class="space-y-5 text-lg leading-relaxed text-ink-soft lg:pt-10">
           {about.paragraphs.map((p) => <p data-reveal>{p}</p>)}
         </div>
       </div>
     </section>
 
     <!-- ============ 01 EXPERIENCE ============ -->
-    <section id="experience" class="bg-paper-2 py-20 md:py-28">
+    <section id="experience" class="border-t border-line bg-paper-2/60 py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="01" title="Experience" />
-        <ol>
-          {experience.map((j) => (
-            <li class="grid gap-4 border-b border-line py-8 md:grid-cols-[180px_1fr_1.6fr] md:gap-10" data-reveal>
-              <p class="label text-mute">{j.period}</p>
-              <div>
-                <h3 class="text-3xl leading-tight">{j.company}</h3>
-                <p class="mt-1 text-sm font-semibold">{j.role}</p>
-                <p class="mt-1 text-sm text-mute">{j.place}</p>
-              </div>
-              <ul class="space-y-2 text-ink-soft">
-                {j.points.map((p) => <li class="flex gap-3"><span class="mt-[0.7em] h-px w-3 shrink-0 bg-ink/40"></span>{p}</li>)}
-              </ul>
+        <ol id="experience-list" class="relative space-y-6 md:pl-14">
+          <span class="absolute left-[11px] top-2 hidden h-[calc(100%-1rem)] w-px bg-line md:block"></span>
+          <span class="absolute left-[11px] top-2 hidden h-[calc(100%-1rem)] w-px origin-top bg-accent md:block" data-timeline-line></span>
+          {experience.map((j, i) => (
+            <li class="relative" data-reveal>
+              <span class="absolute -left-14 top-8 hidden size-[23px] place-items-center rounded-full border border-line bg-paper md:grid">
+                <span class:list={['size-2 rounded-full', i === 0 ? 'bg-amber' : 'bg-accent']}></span>
+              </span>
+              <article class="card grid gap-6 p-6 md:grid-cols-[1fr_1.6fr] md:p-8">
+                <div>
+                  <p class="eyebrow text-ink-soft">{j.period}</p>
+                  <h3 class="mt-3 text-2xl md:text-3xl">{j.company}</h3>
+                  <p class="mt-1 font-medium">{j.role}</p>
+                  <p class="mt-1 flex items-center gap-1 text-sm text-ink-soft"><Icon name="pin" class="size-3.5" />{j.place}</p>
+                </div>
+                <ul class="space-y-2.5 text-ink-soft">
+                  {j.points.map((p) => <li class="flex gap-3"><span class="mt-2.5 h-px w-3 shrink-0 bg-ink/40"></span>{p}</li>)}
+                </ul>
+              </article>
             </li>
           ))}
         </ol>
@@ -101,98 +148,128 @@ const base = import.meta.env.BASE_URL;
     </section>
 
     <!-- ============ 02 PROJECTS ============ -->
-    <section id="projects" class="py-20 md:py-28">
+    <section id="projects" class="py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="02" title="Projects" />
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {allProjects.map((p) => {
+            const img = 'image' in p ? (p.image as string) : null;
+            return (
+              <article class:list={['card group flex flex-col overflow-hidden', img && 'md:col-span-2 md:grid md:grid-cols-[1.15fr_1fr] lg:col-span-3']} data-reveal>
+                {img && (
+                  <div class="aspect-[16/9] overflow-hidden border-b border-line bg-night md:aspect-auto md:border-b-0 md:border-r">
+                    <img src={m(img)} alt="DDQN + RRT decision making and motion planning" loading="lazy" class="h-full w-full object-cover object-left-top transition duration-700 group-hover:scale-[1.03]" />
+                  </div>
+                )}
+                <div class="flex flex-1 flex-col p-7">
+                  <p class="eyebrow text-ink-soft">{p.period}</p>
+                  <h3 class="mt-3 text-2xl md:text-3xl">{p.title}</h3>
+                  <ul class="mt-4 space-y-2.5 text-ink-soft">
+                    {p.points.map((t) => <li class="flex gap-3"><span class="mt-2.5 h-px w-3 shrink-0 bg-ink/40"></span>{t}</li>)}
+                  </ul>
+                  {p.repo && (
+                    <a href={p.repo} target="_blank" rel="noopener" class="mt-auto inline-flex items-center gap-2 self-start pt-6 text-sm font-medium hover:text-accent">
+                      <Icon name="github" class="size-4" /> View on GitHub <Icon name="ext" class="size-3.5" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
 
-        <article class="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12" data-reveal>
-          <a href={thesis.repo} target="_blank" rel="noopener" class="group relative block aspect-video overflow-hidden bg-night">
-            <div class="h-full w-full transition duration-700 group-hover:scale-[1.03]"><ThesisArt /></div>
-            <span class="tag absolute left-4 top-4 !bg-white !text-ink">Selected project</span>
-          </a>
-          <div class="flex flex-col">
-            <p class="label text-mute">{thesis.period}</p>
-            <h3 class="mt-3 text-4xl leading-tight">{thesis.title}</h3>
-            <ul class="mt-6 space-y-2.5 text-ink-soft">
-              {thesis.points.map((p) => <li class="flex gap-3"><span class="mt-[0.7em] h-px w-3 shrink-0 bg-ink/40"></span>{p}</li>)}
-            </ul>
-            <a href={thesis.repo} target="_blank" rel="noopener" class="btn btn-dark mt-8 self-start">View on GitHub</a>
+        <!-- Robotics & AI: kept minimal, collapsed by default -->
+        <details id="robotics" class="group/rob mt-10 border-t border-line pt-6" data-reveal>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-ink-soft hover:text-ink">
+            <span>
+              <span class="eyebrow">Robotics & AI</span>
+              <span class="ml-3 text-sm">{nVideos} videos · {nImages} images</span>
+            </span>
+            <span class="text-lg leading-none transition group-open/rob:rotate-45">+</span>
+          </summary>
+          <div class="pt-6">
+            <p class="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
+              <span>{roboticsIntro}</span>
+              <a href={roboticsRepo} target="_blank" rel="noopener" class="underline decoration-line underline-offset-4 hover:text-accent">github.com/falgunsinha/robotics-and-ai</a>
+            </p>
+            <div class="mb-5 flex gap-2" role="group" aria-label="Robot type">
+              {groups.map((g, i) => (
+                <button data-filter={g} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border border-line px-4 py-1.5 text-sm text-ink-soft transition hover:border-ink/40 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+                  {g} <span class="ml-1 opacity-60">{robotics.filter((r) => r.group === g).length}</span>
+                </button>
+              ))}
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {robotics.map((r) => (
+                <button type="button" data-group={r.group} data-lightbox={rob(r.file)} data-title={r.title} class:list={['group/tile text-left', r.group !== 'Humanoid' && 'hidden']}>
+                  <div class="relative aspect-video overflow-hidden rounded-xl border border-line bg-paper-2">
+                    {r.type === 'video' ? (
+                      <video data-src={rob(r.file)} data-poster={poster(r.file)} muted loop playsinline preload="none" data-hover-play class="absolute inset-0 h-full w-full object-cover" aria-label={r.title}></video>
+                    ) : (
+                      <img data-src={rob(r.file)} alt={r.title} class="absolute inset-0 h-full w-full bg-white object-contain" />
+                    )}
+                  </div>
+                  <p class="mt-2 text-xs text-ink-soft group-hover/tile:text-ink">{r.title}</p>
+                </button>
+              ))}
+            </div>
           </div>
-        </article>
+        </details>
 
-        <div class="mt-16 grid gap-px border border-line bg-line md:grid-cols-3">
-          {projects.map((p) => (
-            <a href={p.repo} target="_blank" rel="noopener" class="group flex flex-col bg-white p-7 transition hover:bg-paper-2" data-reveal>
-              <p class="label text-mute">{p.period}</p>
-              <h3 class="mt-3 text-3xl leading-tight">{p.title}</h3>
-              <ul class="mt-4 space-y-2 text-sm leading-relaxed text-ink-soft">
-                {p.points.map((t) => <li>{t}</li>)}
-              </ul>
-              <span class="label link-u mt-auto self-start pt-6">GitHub →</span>
-            </a>
-          ))}
-        </div>
-
-        <div class="mt-10 flex flex-wrap items-center justify-between gap-4 text-sm text-mute" data-reveal>
-          <a href={`${base}robotics/`} class="link-u" title={roboticsIntro}>Robotics & AI — videos and images</a>
-          <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener" class="link-u">All repositories on GitHub</a>
-        </div>
+        <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener" class="btn mt-10 border border-ink/15 hover:border-accent hover:text-accent" data-reveal>
+          <Icon name="github" class="size-4" /> All repositories on GitHub
+        </a>
       </div>
     </section>
 
     <!-- ============ 03 CREDENTIALS ============ -->
-    <section id="credentials" class="bg-paper-2 py-20 md:py-28">
+    <section id="credentials" class="border-t border-line bg-paper-2/60 py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="03" title="Credentials" />
-
-        <h3 class="label mb-2 text-mute" data-reveal>Education</h3>
-        <ul class="mb-16">
+        <div class="grid gap-5 md:grid-cols-2">
           {education.map((e) => (
-            <li class="grid gap-3 border-b border-line py-7 md:grid-cols-[180px_1fr_1.4fr] md:gap-10" data-reveal>
-              <p class="label text-mute">{e.period}</p>
-              <div>
-                <p class="font-serif text-2xl leading-snug">{e.degree}</p>
-                <p class="mt-1 text-sm font-semibold">{e.school}</p>
-              </div>
-              <div class="space-y-2 text-sm leading-relaxed text-ink-soft">{e.lines.map((l) => <p>{l}</p>)}</div>
-            </li>
+            <article class="card p-8" data-reveal>
+              <p class="eyebrow text-ink-soft">{e.period}</p>
+              <h3 class="mt-3 text-2xl">{e.degree}</h3>
+              <p class="mt-1 font-medium">{e.school}</p>
+              <div class="mt-4 space-y-2 text-sm leading-relaxed text-ink-soft">{e.lines.map((l) => <p>{l}</p>)}</div>
+            </article>
           ))}
-        </ul>
-
-        <div class="grid gap-14 lg:grid-cols-2">
+        </div>
+        <div class="mt-14 grid gap-12 lg:grid-cols-2">
           <div>
-            <h3 class="label mb-2 text-mute" data-reveal>Licenses & certifications</h3>
+            <h3 class="eyebrow mb-4 text-accent" data-reveal>Licenses & certifications</h3>
             <ul>
               {certifications.map((c) => (
-                <li class="flex items-baseline justify-between gap-6 border-b border-line py-4" data-reveal>
+                <li class="flex items-baseline justify-between gap-6 border-t border-line py-4" data-reveal>
                   <span>
-                    {c.url ? <a href={c.url} target="_blank" rel="noopener" class="link-u font-medium">{c.name}</a> : <span class="font-medium">{c.name}</span>}
-                    <span class="block text-sm text-mute">{c.by}</span>
+                    {c.url ? <a href={c.url} target="_blank" rel="noopener" class="font-medium underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent">{c.name}</a> : <span class="font-medium">{c.name}</span>}
+                    <span class="block text-sm text-ink-soft">{c.by}</span>
                   </span>
-                  <span class="shrink-0 text-sm text-mute">{c.date}</span>
+                  <span class="shrink-0 font-mono text-sm text-ink-soft">{c.date}</span>
                 </li>
               ))}
             </ul>
-            <h3 class="label mb-2 mt-10 text-mute" data-reveal>Courses</h3>
+            <h3 class="eyebrow mb-4 mt-10 text-accent" data-reveal>Courses</h3>
             <ul>
               {courses.map((c) => (
-                <li class="border-b border-line py-4" data-reveal>
+                <li class="border-t border-line py-4" data-reveal>
                   <span class="font-medium">{c.name}</span>
-                  <span class="block text-sm text-mute">{c.by}</span>
+                  <span class="block text-sm text-ink-soft">{c.by}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 class="label mb-2 text-mute" data-reveal>Recognition & achievements</h3>
-            <ul>
+            <h3 class="eyebrow mb-4 text-accent" data-reveal>Recognition & achievements</h3>
+            <ul class="space-y-4">
               {achievements.map((a) => (
-                <li class="border-b border-line py-5" data-reveal>
-                  <span class="flex items-baseline justify-between gap-4">
-                    <span class="font-serif text-2xl">{a.title}</span>
-                    <span class="text-sm text-mute">{a.year}</span>
+                <li class="card flex gap-5 p-6" data-reveal>
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent"><Icon name="star" class="size-5" /></span>
+                  <span>
+                    <span class="flex items-baseline justify-between gap-4"><span class="font-serif text-xl">{a.title}</span><span class="font-mono text-sm text-ink-soft">{a.year}</span></span>
+                    <span class="mt-1 block text-ink-soft">{a.text}</span>
                   </span>
-                  <span class="mt-1 block text-ink-soft">{a.text}</span>
                 </li>
               ))}
             </ul>
@@ -202,37 +279,76 @@ const base = import.meta.env.BASE_URL;
     </section>
 
     <!-- ============ 04 CAPABILITIES ============ -->
-    <section id="capabilities" class="py-20 md:py-28">
+    <section id="capabilities" class="py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="04" title="Capabilities" />
-        <div class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {capabilities.map((c) => (
-            <article class="bg-white p-6" data-reveal>
-              <h3 class="label">{c.title}</h3>
-              <ul class="mt-4 space-y-2 text-sm leading-relaxed text-ink-soft">{c.items.map((i) => <li>{i}</li>)}</ul>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {capabilities.map((c, i) => (
+            <article class="card p-7" data-reveal>
+              <span class="grid size-11 place-items-center rounded-xl bg-ink text-paper"><Icon name={capIcons[i] ?? 'spark'} class="size-5" /></span>
+              <h3 class="mt-5 text-2xl">{c.title}</h3>
+              <ul class="mt-4 space-y-1.5 text-ink-soft">{c.items.map((x) => <li>{x}</li>)}</ul>
             </article>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- ============ CONTACT ============ -->
-    <section id="contact" class="bg-paper-2 py-20 md:py-24">
+    <!-- ============ 05 CONTACT ============ -->
+    <section id="contact" class="border-t border-line bg-paper-2/60 py-24 md:py-28">
       <div class="container-x">
         <SectionHead num="05" title="Contact" />
-        <div class="grid gap-px border border-line bg-line md:grid-cols-3">
+        <div class="grid gap-5 md:grid-cols-3">
           {[
-            { label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-            { label: 'LinkedIn', value: 'linkedin.com/in/falgun-sinha', href: profile.linkedin },
-            { label: 'GitHub', value: 'github.com/falgunsinha', href: profile.github },
+            { icon: 'mail', label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
+            { icon: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/falgun-sinha', href: profile.linkedin },
+            { icon: 'github', label: 'GitHub', value: 'github.com/falgunsinha', href: profile.github },
           ].map((c) => (
-            <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="group bg-white p-7 transition hover:bg-ink hover:text-white" data-reveal>
-              <span class="label block text-mute group-hover:text-white/60">{c.label}</span>
-              <span class="mt-2 block truncate font-serif text-2xl">{c.value}</span>
+            <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="card group flex items-center gap-5 p-7" data-reveal>
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white transition group-hover:scale-110"><Icon name={c.icon} class="size-5" /></span>
+              <span class="min-w-0">
+                <span class="eyebrow block text-ink-soft">{c.label}</span>
+                <span class="mt-1 block truncate text-lg font-medium group-hover:text-accent">{c.value}</span>
+              </span>
             </a>
           ))}
         </div>
       </div>
     </section>
   </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="bg-ink text-paper/80">
+    <div class="container-x grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div>
+        <p class="font-serif text-3xl text-paper">{profile.name}</p>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-paper/60">{profile.headlineRoles.join(' · ')}</p>
+        <p class="mt-1 text-sm text-paper/60">{profile.location}</p>
+      </div>
+      <div>
+        <p class="eyebrow mb-4 text-paper/50">Explore</p>
+        <ul class="space-y-2 text-sm">{nav.map(([l, h]) => <li><a href={h} class="hover:text-paper">{l}</a></li>)}</ul>
+      </div>
+      <div>
+        <p class="eyebrow mb-4 text-paper/50">Elsewhere</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href={profile.linkedin} target="_blank" rel="noopener" class="hover:text-paper">LinkedIn</a></li>
+          <li><a href={profile.github} target="_blank" rel="noopener" class="hover:text-paper">GitHub</a></li>
+          <li><a href={cv} target="_blank" rel="noopener" class="hover:text-paper">CV (PDF)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-paper/10">
+      <p class="container-x py-6 font-mono text-xs text-paper/45">© {year} {profile.name}</p>
+    </div>
+  </footer>
+
+  <!-- ============ LIGHTBOX ============ -->
+  <dialog id="lightbox" class="m-auto w-[min(1200px,94vw)] bg-transparent p-0 backdrop:bg-night/85 backdrop:backdrop-blur-sm">
+    <div id="lightbox-slot"></div>
+    <div class="mt-3 flex items-center justify-between gap-4 text-white">
+      <p id="lightbox-caption" class="text-sm text-white/80"></p>
+      <form method="dialog"><button class="rounded-full border border-white/30 px-4 py-1.5 text-sm hover:bg-white/10">Close</button></form>
+    </div>
+  </dialog>
 </Base>

@@ -3,15 +3,15 @@
 export const profile = {
   name: 'Falgun Kumar Sinha',
   location: 'Munich, Germany',
-  openTo: 'Open to AI, Machine Learning & Data Product Management roles',
+  openTo: 'Open to AI, machine learning & data product management roles',
   email: 'falgun.sinha@gmail.com',
   linkedin: 'https://www.linkedin.com/in/falgun-sinha/',
   github: 'https://github.com/falgunsinha',
   cv: 'Falgun_cv.pdf',
   // LinkedIn headline
-  headlineRoles: ['AI Product Manager / Product Owner', 'GenAI', 'RAG', 'Agentic Workflow Automation', 'Machine Learning', 'Data & AI'],
+  headlineRoles: ['AI Product Manager', 'GenAI', 'RAG', 'Agents', 'Machine Learning', 'Data & AI'],
   // From the LinkedIn "About" section
-  tagline: 'Helping companies use emerging technologies to build intelligent solutions which are production grade and deliver business value.',
+  tagline: 'AI products that bring business value and transformation.',
   // CV summary
   summary:
     'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi agents, machine learning and data-driven solutions, such as implementation of a RAG-enabled GenAI chatbot. Expert in managing agile development teams.',
@@ -120,8 +120,9 @@ export const experience: Job[] = [
 // CV "Projects" (repos linked where they exist on GitHub)
 export type Project = { title: string; period: string; points: string[]; repo?: string };
 
-export const thesis: Project = {
+export const thesis: Project & { image: string } = {
   title: 'Master Thesis: Multi-agent Reinforcement Learning',
+  image: 'media/thesis.jpg', // frame from robotics-and-ai: DDQN + RRT decision making
   period: '09/2025 – 02/2026',
   points: [
     'Design and development of a heterogeneous multiagent model for pick and place by robots',
