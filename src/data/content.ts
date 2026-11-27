@@ -1,250 +1,257 @@
+// All copy below is taken from the CV (Falgun_cv.pdf) and the LinkedIn profile.
+
 export const profile = {
   name: 'Falgun Kumar Sinha',
-  short: 'Falgun Sinha',
   location: 'Munich, Germany',
+  openTo: 'Open to AI, Machine Learning & Data Product Management roles',
   email: 'falgun.sinha@gmail.com',
   linkedin: 'https://www.linkedin.com/in/falgun-sinha/',
   github: 'https://github.com/falgunsinha',
-  roles: ['AI Product Manager', 'GenAI · RAG · Agents', 'Robotics & Physical AI'],
-  headline: 'AI products that make it to production.',
-  intro:
-    'AI Product Manager with 15 years across technology, AI, data analytics and software engineering — turning LLMs, RAG, multi-agent systems and machine learning into products that deliver business value.',
-  about: [
-    'I work where artificial intelligence, product development and business transformation meet, helping companies use emerging technology to build intelligent solutions that are production grade and pay their way.',
-    'Over 15 years I have brought business and technical thinking together across industrial automation, e-commerce, manufacturing and financial services. Recently I have specialised in LLMs, Generative AI, RAG, multi-agent systems, intelligent automation and robotics.',
-    'I am exploring how LLMs, autonomous agents and orchestration reshape enterprise applications, digital products and decision making.',
-  ],
+  cv: 'Falgun_cv.pdf',
+  // LinkedIn headline
+  headlineRoles: ['AI Product Manager / Product Owner', 'GenAI', 'RAG', 'Agentic Workflow Automation', 'Machine Learning', 'Data & AI'],
+  // From the LinkedIn "About" section
+  tagline: 'Helping companies use emerging technologies to build intelligent solutions which are production grade and deliver business value.',
+  // CV summary
+  summary:
+    'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi agents, machine learning and data-driven solutions, such as implementation of a RAG-enabled GenAI chatbot. Expert in managing agile development teams.',
 };
 
+// Years derived from the experience dates on the CV.
 export const stats = [
-  { value: 15, suffix: '+', label: 'Years in tech, data & AI' },
-  { value: 7, suffix: '', label: 'Companies shipped for' },
-  { value: 88.2, suffix: '%', label: 'Pick success, MARL thesis', decimals: 1 },
-  { value: 79, suffix: 'K', label: 'Employees on automated payroll' },
+  { value: 15, suffix: '+', label: 'Years in tech, AI & Data' },
+  { value: 4, suffix: '+', label: 'Years in Product Management' }, // Capgemini Dec 2018 – Wipro Mar 2023
+  { value: 10, suffix: '+', label: 'Years in Data Analytics' }, // Geodesic Aug 2011 – Capgemini Sep 2022
 ];
 
-export const companies = ['Krones', 'Wipro', 'Capgemini', 'nuFuture Digital', 'Providian', 'Geodesic', 'ICICI Bank'];
-
-export type Job = {
-  company: string;
-  role: string;
-  period: string;
-  place: string;
-  points: string[];
-  result: string;
-  tags: string[];
+// LinkedIn "About"
+export const about = {
+  lead: 'I work at the juncture of Artificial Intelligence, product development and business transformation.',
+  paragraphs: [
+    'For over 15 years, I have brought business and technical thinking together to build the use cases that implement AI products in production. My previous work in AI, product management, machine learning and data analytics included solutions for industrial automation, e-commerce, manufacturing and financial services. More recently, I have specialised in LLMs, Generative AI, RAG, multi-agent systems, intelligent automation and robotics.',
+    'I am enthusiastic about building a strong connection between business and technology, identifying, and implementing innovative solutions that can generate value with AI, translating business requirements into product ideas, setting vision and strategy and working across teams to develop operational and secure products.',
+    'I am currently exploring the impact of LLMs, autonomous AI agents, orchestration and intelligent systems on enterprise applications, digital products, business processes and decision making.',
+  ],
+  focus: ['Generative AI', 'LLMs', 'RAG', 'Multi-Agent Systems', 'Machine Learning', 'Data Analytics'],
 };
 
+export type Job = { company: string; role: string; period: string; place: string; points: string[] };
+
+// CV "Professional experience"
 export const experience: Job[] = [
   {
     company: 'Krones AG',
     role: 'AI Research & Development (Internship & Master Thesis)',
-    period: 'Jun 2025 — Aug 2026',
+    period: '06/2025 – 08/2026',
     place: 'Neutraubling, Germany',
     points: [
-      'Developed robotics and AI solutions comprising kinematic modelling, motion planning and obstacle avoidance.',
-      'Researched and evaluated LLMs, VLMs, VLAs and multi-agent reinforcement learning models for humanoid robots.',
-      'Built simulation for industrial automation and robotics in NVIDIA Isaac Sim and Isaac Lab.',
+      'Development of robotics and AI solutions for robots comprising kinematic modelling, motion planning and obstacle avoidance',
+      'Research and evaluation of LLMs, VLM, VLA and Multi-agent reinforcement learning models for humanoid robots',
+      'Building simulation for industrial automation and robotics using NVIDIA Isaac Sim and Isaac Lab',
     ],
-    result: 'Heterogeneous multi-agent pick-and-place reached 88.2% pick success with GAT + CVD.',
-    tags: ['Isaac Sim', 'Isaac Lab', 'MARL', 'VLA', 'Motion planning'],
   },
   {
-    company: 'Wipro',
+    company: 'Wipro Limited',
     role: 'Product Manager',
-    period: 'Sep 2022 — Mar 2023',
+    period: '09/2022 – 03/2023',
     place: 'Mumbai, India',
     points: [
-      'Created and executed the product roadmap, go-to-market strategy and backlog prioritisation, including user stories.',
-      'Owned development of a RAG-based Generative AI chatbot to automate order support.',
-      'Drove adoption of GenAI capabilities across the customer experience (CX) practice.',
+      'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation, including writing user stories',
+      'Owning the development of RAG based Generative AI chatbot to automate order support',
+      'Driving the adoption of GenAI capabilities in customer experience (CX) practice',
     ],
-    result: 'Shipped a RAG GenAI chatbot automating order support.',
-    tags: ['GenAI', 'RAG', 'Roadmap', 'GTM'],
   },
   {
     company: 'Capgemini',
     role: 'Product Manager',
-    period: 'Dec 2018 — Sep 2022',
+    period: '12/2018 – 09/2022',
     place: 'Mumbai, India',
     points: [
-      'Managed the product lifecycle and prioritised features for the Data Science team.',
-      'Coordinated an AI-driven personalisation and recommendation engine for e-commerce.',
-      'Enabled ML forecasting for sales, customer acquisition and churn.',
-      'Implemented analytics over tens of thousands of social media interactions with KPIs on preferences and trends.',
+      'Managing the product lifecycle and prioritising features for the Data Science team',
+      'Coordinating the development of AI driven personalisation and recommendation engine for e-commerce',
+      'Enabling machine learning based forecasting for sales, customer acquisition and churn rate',
+      'Implementation of analytics for tens of thousands of social media interactions, KPIs on customer preferences and trends',
     ],
-    result: '“Virtual Try-on” idea implemented by a renowned French beauty client.',
-    tags: ['Recommenders', 'Forecasting', 'E-commerce', 'Analytics'],
   },
   {
-    company: 'nuFuture Digital',
+    company: 'NuFuture Digital (India) Ltd',
     role: 'Team Lead',
-    period: 'Oct 2014 — Dec 2018',
+    period: '10/2014 – 12/2018',
     place: 'Mumbai, India',
     points: [
-      'Led a team of 11 software developers and QA engineers, defining and executing project plans.',
-      'Designed ELT processes in SAP HANA for marketing, CRM and sales data to enable demand forecasting.',
-      'Automated SAP BI visualisation and KPI reporting such as Revenue Growth Rate and Customer Lifetime Value.',
+      'Leading a team of 11 software developers and QA engineers, defining and executing project plans',
+      'Design of ELT processes in SAP HANA for marketing, CRM and sales data to enable sales and demand forecasting',
+      'Automation of SAP BI visualisation and KPIs reporting such as Revenue Growth Rate, Customer Lifetime Value',
     ],
-    result: 'Led an 11-person engineering & QA team.',
-    tags: ['SAP HANA', 'ELT', 'BI', 'Leadership'],
   },
   {
     company: 'Providian Global Solutions',
     role: 'Senior Software Engineer',
-    period: 'Jun 2013 — Sep 2014',
+    period: '06/2013 – 09/2014',
     place: 'Mumbai, India',
     points: [
-      'Built data ingestion and ETL pipelines in Infor ION for supplier, product, logistics and CRM data.',
-      'Created Infor BI dashboards for product planning and demand forecasting.',
+      'Building data ingestion and ETL pipelines in Infor ION for suppliers, products, logistics and CRM data',
+      'Creation and visualisation of complex datasets and Infor BI dashboards for product planning and demand forecasting',
     ],
-    result: 'Unified supply-chain data for demand planning.',
-    tags: ['ETL', 'Infor ION', 'BI'],
   },
   {
-    company: 'Geodesic',
-    role: 'Senior Software Engineer',
-    period: 'Aug 2011 — Jun 2013',
-    place: 'Mumbai, India',
-    points: [
-      'Integrated customer, account, financial transaction and payment data from enterprise sources.',
-      'Built SAP BI dashboards for revenue forecasting and financial products planning.',
-      'Automated forecasting report distribution to management and C-level.',
-    ],
-    result: 'Automated forecasting reports for the C-suite.',
-    tags: ['FinTech data', 'SAP BI', 'Automation'],
-  },
-  {
-    company: 'ICICI Bank',
+    company: 'Geodesic Limited',
     role: 'Software Engineer',
-    period: 'Sep 2008 — Jul 2011',
+    period: '08/2011 – 06/2013',
     place: 'Mumbai, India',
     points: [
-      'Developed HR and payroll functionality in PeopleSoft HRMS using PeopleCode, C and SQL.',
-      'Automated salary, leave, loan management and credit reporting.',
+      'Integration and processing of customers, accounts, financial transaction and payment data from enterprise data sources',
+      'Analysis of datasets and creation of SAP BI dashboards and reports for revenue forecasting and financial products planning',
+      'Automation of forecasting reports distribution to management and C-level',
     ],
-    result: 'Payroll automation for 79K+ employees.',
-    tags: ['PeopleSoft', 'C', 'SQL'],
+  },
+  {
+    company: 'ICICI Bank Limited',
+    role: 'Software Engineer',
+    period: '09/2008 – 07/2011',
+    place: 'Mumbai, India',
+    points: [
+      'Development of HR and payroll functionalities in PeopleSoft HRMS using PeopleCode, C and SQL',
+      'Automation of salary, leave, loan management & credit reporting for over 79K employees',
+    ],
   },
 ];
 
-export type Media = { src: string; title: string; caption: string; group: 'Humanoid' | 'Manipulator'; type: 'video' | 'image' };
+// CV "Projects" (repos linked where they exist on GitHub)
+export type Project = { title: string; period: string; points: string[]; repo?: string };
 
-const v = (file: string, title: string, caption: string, group: Media['group']): Media => ({
-  src: `media/${file}`,
-  title,
-  caption,
-  group,
-  type: file.endsWith('.mp4') ? 'video' : 'image',
-});
-
-export const robotics: Media[] = [
-  v('manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4', 'DDQN + mGAT reshuffling', 'Multi-agent decision making for pick sequencing and reshuffling', 'Manipulator'),
-  v('humanoid_videos_gr00t_pick_and_place.mp4', 'GR00T pick & place', 'NVIDIA Isaac GR00T foundation model on a humanoid', 'Humanoid'),
-  v('manipulator_videos_lidar_depthcamera_rrt_dynamicobstacleavoidance.mp4', 'Dynamic obstacle avoidance', 'LiDAR + depth camera fused with RRT planning', 'Manipulator'),
-  v('humanoid_videos_walk_depth_camera_avoid_obstacle.mp4', 'Perceptive walking', 'Humanoid walking with depth-camera obstacle avoidance', 'Humanoid'),
-  v('manipulator_videos_curobo_path_planning_obstacle_avoidance.mp4', 'cuRobo path planning', 'GPU-accelerated motion generation around obstacles', 'Manipulator'),
-  v('humanoid_videos_wbc_pink_ik.mp4', 'Whole-body control', 'Whole-body control with Pink inverse kinematics', 'Humanoid'),
-  v('manipulator_videos_isaacsim_ddqn_object_selection.mp4', 'DDQN object selection', 'Deep Q-learning picks the optimal next object in Isaac Sim', 'Manipulator'),
-  v('humanoid_videos_isaac-gr00t-nut-pouring.mp4', 'GR00T nut pouring', 'Dexterous humanoid manipulation task', 'Humanoid'),
-  v('manipulator_videos_ddqn_rrt_decision_making_path_planning.mp4', 'DDQN + RRT', 'Learned decision making combined with sampling-based planning', 'Manipulator'),
-  v('humanoid_videos_walk_pick_place_humanoid.mp4', 'Walk, pick & place', 'Loco-manipulation: walking to a target and placing an object', 'Humanoid'),
-  v('manipulator_videos_picknplace_ur10_surface_gripper.mp4', 'UR10 surface gripper', 'Pick and place with a suction gripper on a UR10', 'Manipulator'),
-  v('humanoid_videos_ik_fk_pinocchio.mp4', 'IK / FK with Pinocchio', 'Kinematic modelling for humanoid arms', 'Humanoid'),
-  v('manipulator_videos_ros2_integration.mp4', 'ROS 2 integration', 'Bridging Isaac Sim and ROS 2', 'Manipulator'),
-  v('humanoid_videos_mpc_crocoddyl.mp4', 'MPC with Crocoddyl', 'Model predictive control for optimal trajectories', 'Humanoid'),
-  v('manipulator_videos_pickandplace_obstacle_avoidance.mp4', 'Pick & place, obstacles', 'Collision-free pick and place in a cluttered cell', 'Manipulator'),
-  v('humanoid_videos_run.mp4', 'Running gait', 'RL-trained locomotion policy', 'Humanoid'),
-  v('manipulator_videos_rgbd_depth_camera_view.mp4', 'RGB-D perception', 'Depth camera view used for scene understanding', 'Manipulator'),
-  v('humanoid_videos_backflip.mp4', 'Backflip', 'Highly dynamic humanoid motion', 'Humanoid'),
-  v('humanoid_videos_walk_pointa_b.mp4', 'Point A → B', 'Goal-directed humanoid navigation', 'Humanoid'),
-  v('manipulator_videos_lidar.mp4', 'LiDAR sensing', 'LiDAR point cloud in simulation', 'Manipulator'),
-  v('humanoid_img_sam2_masks_overlay.jpg', 'SAM 2 segmentation', 'Segment Anything 2 masks for object perception', 'Humanoid'),
-  v('humanoid_img_foundation_pose.jpg', 'FoundationPose', '6-DoF object pose estimation', 'Humanoid'),
-  v('humanoid_img_depth_vis.jpg', 'Depth visualisation', 'Depth estimation for grasp planning', 'Humanoid'),
-  v('manipulator_img_saugripper.jpg', 'Suction gripper', 'End-effector design for the manipulator', 'Manipulator'),
-];
-
-export const thesis = {
-  title: 'Multi-Agent Reinforcement Learning for Robotic Manipulation',
-  period: 'Sep 2025 — Feb 2026',
-  where: 'Master thesis · Krones AG',
-  video: 'media/manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4',
-  repo: 'https://github.com/falgunsinha/multiagent-reinforcement-learning-for-robotic-manipulation',
+export const thesis: Project = {
+  title: 'Master Thesis: Multi-agent Reinforcement Learning',
+  period: '09/2025 – 02/2026',
   points: [
-    'Designed and developed a heterogeneous multi-agent model for robot pick and place.',
-    'Implemented Double Deep Q-Networks (DDQN) for optimal pick sequencing.',
-    'Replaced the QMIX & MLP architecture with GAT & CVD for reshuffling.',
+    'Design and development of a heterogeneous multiagent model for pick and place by robots',
+    'Implementation of Double Deep Q-Networks (DDQN) for optimal pick sequencing',
+    'Algorithm development to replace QMIX & MLP architecture with GAT & CVD for reshuffling with 88.2% pick success',
   ],
-  metric: { value: '88.2%', label: 'pick success' },
+  repo: 'https://github.com/falgunsinha/multiagent-reinforcement-learning-for-robotic-manipulation',
 };
 
+export const projects: Project[] = [
+  {
+    title: 'Document and Email RAG',
+    period: '08/2024 – 10/2024',
+    points: [
+      'Building a RAG system using Ollama, Llama 3 and vector embeddings for semantic search',
+      'Extracting relevant information from documents as well as emails',
+    ],
+    repo: 'https://github.com/falgunsinha/document-email-rag',
+  },
+  {
+    title: 'AI Personal Trainer',
+    period: '04/2024 – 07/2024',
+    points: [
+      'Development of an AI personal trainer using computer vision, OpenCV and MediaPipe',
+      'Processing video frames, pose and landmark detection on the body while working out',
+      'Analysis of joint angle, posture correction and tracking number of repetitions',
+    ],
+    repo: 'https://github.com/falgunsinha/AIPersonalTrainer',
+  },
+  {
+    title: 'Brain Tumour Detection',
+    period: '10/2023 – 12/2023',
+    points: [
+      'Implementation of CNN based MRI classification model to detect brain tumour',
+      'Used TensorFlow, Keras, OpenCV, Scikit-learn and Imutils reaching an F1 score of 0.88',
+    ],
+    repo: 'https://github.com/falgunsinha/Classification-Brain-Tumor-using-CNN',
+  },
+];
+
+// LinkedIn "Education"
 export const education = [
   {
-    school: 'Deggendorf Institute of Technology × University of South Bohemia',
-    degree: 'M.Sc. Artificial Intelligence and Data Science (joint degree)',
-    period: '2023 — 2026',
-    note: 'Machine Learning, Deep Learning, Neural Networks, Computer Vision, LLMs, Generative AI, Data Analytics. Thesis: Multi-Agent RL for Robotic Manipulation.',
+    school: 'Deggendorf Institute of Technology, Germany & University of South Bohemia, Czech Republic',
+    degree: "Master's degree, Artificial Intelligence and Data Science (Joint degree)",
+    period: '2023 – 2026',
+    lines: [
+      'Relevant coursework: Machine Learning, Deep Learning, Neural Networks, Computer Vision, LLM, Generative AI, Data Analytics',
+      'Master Thesis: Multi-Agent Reinforcement Learning for Robotic Manipulation',
+    ],
   },
   {
-    school: 'SRM University',
-    degree: 'B.Tech. Computer Science and Engineering',
-    period: '2004 — 2008',
-    note: 'Data Structures, C, C++, Java, Artificial Intelligence, Neural Networks, Probability, Linear Algebra, DBMS.',
+    school: 'SRM University, India',
+    degree: 'Bachelor of Technology, Computer Science & Engineering',
+    period: '2004 – 2008',
+    lines: [
+      'Relevant coursework: Data Structures, Programming in C, C++, Java, Artificial Intelligence, Artificial Neural Networks, Probabilistic Theory, Linear Algebra, Numerical Methods, Database Management Systems',
+    ],
   },
 ];
 
+// LinkedIn "Licenses & certifications"
 export const certifications = [
-  { name: 'Certified SAFe® 6 Product Owner / Product Manager', by: 'Scaled Agile, Inc.', year: '2024', url: 'https://www.credly.com/badges/12241525-eecb-4772-9c33-4f77a76689e6/linked_in_profile' },
-  { name: 'Agile Software Development', by: 'Coursera', year: '2021', url: 'https://www.coursera.org/account/accomplishments/certificate/MSJAER4FJYHW' },
-  { name: 'Agile with Atlassian Jira', by: 'Coursera', year: '2020' },
-  { name: 'SAP Certified Application Associate — Commerce Cloud Business User', by: 'SAP', year: '2020', url: 'https://www.credly.com/badges/6702a876-5e30-4837-87d4-f95282ed4a87/' },
-  { name: 'AWS Machine Learning', by: 'Course · Wipro', year: '2022' },
-  { name: 'Derivatives Market — Dealers Module', by: 'NSE India', year: '2010' },
+  { name: 'Certified SAFe® 6 Product Owner/Product Manager', by: 'Scaled Agile, Inc.', date: 'Mar 2024', url: 'https://www.credly.com/badges/12241525-eecb-4772-9c33-4f77a76689e6/linked_in_profile' },
+  { name: 'Agile Software Development', by: 'Coursera', date: 'Dec 2021', url: 'https://www.coursera.org/account/accomplishments/certificate/MSJAER4FJYHW' },
+  { name: 'Agile with Atlassian Jira', by: 'Coursera', date: 'Nov 2020', url: 'https://coursera.org/verify/YUGM84WR2CV9' },
+  { name: 'SAP Commerce Cloud Business User', by: 'SAP', date: 'Oct 2020', url: 'https://www.credly.com/badges/6702a876-5e30-4837-87d4-f95282ed4a87/' },
+  { name: 'Derivatives Market - Dealers Module', by: 'NSE India', date: 'Jun 2010' },
 ];
 
-export const awards = [
-  { title: 'Virtual Try-on', text: 'My proposal was implemented by a renowned French client in Beauty & Personal Care.', year: '2022' },
-  { title: 'Capgemini Ideathon', text: 'AI-powered “Smart Catalogue” idea shortlisted in the top 15 of 115.', year: '2021' },
-  { title: 'IIT-JEE & AIEEE', text: 'Qualified the IIT-JEE screening test and AIEEE.', year: '2004' },
+// LinkedIn "Courses"
+export const courses = [
+  { name: 'AWS Machine Learning', by: 'Associated with Wipro' },
+  { name: 'Fundamentals of Banking and Finance', by: 'Associated with ICICI Bank' },
 ];
 
+// CV "Achievements" / LinkedIn "Honors & awards"
+export const achievements = [
+  { title: 'Virtual Try-on', year: '2022', text: '“Virtual Try-on” suggested by me got implemented by one of the renowned French clients in Beauty and Personal care' },
+  { title: 'Capgemini Ideathon', year: '2021', text: 'AI-powered “Smart Catalogue” idea proposed by me got shortlisted in top 15 ideas among 115 during Capgemini’s Ideathon – 2021' },
+  { title: 'IIT-JEE 2004', year: '2004', text: 'Qualified in screening test of IIT-JEE 2004 (Indian Institute of Technology – Joint Entrance Exam)' },
+  { title: 'AIEEE 2004', year: '2004', text: 'Qualified AIEEE 2004 (All India Engineering Entrance Examination)' },
+];
+
+// CV "Skills"
 export const capabilities = [
-  { title: 'Product leadership', icon: 'compass', items: ['Product vision & roadmaps', 'Backlog management & prioritisation', 'Stakeholder management', 'Go-to-market strategy', 'User stories & acceptance criteria', 'Zero-to-one, KPIs'] },
-  { title: 'Generative AI', icon: 'spark', items: ['Large Language Models', 'Retrieval-Augmented Generation', 'Conversational AI, MCP', 'Multi-agent systems', 'Fine-tuning', 'LangChain, LlamaIndex, HuggingFace'] },
-  { title: 'Machine learning', icon: 'graph', items: ['Model training & evaluation', 'PyTorch, TensorFlow', 'scikit-learn, NumPy, Pandas', 'PySpark', 'Computer vision, OpenCV', 'Forecasting & recommenders'] },
-  { title: 'Robotics & Physical AI', icon: 'robot', items: ['NVIDIA Isaac Sim & Isaac Lab', 'Multi-agent RL (DDQN, QMIX, GAT)', 'VLM / VLA, GR00T', 'Kinematics, IK/FK, MPC', 'Motion planning (RRT, cuRobo)', 'ROS 2'] },
-  { title: 'Engineering', icon: 'code', items: ['Python, C, C++, TypeScript', 'SQL, PostgreSQL', 'FastAPI, Docker, Git', 'Azure', 'n8n, Claude Code', 'Power BI'] },
-  { title: 'Ways of working', icon: 'loop', items: ['Agile, SAFe', 'Jira, Figma', 'English C1', 'German A2', 'Hindi C2'] },
+  { title: 'Product Management', items: ['Product Vision, Product Roadmaps', 'Backlog Management & Prioritisation', 'Stakeholder Management', 'Go-to-market strategy', 'User Stories & Acceptance Criteria', 'Zero-to-one Development, KPIs'] },
+  { title: 'AI & Machine Learning', items: ['Large Language Models (LLMs)', 'Retrieval-Augmented Generation (RAG)', 'Model Training and Evaluation', 'Conversational AI, MCP', 'Multi-Agent Systems, Fine-tuning'] },
+  { title: 'Programming & Data', items: ['Python, C, C++, TypeScript', 'SQL, PostgreSQL', 'NumPy, Pandas, scikit-learn, TensorFlow, PyTorch, PySpark', 'LangChain, LlamaIndex, HuggingFace'] },
+  { title: 'Tools & Methods', items: ['Git, Docker, Azure, Fast API, n8n, Claude Code, Power BI', 'Jira, Figma, Agile, SAFe'] },
+  { title: 'Languages', items: ['English: C1', 'German: A2', 'Hindi: C2'] },
 ];
 
-// Fallback list for GitHub repos (used if the API is unreachable at build time).
-export const repoFallback = [
-  { name: 'multiagent-reinforcement-learning-for-robotic-manipulation', description: 'Multi-agent reinforcement learning', language: 'Python' },
-  { name: 'robotics-and-ai', description: 'Robotics leveraging AI, Reinforcement Learning, VLM, VLA and Physical AI', language: '' },
-  { name: 'document-email-rag', description: 'Local RAG with Ollama + Email RAG', language: 'Python' },
-  { name: 'AIPersonalTrainer', description: 'Personal AI Trainer — computer vision with OpenCV and MediaPipe: posture estimation, accuracy and rep counting.', language: 'Python' },
-  { name: 'Classification-Brain-Tumor-using-CNN', description: 'Classification of Brain Tumor using CNN', language: 'Jupyter Notebook' },
-  { name: 'GenomeDecoding', description: 'Genome sequence decoding', language: 'Python' },
-  { name: 'Differential_Genes_Analysis', description: 'Differential genes analysis', language: 'HTML' },
-  { name: 'ParallelProgrammingInC', description: 'Parallel Programming in C using MPI and OpenMP', language: 'C' },
-  { name: 'StockPricePredictionRNN', description: "Stock price prediction using various RNN's", language: 'Jupyter Notebook' },
-  { name: 'SmartTransporation', description: 'Smart transportation with machine learning models and performance comparison', language: 'Python' },
-  { name: 'Autoencoder', description: 'Design an autoencoder', language: 'Jupyter Notebook' },
-  { name: 'Entropy-MI', description: 'Shannon Entropy and Mutual Information', language: 'Jupyter Notebook' },
-  { name: 'FuzzyLogic', description: 'Derive fuzzy logic, membership function and rules', language: 'Jupyter Notebook' },
-  { name: 'CNN', description: 'Create a Convolutional Neural Network (CNN)', language: 'Python' },
-  { name: 'SimpleNN', description: 'A simple feed-forward neural network using TensorFlow', language: 'Python' },
-  { name: 'DroneBatteryVoltage', description: "Monitoring the status of Drone's battery voltage", language: 'Jupyter Notebook' },
-  { name: 'IoTSensor', description: 'IoT sensors data processing for smart homes', language: 'Python' },
-  { name: 'BlogWithRedis', description: 'Blog with Redis NoSQL Database', language: 'Python' },
-];
+// Robotics media from github.com/falgunsinha/robotics-and-ai — titles are the original file names.
+export type Media = { file: string; title: string; group: 'Humanoid' | 'Manipulator'; type: 'video' | 'image' };
+const m = (group: Media['group'], file: string, title: string): Media => ({ group, file, title, type: file.endsWith('.mp4') ? 'video' : 'image' });
 
-// Repos highlighted first, with CV context.
-export const featuredRepos: Record<string, { title: string; blurb: string; tags: string[] }> = {
-  'multiagent-reinforcement-learning-for-robotic-manipulation': { title: 'Multi-Agent RL for Manipulation', blurb: 'Master thesis: heterogeneous multi-agent pick & place with DDQN sequencing and GAT + CVD reshuffling — 88.2% pick success.', tags: ['MARL', 'DDQN', 'GAT', 'Isaac Sim'] },
-  'robotics-and-ai': { title: 'Robotics & AI', blurb: 'Humanoid and manipulator experiments: GR00T, whole-body control, MPC, cuRobo, RRT and perception with SAM 2.', tags: ['Physical AI', 'VLA', 'Humanoids'] },
-  'document-email-rag': { title: 'Document & Email RAG', blurb: 'Local RAG system with Ollama, Llama 3 and vector embeddings for semantic search across documents and email.', tags: ['RAG', 'Ollama', 'Llama 3'] },
-  AIPersonalTrainer: { title: 'AI Personal Trainer', blurb: 'Pose and landmark detection with OpenCV and MediaPipe: joint angles, posture correction and rep counting.', tags: ['Computer vision', 'MediaPipe'] },
-  'Classification-Brain-Tumor-using-CNN': { title: 'Brain Tumour Detection', blurb: 'CNN-based MRI classification with TensorFlow, Keras and OpenCV, reaching an F1 score of 0.88.', tags: ['CNN', 'TensorFlow', 'Medical imaging'] },
-};
+export const roboticsIntro = 'Robotics leveraging AI, Reinforcement Learning, VLM, VLA and Physical AI'; // repo description
+export const roboticsRepo = 'https://github.com/falgunsinha/robotics-and-ai';
+
+export const robotics: Media[] = [
+  m('Humanoid', 'humanoid_videos_isaac-gr00t-nut-pouring.mp4', 'Isaac GR00T nut pouring'),
+  m('Humanoid', 'humanoid_videos_gr00t_pick_and_place.mp4', 'GR00T pick and place'),
+  m('Humanoid', 'humanoid_videos_pick_and_place_2.mp4', 'Pick and place'),
+  m('Humanoid', 'humanoid_videos_walk_pick_place_humanoid.mp4', 'Walk, pick, place humanoid'),
+  m('Humanoid', 'humanoid_videos_walk_depth_camera_avoid_obstacle.mp4', 'Walk, depth camera, avoid obstacle'),
+  m('Humanoid', 'humanoid_videos_walk_pointa_b.mp4', 'Walk point A to B'),
+  m('Humanoid', 'humanoid_videos_walk_turn_back.mp4', 'Walk, turn back'),
+  m('Humanoid', 'humanoid_videos_walking.mp4', 'Walking'),
+  m('Humanoid', 'humanoid_videos_run.mp4', 'Run'),
+  m('Humanoid', 'humanoid_videos_backflip.mp4', 'Backflip'),
+  m('Humanoid', 'humanoid_videos_wbc_pink_ik.mp4', 'WBC Pink IK'),
+  m('Humanoid', 'humanoid_videos_ik_fk_pinocchio.mp4', 'IK FK Pinocchio'),
+  m('Humanoid', 'humanoid_videos_mpc_crocoddyl.mp4', 'MPC Crocoddyl'),
+  m('Humanoid', 'humanoid_videos_humanoid_robot_arm_motion.mp4', 'Humanoid robot arm motion'),
+  m('Humanoid', 'humanoid_img_foundation_pose.png', 'Foundation pose'),
+  m('Humanoid', 'humanoid_img_sam2_masks_overlay.png', 'SAM2 masks overlay'),
+  m('Humanoid', 'humanoid_img_depth_vis.png', 'Depth vis'),
+  m('Manipulator', 'manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4', 'DDQN mGAT decision making reshuffling'),
+  m('Manipulator', 'manipulator_videos_ddqn_rrt_decision_making_path_planning.mp4', 'DDQN RRT decision making path planning'),
+  m('Manipulator', 'manipulator_videos_isaacsim_ddqn_object_selection.mp4', 'Isaac Sim DDQN object selection'),
+  m('Manipulator', 'manipulator_videos_lidar_depthcamera_rrt_dynamicobstacleavoidance.mp4', 'LiDAR, depth camera, RRT dynamic obstacle avoidance'),
+  m('Manipulator', 'manipulator_videos_curobo_path_planning_obstacle_avoidance.mp4', 'cuRobo path planning obstacle avoidance'),
+  m('Manipulator', 'manipulator_videos_pickandplace_obstacle_avoidance.mp4', 'Pick and place obstacle avoidance'),
+  m('Manipulator', 'manipulator_videos_picknplace_ur10_surface_gripper.mp4', 'Pick n place UR10 surface gripper'),
+  m('Manipulator', 'manipulator_videos_picknplace.mp4', 'Pick n place'),
+  m('Manipulator', 'manipulator_videos_ros2_integration.mp4', 'ROS2 integration'),
+  m('Manipulator', 'manipulator_videos_lidar.mp4', 'LiDAR'),
+  m('Manipulator', 'manipulator_videos_rgbd_depth_camera_view.mp4', 'RGBD depth camera view'),
+  m('Manipulator', 'manipulator_img_saugripper.png', 'Saugripper'),
+  m('Manipulator', 'manipulator_img_depth_camera_sensor.png', 'Depth camera sensor'),
+  m('Manipulator', 'manipulator_img_lidar_sensor.png', 'LiDAR sensor'),
+];

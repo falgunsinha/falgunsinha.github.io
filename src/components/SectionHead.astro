@@ -1,11 +1,8 @@
 ---
-interface Props { num: string; label: string; title: string; lede?: string; dark?: boolean }
-const { num, label, title, lede, dark = false } = Astro.props;
+interface Props { num: string; title: string }
+const { num, title } = Astro.props;
 ---
-<header class="mb-12 max-w-3xl md:mb-16">
-  <p class:list={['eyebrow mb-5', dark ? 'text-white/60' : 'text-accent']} data-reveal>{num} / {label}</p>
-  <h2 class:list={['text-4xl leading-[1.05] tracking-tight md:text-6xl', dark && 'text-white']} data-split-scroll>
-    <span class="dash-under">{title}</span>
-  </h2>
-  {lede && <p class:list={['mt-6 text-lg leading-relaxed', dark ? 'text-white/70' : 'text-ink-soft']} data-reveal>{lede}</p>}
+<header class="mb-10 flex items-end justify-between gap-6 border-b border-ink pb-5 md:mb-14">
+  <h2 class="text-5xl leading-none md:text-7xl" data-split-scroll>{title}</h2>
+  <span class="label text-mute" data-reveal>{num}</span>
 </header>

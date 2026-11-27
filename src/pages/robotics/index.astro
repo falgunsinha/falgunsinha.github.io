@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import { robotics, roboticsIntro, roboticsRepo, profile } from '../../data/content';
+
+const base = import.meta.env.BASE_URL;
+const src = (f: string) => `${base}media/robotics/${f}`;
+const poster = (f: string) => src(f.replace(/\.mp4$/, '.poster.jpg'));
+const groups = ['Humanoid', 'Manipulator'] as const;
+---
+<Base title={`Robotics & AI — ${profile.name}`} description={roboticsIntro} solidNav>
+  <main class="pt-16">
+    <section class="py-16 md:py-20">
+      <div class="container-x">
+        <header class="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-5">
+          <div>
+            <p class="label mb-3 text-mute">Robotics & AI</p>
+            <h1 class="text-4xl leading-tight md:text-5xl">{roboticsIntro}</h1>
+          </div>
+          <a href={roboticsRepo} target="_blank" rel="noopener" class="label link-u text-mute">github.com/falgunsinha/robotics-and-ai</a>
+        </header>
+
+        <div class="mb-8 flex w-full border border-ink sm:inline-flex sm:w-auto" role="tablist" aria-label="Robot type">
+          {groups.map((g, i) => (
+            <button role="tab" data-tab={g} aria-selected={i === 0 ? 'true' : 'false'} class="label flex-1 px-5 py-3 transition aria-selected:bg-ink aria-selected:text-white sm:flex-none">
+              {g} <span class="ml-1 opacity-60">{robotics.filter((r) => r.group === g).length}</span>
+            </button>
+          ))}
+        </div>
+
+        {groups.map((g, gi) => (
+          <div data-panel={g} class:list={['grid gap-6 sm:grid-cols-2 lg:grid-cols-3', gi > 0 && 'hidden']}>
+            {robotics.filter((r) => r.group === g).map((r) => (
+              <button type="button" class="group text-left" data-lightbox={src(r.file)} data-title={r.title}>
+                <div class="relative aspect-video overflow-hidden bg-paper-2">
+                  {r.type === 'video' ? (
+                    <video src={src(r.file)} poster={poster(r.file)} muted loop playsinline preload="none" data-hover-play class="absolute inset-0 h-full w-full object-cover" aria-label={r.title}></video>
+                  ) : (
+                    <img src={src(r.file)} alt={r.title} loading="lazy" class="absolute inset-0 h-full w-full object-contain" />
+                  )}
+                  {r.type === 'video' && <span class="tag absolute left-3 top-3">Video</span>}
+                </div>
+                <p class="mt-3 text-sm font-medium group-hover:underline">{r.title}</p>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox" class="m-auto w-[min(1200px,94vw)] bg-transparent p-0 backdrop:bg-black/85">
+    <div id="lightbox-slot"></div>
+    <div class="mt-3 flex items-center justify-between gap-4 text-white">
+      <p id="lightbox-caption" class="text-sm text-white/80"></p>
+      <form method="dialog"><button class="label border border-white/40 px-4 py-2 hover:bg-white hover:text-ink">Close</button></form>
+    </div>
+  </dialog>
+</Base>

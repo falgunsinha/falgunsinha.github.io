@@ -14,10 +14,9 @@ npm run build    # type-check + static build to dist/
 
 ## Content
 
-- All text lives in `src/data/content.ts` (experience, robotics media, education, skills).
-- GitHub repositories are fetched from the GitHub API at build time, with a static fallback list.
-- Robotics clips in `public/media/` are web-compressed versions (max 20 s, 960 px) from [robotics-and-ai](https://github.com/falgunsinha/robotics-and-ai).
-- Résumé links appear automatically if you add `public/Falgun_Sinha_CV.pdf`.
+- All text lives in `src/data/content.ts`, taken from the CV and LinkedIn profile.
+- Robotics videos and images (`/robotics/` page) are the original, uncompressed files from [robotics-and-ai](https://github.com/falgunsinha/robotics-and-ai), in `public/media/robotics/`.
+- The CV linked in the navigation is `public/Falgun_cv.pdf`.
 
 ## Deploy
 

@@ -1,0 +1,34 @@
+---
+import { profile } from '../data/content';
+interface Props { solid?: boolean }
+const { solid = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = Astro.url.pathname === base || Astro.url.pathname === `${base}index.html`;
+const h = (id: string) => (home ? `#${id}` : `${base}#${id}`);
+const links = [
+  ['Experience', h('experience')],
+  ['Projects', h('projects')],
+  ['Credentials', h('credentials')],
+  ['Capabilities', h('capabilities')],
+];
+---
+<nav id="site-nav" class:list={['group fixed inset-x-0 top-0 z-50 transition-colors duration-300', solid && 'nav-solid', '[&.nav-solid]:border-b [&.nav-solid]:border-line [&.nav-solid]:bg-white']}>
+  <div class="container-x flex h-16 items-center justify-between">
+    <a href={home ? '#top' : base} class="font-serif text-2xl uppercase tracking-[0.12em] text-white group-[.nav-solid]:text-ink">Falgun Sinha</a>
+    <ul class="hidden items-center gap-8 lg:flex">
+      {links.map(([l, href]) => (
+        <li><a href={href} class="label link-u text-white group-[.nav-solid]:text-ink">{l}</a></li>
+      ))}
+      <li><a href={`${base}${profile.cv}`} target="_blank" rel="noopener" class="label border border-white/60 px-3 py-1.5 text-white transition hover:bg-white hover:text-ink group-[.nav-solid]:border-ink group-[.nav-solid]:text-ink group-[.nav-solid]:hover:bg-ink group-[.nav-solid]:hover:text-white">CV</a></li>
+    </ul>
+    <button id="menu-toggle" class="text-white group-[.nav-solid]:text-ink lg:hidden" aria-label="Open menu" aria-expanded="false">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="hidden border-t border-line bg-white lg:hidden">
+    <ul class="container-x flex flex-col py-3 text-ink">
+      {links.map(([l, href]) => <li><a href={href} class="label block py-3">{l}</a></li>)}
+      <li><a href={`${base}${profile.cv}`} target="_blank" rel="noopener" class="label block py-3">CV</a></li>
+    </ul>
+  </div>
+</nav>
