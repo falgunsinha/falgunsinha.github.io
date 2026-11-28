@@ -16,7 +16,7 @@ if (!reduced) {
   gsap.ticker.lagSmoothing(0);
 }
 
-// Anchor links go through Lenis so they glide.
+// Anchor links go through Lenis so they glide
 document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href')!;
@@ -124,12 +124,13 @@ document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
   gsap.to(obj, { v: end, duration: 2, ease: 'power2.out', delay: 0.9, onUpdate: render });
 });
 
-// ---- Videos: play only while visible ----
+// ---- Videos (project card, robotics gallery): play automatically while in view ----
 const io = new IntersectionObserver(
   (entries) => {
     entries.forEach((e) => {
       const v = e.target as HTMLVideoElement;
       if (e.isIntersecting) {
+        if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; // load on first view
         if (v.preload === 'none') v.preload = 'auto';
         if (!reduced) v.play().catch(() => {});
       } else v.pause();
@@ -183,13 +184,6 @@ document.getElementById('menu-toggle')?.addEventListener('click', () => {
   document.getElementById('mobile-menu')?.classList.toggle('hidden');
 });
 
-// ---- Robotics tiles: videos play only while hovered ----
-document.querySelectorAll<HTMLVideoElement>('video[data-hover-play]').forEach((v) => {
-  const tile = v.closest('button') ?? v;
-  tile.addEventListener('mouseenter', () => v.play().catch(() => {}));
-  tile.addEventListener('mouseleave', () => v.pause());
-  tile.addEventListener('click', () => v.pause());
-});
 // Opening the collapsed robotics section changes page height.
 // Media inside it only loads once it is opened.
 const robo = document.getElementById('robotics') as HTMLDetailsElement | null;
@@ -197,8 +191,7 @@ robo?.addEventListener('toggle', () => {
   if (robo.open) {
     robo.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => {
       v.poster = v.dataset.poster!;
-      v.src = v.dataset.src!;
-      v.removeAttribute('data-poster');
+      v.removeAttribute('data-poster'); // src is set by the in-view observer
     });
     robo.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((i) => {
       i.src = i.dataset.src!;
@@ -207,3 +200,28 @@ robo?.addEventListener('toggle', () => {
   }
   ScrollTrigger.refresh();
 });
+
+// ---- Hero portrait: tilt toward the pointer while hovered ----
+const tilt = document.querySelector<HTMLElement>('[data-tilt]');
+if (tilt && !reduced) {
+  tilt.addEventListener('pointermove', (e) => {
+    const r = tilt.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    tilt.style.setProperty('--ry', `${x * 10}deg`);
+    tilt.style.setProperty('--rx', `${-y * 10}deg`);
+  });
+  tilt.addEventListener('pointerleave', () => {
+    tilt.style.setProperty('--ry', '0deg');
+    tilt.style.setProperty('--rx', '0deg');
+  });
+}
+
+// ---- Education cards: spotlight follows the pointer ----
+document.querySelectorAll<HTMLElement>('[data-spot]').forEach((el) =>
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }),
+);

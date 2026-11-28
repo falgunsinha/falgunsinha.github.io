@@ -3,7 +3,7 @@ interface Props { num: string; title: string; dark?: boolean }
 const { num, title, dark = false } = Astro.props;
 ---
 <header class="mb-12 max-w-3xl md:mb-14">
-  <p class:list={['eyebrow mb-4', dark ? 'text-white/60' : 'text-accent']} data-reveal>{num}</p>
+  <p class:list={['eyebrow mb-4 text-sm', dark ? 'text-white/60' : 'text-label']} data-reveal>{num}</p>
   <h2 class:list={['text-4xl leading-[1.05] tracking-tight md:text-6xl', dark && 'text-white']} data-split-scroll>
     <span class="dash-under">{title}</span>
   </h2>

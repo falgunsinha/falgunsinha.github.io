@@ -30,11 +30,8 @@
   --color-gray-pale: #eef1f5;
   --color-gray: #d1d5db;
   --color-amber: #f5b971;
-  /* neutral greys, after neura-robotics.com */
-  --color-stone: #efefee;
-  --color-stone-2: #e7e7e6;
-  --color-stone-line: #dcdcda;
-}
+  --color-label: #0a3a8c;     /* dark blue for section labels */
+  }
 
 @layer base {
   html {
@@ -107,3 +104,53 @@ html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Dark grey sections (Experience, Credentials), after neura-robotics.com.
+   Re-maps the colour tokens inside the section so text, lines and cards turn light. */
+.section-dark {
+  --color-ink: #f1f3f5;
+  --color-ink-soft: #b3b8bf;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-paper: #262b31;
+  --color-accent: #71c0fc;
+  --color-accent-soft: rgb(113 192 252 / 0.14);
+  --color-accent-ring: rgb(113 192 252 / 0.45);
+  --color-label: #ffffff;     /* labels, timeline line and stars are white on the grey sections */
+  color: var(--color-ink);
+  background: linear-gradient(105deg, #12171e 0%, #1c2229 38%, #34383e 72%, #505357 100%);
+}
+.section-dark .card {
+  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(6px);
+}
+.section-dark .card:hover { box-shadow: 0 20px 40px -24px rgb(0 0 0 / 0.8); }
+
+/* Hero portrait: lifts, tilts toward the pointer (motion.ts sets --rx/--ry), glows blue
+   and a soft light sheen sweeps across while hovered. */
+.photo-hover {
+  position: relative;
+  border-radius: 1rem;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) scale(var(--zoom, 1));
+  transition: transform 0.45s cubic-bezier(.2,.7,.2,1), box-shadow 0.45s;
+  box-shadow: 0 28px 60px -24px rgb(0 0 0 / 0.85);
+  will-change: transform;
+}
+.photo-hover::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  background-size: 250% 100%; background-position: 130% 0; opacity: 0;
+  transition: background-position 0.9s ease, opacity 0.3s;
+}
+.photo-hover:hover { --lift: -8px; --zoom: 1.03; box-shadow: 0 34px 70px -22px rgb(0 0 0 / 0.9), 0 0 42px -6px rgb(42 140 255 / 0.55); }
+.photo-hover:hover::after { opacity: 1; background-position: -30% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-hover, .photo-hover::after { transition: none; }
+}
+
+/* Education cards: a soft light follows the pointer (motion.ts sets --mx/--my). */
+.edu-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(113 192 252 / 0.16), transparent 60%);
+}
+.edu-card:hover::before { opacity: 1; }
