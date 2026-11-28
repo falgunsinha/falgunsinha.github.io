@@ -1,50 +1,101 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Line } from '@react-three/drei';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import type { Line2 } from 'three-stdlib';
 
 /**
- * An infinity (∞) made of particles, centred on the portrait (#hero-photo).
- * It is completely still at rest. While the pointer hovers over the hero, the particles
- * flow around the loop, a bright pulse travels along it and particles near the cursor
- * brighten and spread. When the pointer leaves it eases back and stops rendering
- * (frameloop="demand").
+ * A light-painted infinity (∞): several thin amber/orange strands, like a long-exposure
+ * light trail, drawn behind the portrait (#hero-photo) which sits at the crossing.
+ *
+ * It is completely still at rest. The animation only runs while the pointer is over the ∞
+ * (its bounding area). It eases out and stops when the pointer leaves, and also when the
+ * pointer has not moved for 5 seconds, even if it is still over the ∞.
+ * The canvas uses frameloop="demand", so nothing renders while it is idle.
  */
-const COUNT = 1400;
-const STRANDS = 3;
-
-// Lemniscate of Bernoulli, crossing at the origin, total width 2a.
-function lemniscate(t: number, a: number, out: THREE.Vector3) {
-  const s = Math.sin(t);
-  const c = Math.cos(t);
-  const d = 1 + s * s;
-  return out.set((a * c) / d, ((a * s * c) / d) * 1.35, 0);
-}
-
-function makeDot(soft: boolean) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)');
-  if (soft) gr.addColorStop(1, 'rgba(255,255,255,0)');
-  else {
-    gr.addColorStop(0.6, 'rgba(255,255,255,1)');
-    gr.addColorStop(0.8, 'rgba(255,255,255,0)');
-  }
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
-}
+const STRANDS = 7;
+const SEGMENTS = 360;
+const IDLE_MS = 5000;
 
 type Anchor = { x: number; y: number; r: number }; // world units
 
-function InfinityLoop({ targetId, anchorId, interactive }: { targetId: string; anchorId: string; interactive: boolean }) {
+// Lemniscate of Bernoulli, crossing at the origin, total width 2a.
+function lemniscate(t: number, a: number, k: number, out: THREE.Vector3) {
+  const s = Math.sin(t);
+  const c = Math.cos(t);
+  const d = 1 + s * s;
+  return out.set((a * c) / d, ((a * s * c) / d) * k, 0);
+}
+
+// Small deterministic random generator so every strand looks the same on each load.
+function rng(seed: number) {
+  let s = seed;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+const YELLOW = new THREE.Color('#ffd84a');
+const ORANGE = new THREE.Color('#ff9a12');
+const RED = new THREE.Color('#ff5a1a');
+
+type Strand = {
+  points: THREE.Vector3[];
+  colors: [number, number, number][];
+  width: number;
+  phase: number;
+  length: number;
+};
+
+function useStrands(a: number) {
+  return useMemo<Strand[]>(() => {
+    const rnd = rng(7);
+    const v = new THREE.Vector3();
+    const tmp = new THREE.Color();
+    return Array.from({ length: STRANDS }, (_, i) => {
+      // Each strand is a slightly different loop, as with a hand-drawn light trail.
+      const sa = a * (0.9 + rnd() * 0.16);
+      const k = 1.1 + rnd() * 0.25;
+      const rot = (rnd() - 0.5) * 0.12;
+      const ox = (rnd() - 0.5) * a * 0.04;
+      const oy = (rnd() - 0.5) * a * 0.05;
+      const wob = rnd() * Math.PI * 2;
+      const cr = Math.cos(rot);
+      const sr = Math.sin(rot);
+      const points: THREE.Vector3[] = [];
+      const colors: [number, number, number][] = [];
+      let length = 0;
+      for (let j = 0; j <= SEGMENTS; j++) {
+        const t = (j / SEGMENTS) * Math.PI * 2;
+        lemniscate(t, sa, k, v);
+        // gentle wobble so the strands do not sit exactly on top of each other
+        const w = 1 + Math.sin(t * 2 + wob) * 0.025;
+        const x = v.x * w;
+        const y = v.y * w;
+        const p = new THREE.Vector3(x * cr - y * sr + ox, x * sr + y * cr + oy, (i - STRANDS / 2) * 0.02);
+        if (points.length) length += p.distanceTo(points[points.length - 1]);
+        points.push(p);
+        // bright yellow at the crossing, orange around the loops, red-orange on the outer edge
+        const e = Math.min(1, Math.abs(x) / sa);
+        tmp.copy(YELLOW).lerp(ORANGE, Math.min(1, e * 1.4));
+        if (e > 0.75) tmp.lerp(RED, (e - 0.75) * (i % 3 === 0 ? 1.6 : 0.6));
+        colors.push([tmp.r, tmp.g, tmp.b]);
+      }
+      return { points, colors, width: 1.8 + rnd() * 1.6, phase: rnd(), length };
+    });
+  }, [a]);
+}
+
+function LightInfinity({ targetId, anchorId, interactive }: { targetId: string; anchorId: string; interactive: boolean }) {
   const { viewport, invalidate, size } = useThree();
   const group = useRef<THREE.Group>(null);
+  const strandRefs = useRef<(THREE.Group | null)[]>([]);
+  const coreRefs = useRef<(Line2 | null)[]>([]);
+  const glowRefs = useRef<(Line2 | null)[]>([]);
+  const sparkRefs = useRef<(Line2 | null)[]>([]);
   const pointer = useRef(new THREE.Vector2(999, 999));
-  const hovering = useRef(false);
+  const inside = useRef(false);
+  const lastMove = useRef(0);
   const strength = useRef(0);
-  const flow = useRef(0);
+  const time = useRef(0);
   const [anchor, setAnchor] = useState<Anchor>({ x: viewport.width * 0.22, y: 0, r: 1.2 });
 
   // Follow the portrait's position/size in the hero.
@@ -71,129 +122,12 @@ function InfinityLoop({ targetId, anchorId, interactive }: { targetId: string; a
     return () => ro.disconnect();
   }, [targetId, anchorId, viewport.width, viewport.height, size.width, size.height, invalidate]);
 
-  // half-width of the ∞: room for a lobe each side of the photo, never off-screen
-  const room = Math.min(viewport.width / 2 - anchor.x, viewport.width / 2 + anchor.x) * 0.94;
-  const a = Math.max(anchor.r * 1.6, Math.min(anchor.r * 2.45, room));
-  const wide = viewport.width > 9;
+  // Half-width of the ∞: a lobe each side of the portrait, never off-screen.
+  const room = Math.min(viewport.width / 2 - anchor.x, viewport.width / 2 + anchor.x) * 0.86;
+  const a = Math.max(anchor.r * 1.6, Math.min(anchor.r * 2.5, room));
+  const strands = useStrands(a);
 
-  // Each particle: strand, param offset, jitter.
-  const seeds = useMemo(() => {
-    let s = 11;
-    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    return Array.from({ length: COUNT }, (_, i) => ({
-      strand: i % STRANDS,
-      u: i / COUNT,
-      jx: (rnd() - 0.5) * 2,
-      jy: (rnd() - 0.5) * 2,
-      tone: rnd(),
-    }));
-  }, []);
-
-  const geo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
-    return g;
-  }, []);
-  const glowGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
-    return g;
-  }, []);
-  const pathGeo = useMemo(() => {
-    const pts: number[] = [];
-    const v = new THREE.Vector3();
-    for (let i = 0; i <= 400; i++) {
-      lemniscate((i / 400) * Math.PI * 2, a, v);
-      pts.push(v.x, v.y, 0);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
-    return g;
-  }, [a]);
-
-  const pathLine = useMemo(
-    () => new THREE.Line(pathGeo, new THREE.LineBasicMaterial({ color: '#71c0fc', transparent: true, opacity: wide ? 0.22 : 0.15, depthWrite: false })),
-    [pathGeo, wide],
-  );
-  const hardDot = useMemo(() => makeDot(false), []);
-  const softDot = useMemo(() => makeDot(true), []);
-  const C = useMemo(
-    () => ({
-      deep: new THREE.Color('#046bd2'),
-      sky: new THREE.Color('#71c0fc'),
-      cyan: new THREE.Color('#0093c8'),
-      pulse: new THREE.Color('#f5b971'),
-      white: new THREE.Color('#e8f2fb'),
-      tmp: new THREE.Color(),
-      v: new THREE.Vector3(),
-    }),
-    [],
-  );
-
-  const paint = (k: number) => {
-    const s = strength.current;
-    const pos = geo.attributes.position.array as Float32Array;
-    const col = geo.attributes.color.array as Float32Array;
-    const gpos = glowGeo.attributes.position.array as Float32Array;
-    const gcol = glowGeo.attributes.color.array as Float32Array;
-    const px = pointer.current.x - anchor.x;
-    const py = pointer.current.y - anchor.y;
-    const reach = a * 0.45;
-    const pulseAt = (flow.current * 2.2) % 1;
-    const spread = a * 0.035;
-
-    for (let i = 0; i < COUNT; i++) {
-      const p = seeds[i];
-      const strandShift = (p.strand - 1) * 0.004;
-      const u = (p.u + flow.current * (1 + p.strand * 0.15) + strandShift) % 1;
-      lemniscate(u * Math.PI * 2, a * (1 + (p.strand - 1) * 0.035), C.v);
-      let x = C.v.x + p.jx * spread * 0.6;
-      let y = C.v.y + p.jy * spread * 0.6;
-      // cursor proximity: push outward + brighten
-      const dx = x - px;
-      const dy = y - py;
-      const d = Math.hypot(dx, dy);
-      const near = d < reach ? (1 - d / reach) ** 2 * s : 0;
-      if (near > 0) {
-        x += (dx / (d || 1)) * near * a * 0.12;
-        y += (dy / (d || 1)) * near * a * 0.12;
-      }
-      pos[i * 3] = x;
-      pos[i * 3 + 1] = y;
-      pos[i * 3 + 2] = (p.strand - 1) * 0.08;
-
-      // pulse travelling along the loop
-      let du = Math.abs(u - pulseAt);
-      du = Math.min(du, 1 - du);
-      const pulse = du < 0.06 ? (1 - du / 0.06) * s : 0;
-
-      C.tmp.copy(C.deep).lerp(p.tone > 0.5 ? C.sky : C.cyan, 0.35 + p.tone * 0.4);
-      C.tmp.lerp(C.white, Math.min(1, near * 1.2));
-      C.tmp.lerp(C.pulse, Math.min(1, pulse));
-      C.tmp.toArray(col, i * 3);
-
-      const glow = Math.max(near, pulse);
-      gpos[i * 3] = x;
-      gpos[i * 3 + 1] = y;
-      gpos[i * 3 + 2] = glow > 0.1 ? 0 : 100; // hidden unless lit
-      (pulse > near ? C.pulse : C.sky).toArray(gcol, i * 3);
-    }
-    geo.attributes.position.needsUpdate = true;
-    geo.attributes.color.needsUpdate = true;
-    glowGeo.attributes.position.needsUpdate = true;
-    glowGeo.attributes.color.needsUpdate = true;
-    void k;
-  };
-
-  // Static frame whenever the layout changes.
-  useEffect(() => {
-    paint(1);
-    invalidate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchor, a]);
-
+  // Pointer: only "inside" while over the ∞'s bounding area.
   useEffect(() => {
     const el = document.getElementById(targetId);
     if (!el || !interactive) return;
@@ -202,11 +136,15 @@ function InfinityLoop({ targetId, anchorId, interactive }: { targetId: string; a
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
       const ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
       pointer.current.set((nx * viewport.width) / 2, (ny * viewport.height) / 2);
-      hovering.current = true;
-      invalidate();
+      const dx = pointer.current.x - anchor.x;
+      const dy = pointer.current.y - anchor.y;
+      const was = inside.current;
+      inside.current = Math.abs(dx) < a * 1.05 && Math.abs(dy) < Math.max(a * 0.62, anchor.r * 1.35);
+      if (inside.current) lastMove.current = performance.now();
+      if (inside.current || was) invalidate();
     };
     const leave = () => {
-      hovering.current = false;
+      inside.current = false;
       invalidate();
     };
     el.addEventListener('pointermove', move);
@@ -215,31 +153,84 @@ function InfinityLoop({ targetId, anchorId, interactive }: { targetId: string; a
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
     };
-  }, [targetId, interactive, viewport.width, viewport.height, invalidate]);
+  }, [targetId, interactive, viewport.width, viewport.height, anchor, a, invalidate]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
     const ease = (r: number) => 1 - Math.pow(1 - r, dt * 60);
-    strength.current += ((hovering.current ? 1 : 0) - strength.current) * ease(0.08);
-    flow.current += dt * 0.06 * strength.current; // only moves while hovering
-    paint(1);
+    const active = inside.current && performance.now() - lastMove.current < IDLE_MS;
+    strength.current += ((active ? 1 : 0) - strength.current) * ease(0.07);
+    if (strength.current < 0.001) strength.current = 0;
+    const s = strength.current;
+    time.current += dt * s; // time only advances while animating
+
+    strands.forEach((st, i) => {
+      const g = strandRefs.current[i];
+      if (g) {
+        // strands breathe and drift slightly, like a moving light trail
+        const t = time.current * 1.4 + st.phase * 6.28;
+        g.rotation.z = Math.sin(t) * 0.03 * s;
+        g.scale.setScalar(1 + Math.sin(t * 0.8) * 0.02 * s);
+      }
+      const core = coreRefs.current[i];
+      if (core) core.material.opacity = 0.88 + 0.12 * s;
+      const glow = glowRefs.current[i];
+      if (glow) glow.material.opacity = 0.14 + 0.16 * s;
+      const spark = sparkRefs.current[i];
+      if (spark) {
+        // a bright streak travelling along each strand
+        spark.material.dashOffset = -(time.current * 0.35 + st.phase) * st.length;
+        spark.material.opacity = s;
+      }
+    });
+
     if (group.current) {
-      const s = strength.current;
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, ((pointer.current.x - anchor.x) / viewport.width) * 0.5 * s, ease(0.08));
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, (-(pointer.current.y - anchor.y) / viewport.height) * 0.5 * s, ease(0.08));
+      const tx = (-(pointer.current.y - anchor.y) / viewport.height) * 0.45 * s;
+      const ty = ((pointer.current.x - anchor.x) / viewport.width) * 0.45 * s;
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, tx, ease(0.08));
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, ty, ease(0.08));
     }
-    if (hovering.current || strength.current > 0.002) invalidate();
+
+    const settling = Math.abs(group.current?.rotation.x ?? 0) + Math.abs(group.current?.rotation.y ?? 0) > 0.0005;
+    if (active || s > 0 || settling) invalidate();
   });
 
   return (
     <group ref={group} position={[anchor.x, anchor.y, 0]}>
-      <primitive object={pathLine} />
-      <points geometry={glowGeo} frustumCulled={false}>
-        <pointsMaterial map={softDot} size={0.32} vertexColors transparent opacity={0.5} depthWrite={false} sizeAttenuation />
-      </points>
-      <points geometry={geo} frustumCulled={false}>
-        <pointsMaterial map={hardDot} size={0.06} vertexColors transparent opacity={wide ? 0.95 : 0.7} depthWrite={false} sizeAttenuation />
-      </points>
+      {strands.map((st, i) => (
+        <group key={`${a}-${i}`} ref={(el) => void (strandRefs.current[i] = el)}>
+          <Line
+            ref={(el) => void (glowRefs.current[i] = el as unknown as Line2 | null)}
+            points={st.points}
+            vertexColors={st.colors}
+            lineWidth={st.width * 4.5}
+            transparent
+            opacity={0.14}
+            depthWrite={false}
+          />
+          <Line
+            ref={(el) => void (coreRefs.current[i] = el as unknown as Line2 | null)}
+            points={st.points}
+            vertexColors={st.colors}
+            lineWidth={st.width}
+            transparent
+            opacity={0.88}
+            depthWrite={false}
+          />
+          <Line
+            ref={(el) => void (sparkRefs.current[i] = el as unknown as Line2 | null)}
+            points={st.points}
+            color="#fff6d8"
+            lineWidth={st.width + 1}
+            dashed
+            dashSize={st.length * 0.07}
+            gapSize={st.length * 0.93}
+            transparent
+            opacity={0}
+            depthWrite={false}
+          />
+        </group>
+      ))}
     </group>
   );
 }
@@ -248,7 +239,7 @@ export default function HeroScene({ targetId = 'hero', anchorId = 'hero-photo' }
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <Canvas dpr={[1, 2]} frameloop="demand" camera={{ position: [0, 0, 10], fov: 50 }} gl={{ antialias: true, alpha: true }} style={{ pointerEvents: 'none' }}>
-      <InfinityLoop targetId={targetId} anchorId={anchorId} interactive={!reduced} />
+      <LightInfinity targetId={targetId} anchorId={anchorId} interactive={!reduced} />
     </Canvas>
   );
 }

@@ -3,7 +3,7 @@
 export const profile = {
   name: 'Falgun Kumar Sinha',
   location: 'Munich, Germany',
-  openTo: 'Open to AI, machine learning & data product management roles',
+  openTo: 'Open to AI product roles',
   email: 'falgun.sinha@gmail.com',
   linkedin: 'https://www.linkedin.com/in/falgun-sinha/',
   github: 'https://github.com/falgunsinha',
@@ -11,7 +11,7 @@ export const profile = {
   // LinkedIn headline
   headlineRoles: ['AI Product Manager', 'GenAI', 'RAG', 'Agents', 'Machine Learning', 'Data & AI'],
   // From the LinkedIn "About" section
-  tagline: 'AI products that bring business value and transformation.',
+  tagline: 'AI solutions that bring business value and transformation',
   // CV summary
   summary:
     'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi agents, machine learning and data-driven solutions, such as implementation of a RAG-enabled GenAI chatbot. Expert in managing agile development teams.',

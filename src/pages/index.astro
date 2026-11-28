@@ -28,22 +28,22 @@ const nImages = robotics.length - nVideos;
 const year = new Date().getFullYear();
 ---
 <Base title={`${profile.name} — AI Product Manager`} description={profile.summary}>
-  <!-- ============ NAV ============ -->
-  <nav id="site-nav" class="group fixed inset-x-0 top-0 z-50 transition-colors duration-500 [&.nav-solid]:border-b [&.nav-solid]:border-line [&.nav-solid]:bg-paper/85 [&.nav-solid]:backdrop-blur-xl">
-    <div class="container-x flex h-16 items-center justify-between">
-      <a href="#top" class="whitespace-nowrap font-serif text-xl leading-none text-white group-[.nav-solid]:text-ink">Falgun Sinha</a>
-      <ul class="hidden items-center gap-8 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-white/80 group-[.nav-solid]:text-ink-soft lg:flex">
-        {nav.map(([l, h]) => <li><a href={h} class="transition hover:text-white group-[.nav-solid]:hover:text-ink">{l}</a></li>)}
+  <!-- ============ NAV (floating strip) ============ -->
+  <nav id="site-nav" class="group fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <div class="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[linear-gradient(90deg,rgba(72,72,68,.72),rgba(118,118,112,.6))] px-5 text-white shadow-[0_12px_32px_-18px_rgba(0,0,0,.6)] backdrop-blur-xl transition-[background] duration-500 group-[.nav-solid]:bg-[linear-gradient(90deg,rgba(58,58,55,.9),rgba(98,98,93,.85))] sm:px-7">
+      <a href="#top" class="whitespace-nowrap font-serif text-xl leading-none">Falgun Sinha</a>
+      <ul class="hidden items-center gap-8 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-white/85 lg:flex">
+        {nav.map(([l, h]) => <li><a href={h} class="transition hover:text-white">{l}</a></li>)}
       </ul>
       <div class="flex items-center gap-3">
         <a href="#contact" class="btn btn-primary !px-5 !py-2 text-sm">Get in touch</a>
-        <button id="menu-toggle" class="text-white group-[.nav-solid]:text-ink lg:hidden" aria-label="Open menu">
+        <button id="menu-toggle" class="lg:hidden" aria-label="Open menu">
           <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </div>
     </div>
-    <div id="mobile-menu" class="hidden border-t border-line bg-paper lg:hidden">
-      <ul class="container-x flex flex-col py-4 text-sm uppercase tracking-[0.14em] text-ink">
+    <div id="mobile-menu" class="mx-auto mt-2 hidden max-w-[1240px] rounded-2xl border border-white/10 bg-[rgba(66,66,62,.94)] text-white backdrop-blur-xl lg:hidden">
+      <ul class="flex flex-col px-5 py-3 text-sm uppercase tracking-[0.14em]">
         {nav.map(([l, h]) => <li><a href={h} class="block py-2">{l}</a></li>)}
         <li><a href="#contact" class="block py-2">Get in touch</a></li>
       </ul>
@@ -52,44 +52,44 @@ const year = new Date().getFullYear();
 
   <main id="top">
     <!-- ============ HERO (fits one screen) ============ -->
-    <section id="hero" class="grain relative isolate overflow-hidden bg-night text-white">
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_72%_38%,#0b4a8f_0%,#0b2340_42%,#071426_75%)]"></div>
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_110%,rgba(245,185,113,.28),transparent_55%)]"></div>
+    <section id="hero" class="grain relative isolate overflow-hidden bg-[#121b1d] text-white">
+      <!-- dusk sky: dark teal above, warm horizon glow, near-black below -->
+      <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#17252e_0%,#1d3039_30%,#2b3b3e_44%,#3b423c_49%,#1b2426_55%,#131c1e_75%,#0f1618_100%)]"></div>
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_16%_at_50%_48%,rgba(205,165,105,.32),transparent_70%)] lg:bg-[radial-gradient(ellipse_42%_16%_at_74%_48%,rgba(205,165,105,.34),transparent_70%)]"></div>
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_35%_at_60%_44%,rgba(120,140,132,.22),transparent_70%)]"></div>
       <div class="absolute inset-0 -z-10"><HeroScene client:only="react" targetId="hero" anchorId="hero-photo" /></div>
 
-      <div class="container-x flex min-h-[100svh] flex-col justify-center pt-20 pb-6 lg:h-[100svh] lg:max-h-[940px] lg:min-h-[620px]">
-        <div class="grid items-center gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
-          <!-- Portrait sits at the crossing of the ∞ -->
-          <div class="flex justify-start lg:order-2 lg:justify-center" data-hero-fade>
-            <div id="hero-photo" class="relative w-32 sm:w-44 lg:w-64 xl:w-72">
-              <div class="absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(113,192,252,.35),transparent_70%)] blur-xl"></div>
-              <div class="relative rounded-full bg-[conic-gradient(from_210deg,#71c0fc,#046bd2,#0093c8,#f5b971,#71c0fc)] p-[3px] shadow-[0_20px_60px_-20px_rgba(4,107,210,.7)]">
-                <div class="rounded-full bg-night p-[5px]">
+      <div class="container-x flex min-h-[100svh] flex-col justify-center pt-24 pb-6 lg:h-[100svh] lg:max-h-[960px] lg:min-h-[640px]">
+        <div class="grid items-center gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+          <!-- Portrait in a vintage print frame, at the crossing of the ∞ -->
+          <div class="flex flex-col items-center lg:order-2" data-hero-fade>
+            <div id="hero-photo" class="relative w-28 -rotate-2 sm:w-44 lg:w-[17rem] xl:w-[19rem]">
+              <div class="rounded-[14px] bg-[#fbf9f3] p-[4%] shadow-[0_30px_60px_-22px_rgba(0,0,0,.85)]">
+                <div class="rounded-[5px] bg-[linear-gradient(160deg,#c3b287,#ad9b6f_55%,#b9a77c)] p-[6%] shadow-[inset_0_0_6px_rgba(60,45,20,.35)]">
                   <img
                     src={m('media/falgun.jpg')}
                     alt={`Portrait of ${profile.name}`}
                     width="1280" height="1328"
-                    class="aspect-square w-full rounded-full object-cover object-top"
+                    class="aspect-[4/5] w-full rounded-[2px] object-cover object-top shadow-[0_0_0_1px_rgba(60,45,20,.25)]"
                     fetchpriority="high" decoding="async"
                   />
                 </div>
               </div>
             </div>
+            <p class="eyebrow mt-4 max-w-md text-center text-[0.65rem] leading-relaxed text-white/75 sm:text-xs lg:mt-8">{profile.headlineRoles.join('  ·  ')}</p>
           </div>
 
           <div class="lg:order-1">
-            <p class="eyebrow mb-5 flex items-start gap-2.5 leading-relaxed text-white/70" data-hero-fade>
+            <p class="eyebrow mb-5 flex items-start gap-2.5 leading-relaxed text-white/70 sm:mb-8 lg:mb-12" data-hero-fade>
               <span class="mt-[0.45em] inline-block size-1.5 shrink-0 rounded-full bg-amber shadow-[0_0_12px_#f5b971]"></span>
               <span>{profile.location} · {profile.openTo}</span>
             </p>
-            <h1 class="text-[2rem] leading-[1.05] tracking-[-0.02em] sm:text-5xl lg:text-[3.4rem]" data-split>
+            <h1 class="text-[2rem] leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-[3.4rem]" data-split>
               {profile.tagline}
             </h1>
-            <p class="eyebrow mt-5 leading-relaxed text-sky/80" data-hero-fade>{profile.headlineRoles.join('  ·  ')}</p>
-            <p class="mt-5 hidden max-w-2xl text-[0.95rem] leading-relaxed text-white/70 md:[@media(min-height:880px)]:block" data-hero-fade>{profile.summary}</p>
-            <div class="mt-7 flex flex-wrap gap-3" data-hero-fade>
-              <a href="#experience" class="btn btn-primary">Explore my work <Icon name="arrow" class="size-4" /></a>
-              <a href={cv} target="_blank" rel="noopener" class="btn btn-ghost">Download CV</a>
+            <div class="mt-6 flex flex-wrap gap-3 lg:mt-8" data-hero-fade>
+              <a href="#experience" class="btn btn-primary max-sm:!px-4 max-sm:text-sm">Explore my work <Icon name="arrow" class="size-4" /></a>
+              <a href={cv} target="_blank" rel="noopener" class="btn btn-ghost max-sm:!px-4 max-sm:text-sm">Download CV</a>
             </div>
           </div>
         </div>
@@ -124,7 +124,7 @@ const year = new Date().getFullYear();
     </section>
 
     <!-- ============ 01 EXPERIENCE ============ -->
-    <section id="experience" class="border-t border-accent-ring bg-blue-pale py-24 md:py-32">
+    <section id="experience" class="border-t border-stone-line bg-stone py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="01" title="Experience" />
         <ol id="experience-list" class="relative space-y-6 md:pl-14">
@@ -228,7 +228,7 @@ const year = new Date().getFullYear();
     </section>
 
     <!-- ============ 03 CREDENTIALS ============ -->
-    <section id="credentials" class="border-t border-line bg-gray-pale py-24 md:py-32">
+    <section id="credentials" class="border-t border-stone-line bg-stone-2 py-24 md:py-32">
       <div class="container-x">
         <SectionHead num="03" title="Credentials" />
         <div class="grid gap-5 md:grid-cols-2">

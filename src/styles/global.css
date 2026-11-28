@@ -30,6 +30,10 @@
   --color-gray-pale: #eef1f5;
   --color-gray: #d1d5db;
   --color-amber: #f5b971;
+  /* neutral greys, after neura-robotics.com */
+  --color-stone: #efefee;
+  --color-stone-2: #e7e7e6;
+  --color-stone-line: #dcdcda;
 }
 
 @layer base {

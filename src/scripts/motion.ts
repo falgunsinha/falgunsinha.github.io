@@ -47,6 +47,7 @@ if (!reduced) {
         mask: 'lines',
         autoSplit: true,
         onSplit: (self) => {
+          self.masks.forEach((m) => { (m as HTMLElement).style.paddingBottom = '0.14em'; (m as HTMLElement).style.marginBottom = '-0.14em'; });
           if (played) return;
           played = true;
           return gsap.from(self.words, {
@@ -68,6 +69,7 @@ if (!reduced) {
         mask: 'lines',
         autoSplit: true,
         onSplit: (self) => {
+          self.masks.forEach((m) => { (m as HTMLElement).style.paddingBottom = '0.14em'; (m as HTMLElement).style.marginBottom = '-0.14em'; });
           if (played) return;
           played = true;
           return gsap.from(self.lines, {
