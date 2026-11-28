@@ -17,11 +17,12 @@ export const profile = {
     'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi agents, machine learning and data-driven solutions, such as implementation of a RAG-enabled GenAI chatbot. Expert in managing agile development teams.',
 };
 
-// Years derived from the experience dates on the CV.
-export const stats = [
-  { value: 15, suffix: '+', label: 'Years in tech, AI & Data' },
-  { value: 4, suffix: '+', label: 'Years in Product Management' }, // Capgemini Dec 2018 – Wipro Mar 2023
-  { value: 10, suffix: '+', label: 'Years in Data Analytics' }, // Geodesic Aug 2011 – Capgemini Sep 2022
+export type Stat = { value?: number; text?: string; label: string };
+export const stats: Stat[] = [
+  { value: 15, label: 'Years in tech, AI & Data' },
+  { value: 5, label: 'Years in Product Management' },
+  { value: 7, label: 'Years in Data Analytics' },
+  { text: 'SAFe', label: 'Certified since 2024' },
 ];
 
 // LinkedIn "About"

@@ -8,17 +8,27 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
+  /* warm cream page background (kept) */
   --color-paper: #f6f3ea;
   --color-paper-2: #efeadc;
-  --color-ink: #1b1813;
-  --color-ink-soft: #5b544a;
-  --color-line: #ddd5c3;
-  --color-night: #0c0f1d;
-  --color-night-2: #151a2e;
-  --color-accent: #4f46e5;
-  --color-accent-strong: #4338ca;
-  --color-accent-soft: #ecebfe;
-  --color-accent-ring: #c7c3fb;
+  /* blues & grays, after neura-robotics.com */
+  --color-ink: #10263f;        /* deep navy text */
+  --color-ink-soft: #475569;   /* slate */
+  --color-line: #d6dbe3;
+  --color-night: #071426;      /* hero / dark sections */
+  --color-night-2: #10263f;
+  --color-navy: #0b2340;
+  --color-accent: #046bd2;     /* primary blue */
+  --color-accent-strong: #0353a8;
+  --color-accent-soft: #e8f2fb;
+  --color-accent-ring: #c7def3;
+  --color-sky: #71c0fc;
+  --color-cyan: #0093c8;
+  --color-teal: #006d80;
+  --color-blue-pale: #e8f2fb;
+  --color-blue-mist: #f0f5fa;
+  --color-gray-pale: #eef1f5;
+  --color-gray: #d1d5db;
   --color-amber: #f5b971;
 }
 
@@ -58,7 +68,7 @@
     border-radius: 1.25rem;
     transition: transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s, border-color 0.35s;
   }
-  .card:hover { transform: translateY(-4px); border-color: var(--color-accent-ring); box-shadow: 0 20px 40px -24px rgb(27 24 19 / 0.35); }
+  .card:hover { transform: translateY(-4px); border-color: var(--color-accent-ring); box-shadow: 0 20px 40px -24px rgb(16 38 63 / 0.35); }
   .pill {
     display: inline-flex; align-items: center;
     border: 1px solid var(--color-line); border-radius: 999px;

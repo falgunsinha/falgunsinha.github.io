@@ -1,51 +1,23 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
- * A neural network (input → hidden → output layers). It is completely still until the
- * pointer hovers over the hero: nodes near the cursor activate, activation propagates
- * forward through the layers and signal pulses travel along the weighted connections.
- * When the pointer leaves, it fades back to rest and stops rendering (frameloop="demand").
+ * An infinity (∞) made of particles, centred on the portrait (#hero-photo).
+ * It is completely still at rest. While the pointer hovers over the hero, the particles
+ * flow around the loop, a bright pulse travels along it and particles near the cursor
+ * brighten and spread. When the pointer leaves it eases back and stops rendering
+ * (frameloop="demand").
  */
-const LAYERS = [4, 7, 9, 7, 3];
-const HIT_RADIUS = 2.0;
+const COUNT = 1400;
+const STRANDS = 3;
 
-type Net = {
-  nodes: THREE.Vector3[];
-  layerOf: number[];
-  edges: { a: number; b: number; w: number; phase: number }[];
-  inEdges: number[][];
-};
-
-function buildNet(width: number, height: number): Net {
-  const nodes: THREE.Vector3[] = [];
-  const layerOf: number[] = [];
-  const idx: number[][] = [];
-  const maxCount = Math.max(...LAYERS);
-  LAYERS.forEach((count, l) => {
-    const x = -width / 2 + (l / (LAYERS.length - 1)) * width;
-    const colH = height * (count / maxCount);
-    const ids: number[] = [];
-    for (let j = 0; j < count; j++) {
-      const y = count === 1 ? 0 : colH / 2 - (j / (count - 1)) * colH;
-      ids.push(nodes.length);
-      nodes.push(new THREE.Vector3(x, y, 0));
-      layerOf.push(l);
-    }
-    idx.push(ids);
-  });
-  const edges: Net['edges'] = [];
-  const inEdges: number[][] = nodes.map(() => []);
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let l = 0; l < idx.length - 1; l++)
-    for (const a of idx[l])
-      for (const b of idx[l + 1]) {
-        inEdges[b].push(edges.length);
-        edges.push({ a, b, w: 0.35 + rnd() * 0.65, phase: rnd() });
-      }
-  return { nodes, layerOf, edges, inEdges };
+// Lemniscate of Bernoulli, crossing at the origin, total width 2a.
+function lemniscate(t: number, a: number, out: THREE.Vector3) {
+  const s = Math.sin(t);
+  const c = Math.cos(t);
+  const d = 1 + s * s;
+  return out.set((a * c) / d, ((a * s * c) / d) * 1.35, 0);
 }
 
 function makeDot(soft: boolean) {
@@ -53,141 +25,174 @@ function makeDot(soft: boolean) {
   c.width = c.height = 64;
   const g = c.getContext('2d')!;
   const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  if (soft) {
-    gr.addColorStop(0, 'rgba(255,255,255,1)');
-    gr.addColorStop(1, 'rgba(255,255,255,0)');
-  } else {
-    gr.addColorStop(0, 'rgba(255,255,255,1)');
-    gr.addColorStop(0.7, 'rgba(255,255,255,1)');
-    gr.addColorStop(0.85, 'rgba(255,255,255,0)');
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  if (soft) gr.addColorStop(1, 'rgba(255,255,255,0)');
+  else {
+    gr.addColorStop(0.6, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.8, 'rgba(255,255,255,0)');
   }
   g.fillStyle = gr;
   g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 }
 
-function Network({ targetId, interactive }: { targetId: string; interactive: boolean }) {
-  const { viewport, invalidate } = useThree();
-  const t0 = useRef(performance.now());
+type Anchor = { x: number; y: number; r: number }; // world units
+
+function InfinityLoop({ targetId, anchorId, interactive }: { targetId: string; anchorId: string; interactive: boolean }) {
+  const { viewport, invalidate, size } = useThree();
   const group = useRef<THREE.Group>(null);
   const pointer = useRef(new THREE.Vector2(999, 999));
   const hovering = useRef(false);
   const strength = useRef(0);
+  const flow = useRef(0);
+  const [anchor, setAnchor] = useState<Anchor>({ x: viewport.width * 0.22, y: 0, r: 1.2 });
 
-  // Right side on wide screens; centred and fainter on narrow ones.
+  // Follow the portrait's position/size in the hero.
+  useEffect(() => {
+    const hero = document.getElementById(targetId);
+    const photo = document.getElementById(anchorId);
+    if (!hero || !photo) return;
+    const measure = () => {
+      const h = hero.getBoundingClientRect();
+      const p = photo.getBoundingClientRect();
+      const cx = p.left + p.width / 2 - h.left;
+      const cy = p.top + p.height / 2 - h.top;
+      setAnchor({
+        x: (cx / h.width - 0.5) * viewport.width,
+        y: -(cy / h.height - 0.5) * viewport.height,
+        r: (p.width / 2 / h.width) * viewport.width,
+      });
+      invalidate();
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(hero);
+    ro.observe(photo);
+    return () => ro.disconnect();
+  }, [targetId, anchorId, viewport.width, viewport.height, size.width, size.height, invalidate]);
+
+  // half-width of the ∞: room for a lobe each side of the photo, never off-screen
+  const room = Math.min(viewport.width / 2 - anchor.x, viewport.width / 2 + anchor.x) * 0.94;
+  const a = Math.max(anchor.r * 1.6, Math.min(anchor.r * 2.45, room));
   const wide = viewport.width > 9;
-  const netW = wide ? Math.min(6, viewport.width * 0.32) : viewport.width * 0.9;
-  const netH = wide ? Math.min(4.6, viewport.height * 0.58) : viewport.height * 0.45;
-  const offsetX = wide ? viewport.width * 0.3 : 0;
-  const offsetY = wide ? 0.3 : -viewport.height * 0.1;
 
-  const net = useMemo(() => buildNet(netW, netH), [netW, netH]);
-  const act = useMemo(() => new Float32Array(net.nodes.length), [net]);
+  // Each particle: strand, param offset, jitter.
+  const seeds = useMemo(() => {
+    let s = 11;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: COUNT }, (_, i) => ({
+      strand: i % STRANDS,
+      u: i / COUNT,
+      jx: (rnd() - 0.5) * 2,
+      jy: (rnd() - 0.5) * 2,
+      tone: rnd(),
+    }));
+  }, []);
 
-  const nodeGeo = useMemo(() => {
+  const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(net.nodes.flatMap((p) => [p.x, p.y, p.z])), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(net.nodes.length * 3), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
     return g;
-  }, [net]);
-  const haloGeo = useMemo(() => {
+  }, []);
+  const glowGeo = useMemo(() => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(net.nodes.length * 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(net.nodes.length * 3), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
     return g;
-  }, [net, nodeGeo]);
-  const edgeGeo = useMemo(() => {
-    const pos: number[] = [];
-    net.edges.forEach(({ a, b }) => pos.push(...net.nodes[a].toArray(), ...net.nodes[b].toArray()));
+  }, []);
+  const pathGeo = useMemo(() => {
+    const pts: number[] = [];
+    const v = new THREE.Vector3();
+    for (let i = 0; i <= 400; i++) {
+      lemniscate((i / 400) * Math.PI * 2, a, v);
+      pts.push(v.x, v.y, 0);
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(net.edges.length * 6), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
     return g;
-  }, [net]);
-  const pulseGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(net.edges.length * 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(net.edges.length * 3), 3));
-    return g;
-  }, [net]);
+  }, [a]);
 
+  const pathLine = useMemo(
+    () => new THREE.Line(pathGeo, new THREE.LineBasicMaterial({ color: '#71c0fc', transparent: true, opacity: wide ? 0.22 : 0.15, depthWrite: false })),
+    [pathGeo, wide],
+  );
   const hardDot = useMemo(() => makeDot(false), []);
   const softDot = useMemo(() => makeDot(true), []);
-
   const C = useMemo(
     () => ({
-      nodeRest: new THREE.Color('#8f8af5'),
-      nodeHot: new THREE.Color('#f5b971'),
-      edgeRest: new THREE.Color('#4a47a8'),
-      edgeHot: new THREE.Color('#d7d4ff'),
-      pulse: new THREE.Color('#ffd9a3'),
+      deep: new THREE.Color('#046bd2'),
+      sky: new THREE.Color('#71c0fc'),
+      cyan: new THREE.Color('#0093c8'),
+      pulse: new THREE.Color('#f5b971'),
+      white: new THREE.Color('#e8f2fb'),
       tmp: new THREE.Color(),
+      v: new THREE.Vector3(),
     }),
     [],
   );
 
-  const paint = (time: number, k = 0.12) => {
+  const paint = (k: number) => {
     const s = strength.current;
-    const { nodes, edges, inEdges, layerOf } = net;
-    const px = pointer.current.x - offsetX;
-    const py = pointer.current.y - offsetY;
-    let changed = false;
+    const pos = geo.attributes.position.array as Float32Array;
+    const col = geo.attributes.color.array as Float32Array;
+    const gpos = glowGeo.attributes.position.array as Float32Array;
+    const gcol = glowGeo.attributes.color.array as Float32Array;
+    const px = pointer.current.x - anchor.x;
+    const py = pointer.current.y - anchor.y;
+    const reach = a * 0.45;
+    const pulseAt = (flow.current * 2.2) % 1;
+    const spread = a * 0.035;
 
-    // forward pass: proximity to the cursor activates nodes, activation flows layer by layer
-    for (let l = 0; l < LAYERS.length; l++) {
-      for (let i = 0; i < nodes.length; i++) {
-        if (layerOf[i] !== l) continue;
-        const d = Math.hypot(nodes[i].x - px, nodes[i].y - py);
-        let target = d < HIT_RADIUS ? (1 - d / HIT_RADIUS) * s : 0;
-        for (const e of inEdges[i]) target = Math.max(target, act[edges[e].a] * edges[e].w * 0.92);
-        const next = act[i] + (target - act[i]) * k;
-        if (Math.abs(next - act[i]) > 0.0008) changed = true;
-        act[i] = next;
+    for (let i = 0; i < COUNT; i++) {
+      const p = seeds[i];
+      const strandShift = (p.strand - 1) * 0.004;
+      const u = (p.u + flow.current * (1 + p.strand * 0.15) + strandShift) % 1;
+      lemniscate(u * Math.PI * 2, a * (1 + (p.strand - 1) * 0.035), C.v);
+      let x = C.v.x + p.jx * spread * 0.6;
+      let y = C.v.y + p.jy * spread * 0.6;
+      // cursor proximity: push outward + brighten
+      const dx = x - px;
+      const dy = y - py;
+      const d = Math.hypot(dx, dy);
+      const near = d < reach ? (1 - d / reach) ** 2 * s : 0;
+      if (near > 0) {
+        x += (dx / (d || 1)) * near * a * 0.12;
+        y += (dy / (d || 1)) * near * a * 0.12;
       }
-    }
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = (p.strand - 1) * 0.08;
 
-    const nc = nodeGeo.attributes.color.array as Float32Array;
-    const hc = haloGeo.attributes.color.array as Float32Array;
-    const hp = haloGeo.attributes.position.array as Float32Array;
-    for (let i = 0; i < nodes.length; i++) {
-      C.tmp.copy(C.nodeRest).lerp(C.nodeHot, Math.min(1, act[i] * 1.4)).toArray(nc, i * 3);
-      C.nodeHot.toArray(hc, i * 3);
-      // hidden (behind the camera) unless the node is active
-      hp[i * 3] = nodes[i].x;
-      hp[i * 3 + 1] = nodes[i].y;
-      hp[i * 3 + 2] = act[i] > 0.08 ? -0.01 : 100;
+      // pulse travelling along the loop
+      let du = Math.abs(u - pulseAt);
+      du = Math.min(du, 1 - du);
+      const pulse = du < 0.06 ? (1 - du / 0.06) * s : 0;
+
+      C.tmp.copy(C.deep).lerp(p.tone > 0.5 ? C.sky : C.cyan, 0.35 + p.tone * 0.4);
+      C.tmp.lerp(C.white, Math.min(1, near * 1.2));
+      C.tmp.lerp(C.pulse, Math.min(1, pulse));
+      C.tmp.toArray(col, i * 3);
+
+      const glow = Math.max(near, pulse);
+      gpos[i * 3] = x;
+      gpos[i * 3 + 1] = y;
+      gpos[i * 3 + 2] = glow > 0.1 ? 0 : 100; // hidden unless lit
+      (pulse > near ? C.pulse : C.sky).toArray(gcol, i * 3);
     }
-    const ec = edgeGeo.attributes.color.array as Float32Array;
-    const pp = pulseGeo.attributes.position.array as Float32Array;
-    const pc = pulseGeo.attributes.color.array as Float32Array;
-    edges.forEach((e, k) => {
-      const a = act[e.a] * e.w;
-      C.tmp.copy(C.edgeRest).lerp(C.edgeHot, Math.min(1, a * 1.3));
-      C.tmp.toArray(ec, k * 6);
-      C.tmp.toArray(ec, k * 6 + 3);
-      const t = (time * 0.7 + e.phase) % 1;
-      const A = nodes[e.a];
-      const B = nodes[e.b];
-      pp[k * 3] = A.x + (B.x - A.x) * t;
-      pp[k * 3 + 1] = A.y + (B.y - A.y) * t;
-      pp[k * 3 + 2] = a > 0.12 ? 0.01 : 100;
-      C.pulse.toArray(pc, k * 3);
-    });
-    nodeGeo.attributes.color.needsUpdate = true;
-    haloGeo.attributes.color.needsUpdate = true;
-    haloGeo.attributes.position.needsUpdate = true;
-    edgeGeo.attributes.color.needsUpdate = true;
-    pulseGeo.attributes.position.needsUpdate = true;
-    pulseGeo.attributes.color.needsUpdate = true;
-    return changed;
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+    glowGeo.attributes.position.needsUpdate = true;
+    glowGeo.attributes.color.needsUpdate = true;
+    void k;
   };
 
-  // Static first frame.
+  // Static frame whenever the layout changes.
   useEffect(() => {
-    paint(0);
+    paint(1);
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [net]);
+  }, [anchor, a]);
 
   useEffect(() => {
     const el = document.getElementById(targetId);
@@ -213,43 +218,37 @@ function Network({ targetId, interactive }: { targetId: string; interactive: boo
   }, [targetId, interactive, viewport.width, viewport.height, invalidate]);
 
   useFrame((_, delta) => {
-    // frame-rate independent easing
-    const dt = Math.min(delta, 0.1) * 60;
-    const ease = (r: number) => 1 - Math.pow(1 - r, dt);
-    strength.current += ((hovering.current ? 1 : 0) - strength.current) * ease(0.1);
-    const changed = paint((performance.now() - t0.current) / 1000, ease(0.12));
+    const dt = Math.min(delta, 0.1);
+    const ease = (r: number) => 1 - Math.pow(1 - r, dt * 60);
+    strength.current += ((hovering.current ? 1 : 0) - strength.current) * ease(0.08);
+    flow.current += dt * 0.06 * strength.current; // only moves while hovering
+    paint(1);
     if (group.current) {
       const s = strength.current;
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, (pointer.current.x - offsetX) * 0.04 * s, ease(0.1));
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -(pointer.current.y - offsetY) * 0.04 * s, ease(0.1));
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, ((pointer.current.x - anchor.x) / viewport.width) * 0.5 * s, ease(0.08));
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, (-(pointer.current.y - anchor.y) / viewport.height) * 0.5 * s, ease(0.08));
     }
-    // keep rendering only while hovering or while settling back to rest
-    if (hovering.current || changed || strength.current > 0.002) invalidate();
+    if (hovering.current || strength.current > 0.002) invalidate();
   });
 
   return (
-    <group ref={group} position={[offsetX, offsetY, 0]}>
-      <lineSegments geometry={edgeGeo} frustumCulled={false}>
-        <lineBasicMaterial vertexColors transparent opacity={wide ? 0.45 : 0.25} depthWrite={false} />
-      </lineSegments>
-      <points geometry={haloGeo} frustumCulled={false}>
-        <pointsMaterial map={softDot} size={0.6} vertexColors transparent opacity={0.45} depthWrite={false} sizeAttenuation />
+    <group ref={group} position={[anchor.x, anchor.y, 0]}>
+      <primitive object={pathLine} />
+      <points geometry={glowGeo} frustumCulled={false}>
+        <pointsMaterial map={softDot} size={0.32} vertexColors transparent opacity={0.5} depthWrite={false} sizeAttenuation />
       </points>
-      <points geometry={nodeGeo} frustumCulled={false}>
-        <pointsMaterial map={hardDot} size={0.17} vertexColors transparent opacity={wide ? 1 : 0.55} depthWrite={false} sizeAttenuation />
-      </points>
-      <points geometry={pulseGeo} frustumCulled={false}>
-        <pointsMaterial map={softDot} size={0.18} vertexColors transparent depthWrite={false} sizeAttenuation />
+      <points geometry={geo} frustumCulled={false}>
+        <pointsMaterial map={hardDot} size={0.06} vertexColors transparent opacity={wide ? 0.95 : 0.7} depthWrite={false} sizeAttenuation />
       </points>
     </group>
   );
 }
 
-export default function HeroScene({ targetId = 'hero' }: { targetId?: string }) {
+export default function HeroScene({ targetId = 'hero', anchorId = 'hero-photo' }: { targetId?: string; anchorId?: string }) {
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <Canvas dpr={[1, 2]} frameloop="demand" camera={{ position: [0, 0, 10], fov: 50 }} gl={{ antialias: true, alpha: true }} style={{ pointerEvents: 'none' }}>
-      <Network targetId={targetId} interactive={!reduced} />
+      <InfinityLoop targetId={targetId} anchorId={anchorId} interactive={!reduced} />
     </Canvas>
   );
 }
