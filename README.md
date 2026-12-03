@@ -24,7 +24,7 @@ Job descriptions are never stored.
 The same panel has **Ask about Falgun** feature too.
 
 - **Model and retrieval.** It runs on Mistral Small 3.1 on Cloudflare Workers AI, with retrieval from Vectorize.
-- **Sources.** Every answer carries source chips. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
+- **Sources.** Every answer carries source chips and shows citations. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
 - **Cache.** Repeat questions are answered from a cache, so they cost no model calls.
 - **Fallback.** If the AI backend is unavailable, an in-browser search answers instead.
 
@@ -34,11 +34,10 @@ The same panel has **Ask about Falgun** feature too.
 
 ### Translation into 99 languages
 
-The language picker translates the whole page: navigation, copy, form placeholders, the chat, the typed hero roles and the hCaptcha widget. Assistant answers also come back in the chosen language.
+The language picker translates the whole page along with chatbot. Chatbot answers also come back in the chosen language.
 
 - **Engine.** Mistral translates in batches through the Worker. Results are cached in D1 and in the browser, so a language loads instantly the second time.
-- **Names and job titles.** Names are never transliterated. Job titles follow the wording used in local job ads.
-- **Right-to-left scripts.** Arabic, Hebrew, Persian and Urdu get a right-to-left layout.
+- **Names and job titles.** Names are never translated. Job titles follow the wording used in local job ads.
 
 ![Japanese with language picker](public/media/img/screenshots/language.webp)
 
@@ -50,12 +49,7 @@ A guided tour of about one minute spotlights each section. Visitors can play it 
 
 ### Responsive on every device
 
-The layout adapts to desktops, laptops, tablets and phones:
-
-- **Navigation.** The navigation folds into a menu on smaller screens.
-- **Hero.** It restacks so the photo comes first on small screens.
-- **Assistant.** It opens as a full-width sheet on phones.
-- **Reduced motion.** Visitors who prefer reduced motion get a calmer version.
+The layout adapts to desktops, laptops, tablets and mobile phones.
 
 | Desktop | Tablet | Mobile |
 |---|---|---|
@@ -86,13 +80,12 @@ GitHub Pages (Astro static site)
 
 | Area | Tools |
 |---|---|
-| Frontend | Astro, TypeScript, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText), Lenis, pdf.js |
-| AI backend | Cloudflare Workers, Workers AI (Mistral Small 3.1, bge embeddings, m2m100), Vectorize, KV, D1 |
+| Frontend | Astro, TypeScript, Tailwind CSS v4 |
+| AI backend | Cloudflare Workers, Workers AI (Mistral Small 3.1), Vectorize, KV, D1 |
 | Knowledge pipeline | Python |
 | Services | Web3Forms, hCaptcha, Resend |
-| Hosting and CI | GitHub Actions → GitHub Pages |
 
-## Folder structure
+## Directory structure
 
 ```
 .
@@ -109,39 +102,35 @@ GitHub Pages (Astro static site)
 ├── public/
 │   ├── assistant/                 offline search index (generated)
 │   └── media/
-│       ├── img/                   photo, hero and project images
-│       │   ├── icons/             favicon
-│       │   ├── logos/             company logos
-│       │   ├── robotics/          robotics images and video posters
-│       │   └── screenshots/       README screenshots
-│       ├── videos/                robotics videos
-│       └── docs/                  CV and project slides (PDF)
+│       ├── img/                   image contents
+│       ├── videos/                video contents
+│       └── docs/                  CV and project slides
 ├── worker/                        Cloudflare Worker: chat, fit, translation, analytics
 │   ├── src/                       index.ts, tr.ts, track.ts
 │   ├── schema.sql                 D1 tables
 │   └── wrangler.toml
-├── fitanalyser/                   knowledge-base build (Python) and prompts
+├── fitanalyser/                   knowledgebase build (Python) and prompts
 ├── .env.example                   keys to fill in
 └── LICENSE
 ```
 
-## Use it for your own portfolio
+## How to use it for your own
 
 ### 1. Clone and run
 
 ```bash
 git clone https://github.com/falgunsinha/falgunsinha.github.io.git my-portfolio
-cd my-portfolio
+cd portfolio
 npm install
 cp .env.example .env
 npm run dev             # http://localhost:4321
 ```
 
-The site runs without any keys. Until you add them:
+The site runs without any keys, until you add them.
 
-- the assistant and Job Fit Analyser use the in-browser fallback;
-- the language picker is inactive;
-- the contact form opens an email draft.
+- Chat Assistant and Job Fit Analyser use the in-browser fallback.
+- Language picker is inactive.
+- Contact form opens an email draft.
 
 ### 2. Make it yours
 
@@ -149,7 +138,7 @@ The site runs without any keys. Until you add them:
 - **Media.** Put your CV in `public/media/docs/`, your photo and images in `public/media/img/`, and your company logos in `public/media/img/logos/`.
 - **Site address.** Set `site` in `astro.config.mjs` to your own GitHub Pages address.
 
-### 3. AI backend (optional)
+### 3. AI backend
 
 This needs a free Cloudflare account.
 
