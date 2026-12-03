@@ -1,4 +1,4 @@
-# Now browse my personal portfolio [falgunsinha.github.io](https://falgunsinha.github.io)**
+# Browse my personal portfolio : [falgunsinha.github.io](https://falgunsinha.github.io)
 
 Built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
 
