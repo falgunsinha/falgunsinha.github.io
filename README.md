@@ -1,10 +1,6 @@
-# Falgun Kumar Sinha · Portfolio
+# Now browse my personal portfolio [falgunsinha.github.io](https://falgunsinha.github.io)**
 
-**AI Product Manager · GenAI, RAG and agentic workflows · Munich, Germany**
-
-**Live site: [falgunsinha.github.io](https://falgunsinha.github.io)**
-
-My personal portfolio, built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
+Built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
 
 ![Hero](public/media/img/screenshots/hero.webp)
 
@@ -13,18 +9,19 @@ My personal portfolio, built as a product in its own right. Recruiters can ask a
 ## Salient features
 
 ### AI-powered Job Fit Analyser
+with a RAG assistant grounded in my CV and portfolio content.
 
 Paste a job description and get:
 
-- a **fit score**;
-- a short summary;
-- a requirement-by-requirement breakdown, where each match cites evidence from my CV.
+- a fit score
+- a short summary
+- a requirement by requirement breakdown, where each match cites evidence from my CV and portfolio content.
 
 Job descriptions are never stored.
 
 ![Job Fit Analyser](public/media/img/screenshots/fit.webp)
 
-The same panel has **Ask about Falgun**, a RAG assistant grounded in my CV and this site.
+The same panel has **Ask about Falgun** feature too.
 
 - **Model and retrieval.** It runs on Mistral Small 3.1 on Cloudflare Workers AI, with retrieval from Vectorize.
 - **Sources.** Every answer carries source chips. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
@@ -50,16 +47,6 @@ The language picker translates the whole page: navigation, copy, form placeholde
 A guided tour of about one minute spotlights each section. Visitors can play it on its own or step through it.
 
 ![Tour](public/media/img/screenshots/tour.webp)
-
-The site covers:
-
-- **Experience.** 15 years in tech, AI and data, shown as a timeline with company logos and skill tags.
-- **Projects.** Each comes with a hand-sketched pipeline diagram.
-- **Credentials and capabilities.**
-
-| Experience | Project flow |
-|---|---|
-| ![Experience](public/media/img/screenshots/experience.webp) | ![AI Personal Trainer](public/media/img/screenshots/trainer.webp) |
 
 ### Responsive on every device
 
