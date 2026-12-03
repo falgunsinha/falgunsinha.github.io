@@ -52,9 +52,9 @@ A guided tour of about one minute spotlights each section. Visitors can play it 
 
 The layout adapts to desktops, laptops, tablets and mobile phones.
 
-| Desktop | Tablet | Mobile |
+| Desktop/Laptop | Tablet | Mobile |
 |---|---|---|
-| <img src="public/media/img/screenshots/hero.webp" alt="Desktop"> | <img src="public/media/img/screenshots/tablet.webp" alt="Tablet"> | <img src="public/media/img/screenshots/mobile.webp" alt="Mobile"> |
+| <img src="public/media/img/screenshots/hero.webp" alt="Desktop/Laptop"> | <img src="public/media/img/screenshots/tablet.webp" alt="Tablet"> | <img src="public/media/img/screenshots/mobile.webp" alt="Mobile"> |
 
 ---
 
