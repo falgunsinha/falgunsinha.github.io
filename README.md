@@ -56,10 +56,6 @@ The layout adapts to desktops, laptops, tablets and mobile phones.
 |---|---|---|
 | <img src="public/media/img/screenshots/hero.webp" alt="Desktop"> | <img src="public/media/img/screenshots/tablet.webp" alt="Tablet"> | <img src="public/media/img/screenshots/mobile.webp" alt="Mobile"> |
 
-| Mobile assistant |
-|---|
-| <img src="public/media/img/screenshots/mobile-chat.webp" width="300" alt="Mobile assistant"> |
-
 ---
 
 ## How it works
