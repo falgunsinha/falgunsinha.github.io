@@ -225,58 +225,6 @@ document.querySelectorAll<HTMLElement>('[data-spot]').forEach((el) =>
   }),
 );
 
-// Infinity: plays while hovered, stops on leave or after 5 s idle
-const inf = document.getElementById('hero-inf');
-const heroEl = document.getElementById('hero');
-if (inf && heroEl && !reduced) {
-  const IDLE_MS = 5000;
-  let inside = false, lastMove = 0, raf = 0, prev = 0, phase = 0;
-  // Figure-eight fitted to the image (fractions of its box).
-  const path = (t: number) => {
-    const s = Math.sin(t), c = Math.cos(t);
-    return { x: 50 + 41.5 * s, y: 51.5 + 66 * s * c - 5 * s };
-  };
-  const stop = () => {
-    inf.classList.remove('is-active');
-    inf.style.setProperty('--irx', '0deg');
-    inf.style.setProperty('--iry', '0deg');
-    inf.style.setProperty('--is', '1');
-    raf = 0;
-  };
-  const tick = (now: number) => {
-    if (!inside || now - lastMove > IDLE_MS) return stop();
-    const dt = Math.min(0.05, (now - prev) / 1000);
-    prev = now;
-    phase += dt * 1.6; // one loop round in ~4 s
-    const p = path(phase);
-    inf.style.setProperty('--sx', `${p.x}%`);
-    inf.style.setProperty('--sy', `${p.y}%`);
-    inf.style.setProperty('--irx', `${Math.sin(phase * 0.55) * 5}deg`);
-    inf.style.setProperty('--iry', `${Math.cos(phase * 0.4) * 8}deg`);
-    inf.style.setProperty('--is', `${1 + Math.sin(phase * 1.2) * 0.015}`);
-    raf = requestAnimationFrame(tick);
-  };
-  heroEl.addEventListener('pointermove', (e) => {
-    const r = inf.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    inside = x > 0.07 && x < 0.93 && y > 0.12 && y < 0.88; // over the infinity itself
-    if (!inside) {
-      if (raf) { cancelAnimationFrame(raf); stop(); }
-      return;
-    }
-    lastMove = performance.now();
-    if (!raf) {
-      inf.classList.add('is-active');
-      prev = lastMove;
-      raf = requestAnimationFrame(tick);
-    }
-  });
-  heroEl.addEventListener('pointerleave', () => {
-    inside = false;
-    if (raf) { cancelAnimationFrame(raf); stop(); }
-  });
-}
-
 // Contact form: Web3Forms when a key is set, else an email draft
 const form = document.getElementById('contact-form') as HTMLFormElement | null;
 if (form) {
