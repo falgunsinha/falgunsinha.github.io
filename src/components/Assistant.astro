@@ -1,0 +1,69 @@
+---
+// AI assistant: ask a question or analyse job fit (scripts/assistant.ts).
+const api = (import.meta.env.PUBLIC_AI_URL ?? '').replace(/\/$/, '');
+const base = import.meta.env.BASE_URL;
+---
+<button type="button" data-ai-open class="ai-launch fixed bottom-5 right-5 z-[55]" aria-label="Ask about Falgun">
+  <img src={`${base}media/img/ask-bubble.png`} alt="" width="274" height="274" class="block h-auto w-full" />
+  <span>Ask about<br />Falgun</span>
+</button>
+
+<section id="ai" hidden data-api={api} data-base={base} data-lenis-prevent role="dialog" aria-label="Ask about Falgun"
+  class="fixed bottom-4 right-4 z-[55] flex h-[min(34rem,calc(100dvh-2rem))] w-[min(27rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white text-ink shadow-[0_30px_60px_-24px_rgba(7,20,38,.55)]">
+  <div class="bg-graphite text-white">
+    <header class="flex items-start justify-between gap-3 px-5 pb-2 pt-4">
+      <div>
+        <p class="font-serif text-xl">Ask about Falgun</p>
+        <p class="mt-1 text-xs leading-relaxed text-white/65">Ask anything about my background.</p>
+      </div>
+      <button type="button" data-ai-close class="rounded-full p-1.5 text-white/70 hover:bg-white/10 hover:text-white" aria-label="Close">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </header>
+    <div role="tablist" class="flex px-3 text-sm">
+      <button type="button" role="tab" data-tab="ask" aria-selected="true" class="ai-tab">Ask a question</button>
+      <button type="button" role="tab" data-tab="fit" aria-selected="false" class="ai-tab">Job Fit Analyser</button>
+    </div>
+  </div>
+
+  <div data-pane="ask" class="flex min-h-0 flex-1 flex-col">
+    <div data-log class="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
+      <div data-starters>
+        <p class="mb-3 text-sm text-ink-soft">Ask anything about my career, e.g. “Is Falgun a fit for an AI PM role?”</p>
+        <div data-list class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+    <div class="border-t border-line">
+    <form data-ask class="flex gap-2 px-3 pt-3">
+      <input name="q" maxlength="300" autocomplete="off" placeholder="Ask a question…" aria-label="Your question"
+        class="min-w-0 flex-1 rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-accent" />
+      <button disabled class="btn btn-primary !rounded-xl !px-4 !py-2.5 text-sm" aria-label="Send">
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+    <div class="relative px-4 py-2 text-center text-xs text-ink-soft">
+      <span>Grounded in my CV · may summarise</span>
+      <button type="button" data-reset hidden class="ai-reset absolute right-4 top-1/2 -translate-y-1/2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>reset
+      </button>
+    </div>
+    </div>
+  </div>
+
+  <div data-pane="fit" hidden class="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
+    <form data-fit novalidate class="flex flex-1 flex-col">
+      <p class="font-serif text-lg leading-snug">An analysis of how Falgun's experience maps to your specific role.</p>
+      <textarea name="jd" maxlength="8000" aria-label="Job description" placeholder="Paste the full job description: title, responsibilities and requirements."
+        class="mt-4 min-h-36 w-full flex-1 resize-none rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-accent"></textarea>
+      <div class="mt-3 flex gap-2">
+        <button type="submit" disabled data-go class="btn btn-primary flex-1 justify-center !py-2.5 text-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z" /><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z" /></svg>
+          <span>Analyse Fit</span>
+        </button>
+        <button type="button" data-sample class="ai-alt">Try a sample</button>
+      </div>
+      <p class="mt-3 text-center text-xs text-ink-soft">Grounded in my CV · nothing stored · analysed by an open AI model</p>
+    </form>
+    <div data-result class="mt-6 empty:hidden"></div>
+  </div>
+</section>

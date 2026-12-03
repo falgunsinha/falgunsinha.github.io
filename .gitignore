@@ -3,3 +3,8 @@ dist/
 .astro/
 .DS_Store
 .env
+fitanalyser/.venv/
+__pycache__/
+worker/node_modules/
+worker/.wrangler/
+.claude/

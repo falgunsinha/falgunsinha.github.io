@@ -2,43 +2,56 @@
 import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
+import Tour from '../components/Tour.astro';
+import Assistant from '../components/Assistant.astro';
+import Stats from '../components/Stats.astro';
+import Consent from '../components/Consent.astro';
+import Lang from '../components/Lang.astro';
 import Icon from '../components/Icon.astro';
-import HeroScene from '../components/HeroScene.tsx';
 import {
   profile, stats, about, experience, thesis, projects, education, certifications, courses,
-  achievements, capabilities, robotics, roboticsIntro, roboticsRepo,
+  achievements, capabilities, web3formsKey, contactIntro, robotics, roboticsIntro, roboticsRepo,
 } from '../data/content';
 
 const base = import.meta.env.BASE_URL;
 const m = (p: string) => `${base}${p}`;
-const rob = (f: string) => m(`media/robotics/${f}`);
+const rob = (f: string) => m(`media/${f.endsWith('.mp4') ? 'videos' : 'img'}/robotics/${f}`);
 const poster = (f: string) => rob(f.replace(/\.mp4$/, '.poster.jpg'));
 const cv = m(profile.cv);
 
 const nav = [
+  ['About', '#about'],
   ['Experience', '#experience'],
   ['Projects', '#projects'],
   ['Credentials', '#credentials'],
   ['Capabilities', '#capabilities'],
 ];
+const heroRoles = ['AI Product Manager', 'AI Product Owner'];
 const capIcons = ['compass', 'spark', 'code', 'loop', 'lang'];
-// a project's "Slides (PDF)" link only appears once its PDF is in public/
 const allProjects = [thesis, ...projects].map((p) => ({ ...p, slides: p.slides && existsSync(`public/${p.slides}`) ? p.slides : undefined }));
 const groups = ['Humanoid', 'Manipulator'] as const;
+// Anchor ids for citations (same rule as build.py).
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const SHOW_STATS = false;
 const nVideos = robotics.filter((r) => r.type === 'video').length;
 const nImages = robotics.length - nVideos;
 const year = new Date().getFullYear();
 ---
 <Base title={`${profile.name} — AI Product Manager`} description={profile.summary}>
-  <!-- ============ NAV (floating strip) ============ -->
+  <!-- NAV -->
   <nav id="site-nav" class="group fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
     <div class="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[linear-gradient(90deg,rgba(72,72,68,.72),rgba(118,118,112,.6))] px-5 text-white shadow-[0_12px_32px_-18px_rgba(0,0,0,.6)] backdrop-blur-xl transition-[background] duration-500 group-[.nav-solid]:bg-[linear-gradient(90deg,rgba(58,58,55,.9),rgba(98,98,93,.85))] sm:px-7">
-      <a href="#top" class="whitespace-nowrap font-serif text-xl leading-none">Falgun Sinha</a>
-      <ul class="hidden items-center gap-8 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-white/85 lg:flex">
-        {nav.map(([l, h]) => <li><a href={h} class="transition hover:text-white">{l}</a></li>)}
+      <a href="#top" translate="no" data-name class="whitespace-nowrap font-serif text-xl leading-none">Falgun Sinha</a>
+      <ul class="hidden items-center gap-5 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-white/85 lg:flex xl:gap-8">
+        {nav.map(([l, h]) => <li><a href={h} class="whitespace-nowrap transition hover:text-white">{l}</a></li>)}
       </ul>
       <div class="flex items-center gap-3">
-        <a href="#contact" class="btn btn-primary !px-5 !py-2 text-sm">Get in touch</a>
+        <a href="#contact" class="btn btn-primary whitespace-nowrap !px-5 !py-2 text-sm">Get in touch</a>
+        <button type="button" data-tour-open class="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 px-3.5 py-1.5 text-[0.72rem] font-medium uppercase tracking-[0.14em] text-white/90 transition hover:-translate-y-0.5 hover:border-accent-strong hover:bg-accent-strong hover:text-white sm:inline-flex">
+          <svg viewBox="0 0 24 24" class="size-3" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>Tour
+        </button>
+        <Lang />
         <button id="menu-toggle" class="lg:hidden" aria-label="Open menu">
           <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
@@ -48,46 +61,58 @@ const year = new Date().getFullYear();
       <ul class="flex flex-col px-5 py-3 text-sm uppercase tracking-[0.14em]">
         {nav.map(([l, h]) => <li><a href={h} class="block py-2">{l}</a></li>)}
         <li><a href="#contact" class="block py-2">Get in touch</a></li>
+        <li><button type="button" data-tour-open class="block w-full py-2 text-left uppercase tracking-[0.14em]">Take the tour</button></li>
       </ul>
     </div>
   </nav>
 
+  <Tour />
+  <Assistant />
+  <Consent />
+
   <main id="top">
-    <!-- ============ HERO (fits one screen) ============ -->
+    <!-- HERO -->
     <section id="hero" class="grain relative isolate overflow-hidden bg-[#121b1d] text-white">
-      <!-- dusk sky: dark teal above, warm horizon glow, near-black below -->
       <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#17252e_0%,#1d3039_30%,#2b3b3e_44%,#3b423c_49%,#1b2426_55%,#131c1e_75%,#0f1618_100%)]"></div>
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_16%_at_50%_48%,rgba(205,165,105,.32),transparent_70%)] lg:bg-[radial-gradient(ellipse_42%_16%_at_74%_48%,rgba(205,165,105,.34),transparent_70%)]"></div>
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_35%_at_60%_44%,rgba(120,140,132,.22),transparent_70%)]"></div>
-      <div class="absolute inset-0 -z-10"><HeroScene client:only="react" targetId="hero" /></div>
+      <div id="hero-inf" class="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(88vw,60vh)] -translate-x-1/2 -translate-y-1/2 sm:w-[min(40vw,64vh)]" aria-hidden="true">
+        <div class="inf-stage">
+          <img src={m('media/img/infinity.webp')} alt="" width="1540" height="1030" class="inf-base" decoding="async" />
+          <img src={m('media/img/infinity.webp')} alt="" width="1540" height="1030" class="inf-glow" decoding="async" />
+        </div>
+      </div>
 
       <div class="container-x flex min-h-[100svh] flex-col justify-center pt-24 pb-6 lg:h-[100svh] lg:max-h-[960px] lg:min-h-[640px]">
         <div class="grid items-center gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-          <!-- Portrait: simple white frame, straight -->
           <div class="flex flex-col items-center lg:order-2 lg:justify-self-end" data-hero-fade>
             <div id="hero-photo" class="photo-hover w-28 sm:w-40 lg:w-[14.5rem] xl:w-[16rem]" data-tilt>
               <img
-                src={m('media/falgun.jpg')}
+                src={m('media/img/falgun.jpg')}
                 alt={`Portrait of ${profile.name}`}
                 width="1280" height="1328"
                 class="aspect-[5/7] w-full rounded-2xl object-cover object-top"
                 fetchpriority="high" decoding="async"
               />
             </div>
-            <p class="eyebrow mt-4 text-center text-[0.65rem] leading-relaxed text-white/75 sm:text-xs lg:mt-6">
-              {profile.headlineRoles[0]}
+            <p class="eyebrow mt-4 text-center text-[0.65rem] leading-relaxed text-white/75 sm:text-xs lg:mt-6" aria-label={heroRoles.join(', ')}>
+              <!-- the ghost copy reserves the width -->
+              <span class="gen-role" aria-hidden="true">
+                <span class="invisible">{heroRoles.reduce((a, b) => (b.length > a.length ? b : a))}</span>
+                <span class="gen-live" translate="no" data-generate={heroRoles.join('|')}>{heroRoles[0]}</span>
+              </span>
             </p>
           </div>
 
           <div class="lg:order-1">
             <p class="eyebrow mb-5 flex items-start gap-2.5 text-[0.8rem] leading-relaxed text-white/70 sm:text-[0.875rem] sm:mb-12 lg:mb-20" data-hero-fade>
-              <span class="mt-[0.45em] inline-block size-1.5 shrink-0 rounded-full bg-amber shadow-[0_0_12px_#f5b971]"></span>
+              <span class="mt-[0.45em] inline-block size-1.5 shrink-0 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.7)]"></span>
               <span>{profile.location} · {profile.openTo}</span>
             </p>
             <h1 class="text-[1.75rem] leading-[1.08] tracking-[-0.02em] sm:text-[2.5rem] lg:text-[2.75rem]" data-split>
               {profile.tagline}
             </h1>
-            <div class="mt-6 flex flex-wrap gap-3 lg:mt-8" data-hero-fade>
+            <div class="btn-group mt-6 flex flex-wrap gap-3 lg:mt-8" data-hero-fade>
               <a href="#experience" class="btn btn-primary max-sm:!px-4 max-sm:text-sm">Explore my work <Icon name="arrow" class="size-4" /></a>
               <a href={cv} target="_blank" rel="noopener" class="btn btn-ghost max-sm:!px-4 max-sm:text-sm">Download CV</a>
             </div>
@@ -107,12 +132,12 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- ============ ABOUT ============ -->
+    <!-- ABOUT -->
     <section id="about" class="py-24 md:py-32">
       <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <p class="eyebrow mb-5 text-sm text-label" data-reveal>About</p>
-          <h2 class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-split-scroll>{about.lead}</h2>
+          <p class="eyebrow mb-5 text-sm text-label" data-reveal>01<span class="mt-2 block">About me</span></p>
+          <h2 class="text-3xl leading-[1.1] tracking-tight md:text-4xl" data-split-scroll>{about.lead}</h2>
           <ul class="mt-8 flex flex-wrap gap-2" data-reveal>
             {about.focus.map((f) => <li class="rounded-full border border-accent-ring bg-accent-soft px-3.5 py-1.5 text-sm font-medium text-accent-strong">{f}</li>)}
           </ul>
@@ -123,27 +148,35 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- ============ 01 EXPERIENCE ============ -->
+    <!-- 01 EXPERIENCE -->
     <section id="experience" class="section-dark py-24 md:py-32">
       <div class="container-x">
-        <SectionHead num="01" title="Experience" />
+        <SectionHead num="02" title="Experience" />
         <ol id="experience-list" class="relative space-y-6 md:pl-14">
           <span class="absolute left-[11px] top-2 hidden h-[calc(100%-1rem)] w-px bg-line md:block"></span>
           <span class="absolute left-[11px] top-2 hidden h-[calc(100%-1rem)] w-px origin-top bg-label md:block" data-timeline-line></span>
           {experience.map((j, i) => (
             <li class="relative" data-reveal>
               <span class="absolute -left-14 top-8 hidden size-[23px] place-items-center rounded-full border border-line bg-paper md:grid">
-                <span class:list={['size-2 rounded-full', i === 0 ? 'bg-amber' : 'bg-accent']}></span>
+                <span class="size-2 rounded-full bg-white"></span>
               </span>
-              <article class="card grid gap-6 p-6 md:grid-cols-[1fr_1.6fr] md:p-8">
-                <div>
-                  <p class="eyebrow text-ink-soft">{j.period}</p>
-                  <h3 class="mt-3 text-2xl md:text-3xl">{j.company}</h3>
-                  <p class="mt-1 font-medium">{j.role}</p>
-                  <p class="mt-1 flex items-center gap-1 text-sm text-ink-soft"><Icon name="pin" class="size-3.5" />{j.place}</p>
-                </div>
-                <ul class="space-y-2.5 text-ink-soft">
-                  {j.points.map((p) => <li class="flex gap-3"><span class="mt-2.5 h-px w-3 shrink-0 bg-ink/40"></span>{p}</li>)}
+              <article id={`exp-${slug(j.company)}`} class="card scroll-mt-24 p-6 md:p-8">
+                <header class="flex items-center gap-4 md:gap-5">
+                  <span class="flex h-11 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white px-3 py-1.5 shadow-sm md:h-12 md:w-28">
+                    <img src={m(j.logo)} alt={`${j.company} logo`} loading="lazy" class="max-h-full max-w-full object-contain" />
+                  </span>
+                  <div>
+                    <h3 class="text-xl md:text-2xl">{j.company}</h3>
+                    <p class="mt-1 flex items-center gap-1 text-sm text-ink-soft"><Icon name="pin" class="size-3.5" />{j.place}</p>
+                  </div>
+                </header>
+                <h4 class="mt-6 text-lg font-semibold md:text-xl">{j.role}</h4>
+                <p class="mt-1 font-mono text-sm text-ink-soft">{j.period}</p>
+                <ul class="mt-4 space-y-2.5 text-ink-soft">
+                  {j.points.map((p) => <li class="flex gap-3"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-white"></span>{p}</li>)}
+                </ul>
+                <ul class="mt-5 flex flex-wrap gap-2" aria-label="Skills">
+                  {j.skills.map((k) => <li class="rounded-full border border-line px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-soft">{k}</li>)}
                 </ul>
               </article>
             </li>
@@ -152,22 +185,27 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- ============ 02 PROJECTS ============ -->
+    <!-- 02 PROJECTS -->
     <section id="projects" class="py-24 md:py-32">
       <div class="container-x">
-        <SectionHead num="02" title="Projects" />
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <SectionHead num="03" title="Projects" />
+        <div class="grid gap-5 md:grid-cols-2">
           {allProjects.map((p, i) => {
-            const wide = i === 0; // the thesis spans the full row, media on the left
-            const hasMedia = p.video || p.image;
+            // first and last span the row; the two diagram cards sit side by side
+            const wide = i === 0 || i === allProjects.length - 1;
+            const hasMedia = p.flow || p.video || p.image;
             return (
-              <article class:list={['card group flex flex-col overflow-hidden', wide && 'md:col-span-2 md:grid md:grid-cols-[1.15fr_1fr] lg:col-span-3']} data-reveal>
-                {hasMedia && (
+              <article id={`proj-${slug(p.title)}`} class:list={['card group flex scroll-mt-24 flex-col overflow-hidden', wide && 'md:col-span-2 md:grid md:grid-cols-[1.15fr_1fr]']} data-reveal>
+                {p.flow ? (
+                  <div class="flex items-center border-b border-line bg-night p-3 md:p-4">
+                    <FlowDiagram flow={p.flow} label={p.title} />
+                  </div>
+                ) : hasMedia && (
                   <div class:list={['relative overflow-hidden border-b border-line', wide ? 'aspect-video bg-night md:aspect-auto md:min-h-[22rem] md:border-b-0 md:border-r' : 'aspect-[16/10]', p.imageFit === 'contain' ? 'bg-white' : 'bg-night']}>
                     {p.video ? (
                       <video
                         data-src={m(p.video)}
-                        poster={m(p.video.replace(/\.mp4$/, '.poster.jpg'))}
+                        poster={m(p.video.replace('videos/', 'img/').replace(/\.mp4$/, '.poster.jpg'))}
                         muted loop playsinline preload="none" data-autoplay
                         class="absolute inset-0 h-full w-full object-cover"
                         aria-label={p.title}
@@ -190,19 +228,20 @@ const year = new Date().getFullYear();
                 <div class="flex flex-1 flex-col p-7">
                   <p class="eyebrow text-ink-soft">{p.period}</p>
                   <h3 class="mt-3 text-2xl md:text-3xl">{p.title}</h3>
-                  <ul class="mt-4 space-y-2.5 text-ink-soft">
-                    {p.points.map((t) => <li class="flex gap-3"><span class="mt-2.5 h-px w-3 shrink-0 bg-ink/40"></span>{t}</li>)}
+                  <p class="mt-4 leading-relaxed text-ink-soft">{p.description}</p>
+                  <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech stack">
+                    {p.tech.map((t) => <li class="rounded-full border border-line px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-soft">{t}</li>)}
                   </ul>
                   {(p.repo || p.slides) && (
                     <div class="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-sm font-medium">
                       {p.repo && (
                         <a href={p.repo} target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-accent">
-                          <Icon name="github" class="size-4" /> View on GitHub <Icon name="ext" class="size-3.5" />
+                          <Icon name="github" class="size-4" /> Code <Icon name="ext" class="size-3.5" />
                         </a>
                       )}
                       {p.slides && (
                         <a href={m(p.slides)} target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-accent">
-                          <Icon name="doc" class="size-4" /> Slides (PDF) <Icon name="ext" class="size-3.5" />
+                          <Icon name="doc" class="size-4" /> Presentation <Icon name="ext" class="size-3.5" />
                         </a>
                       )}
                     </div>
@@ -213,7 +252,6 @@ const year = new Date().getFullYear();
           })}
         </div>
 
-        <!-- Robotics & AI: kept minimal, collapsed by default -->
         <details id="robotics" class="group/rob mt-10 border-t border-line pt-6" data-reveal>
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-ink-soft hover:text-ink">
             <span>
@@ -222,8 +260,6 @@ const year = new Date().getFullYear();
             </span>
             <span class="text-4xl font-light leading-none transition group-open/rob:rotate-45">+</span>
           </summary>
-          <!-- Gallery, as in the first version: dark panel, filters, featured card + 3-column grid.
-               Media loads only once the panel is opened; videos play while in view. -->
           <div class="mt-6 rounded-3xl bg-night p-5 text-white md:p-8">
             <p class="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-white/60">
               <span>{roboticsIntro}</span>
@@ -272,16 +308,18 @@ const year = new Date().getFullYear();
           </div>
         </details>
 
-        <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener" class="btn mt-10 border border-ink/15 hover:border-accent hover:text-accent" data-reveal>
-          <Icon name="github" class="size-4" /> All repositories on GitHub
-        </a>
+        <div class="mt-10" data-reveal>
+          <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener" class="btn border border-ink/15 hover:border-accent-strong hover:bg-accent-strong hover:text-white">
+            <Icon name="github" class="size-4" /> All repositories on GitHub
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- ============ 03 CREDENTIALS ============ -->
+    <!-- 03 CREDENTIALS -->
     <section id="credentials" class="section-dark py-24 md:py-32">
       <div class="container-x">
-        <SectionHead num="03" title="Credentials" />
+        <SectionHead num="04" title="Credentials" />
         <div class="grid gap-5 md:grid-cols-2">
           {education.map((e) => (
             <article class="card edu-card group/edu relative overflow-hidden p-8" data-spot data-reveal>
@@ -344,10 +382,10 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- ============ 04 CAPABILITIES ============ -->
+    <!-- 04 CAPABILITIES -->
     <section id="capabilities" class="py-24 md:py-32">
       <div class="container-x">
-        <SectionHead num="04" title="Capabilities" />
+        <SectionHead num="05" title="Capabilities" />
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {capabilities.map((c, i) => (
             <article class="card p-7" data-reveal>
@@ -360,56 +398,106 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <!-- ============ 05 CONTACT ============ -->
+    {SHOW_STATS && <Stats num="06" />}
+
+    <!-- 05 CONTACT -->
     <section id="contact" class="border-t border-accent-ring bg-blue-mist py-24 md:py-28">
       <div class="container-x">
-        <SectionHead num="05" title="Contact" />
-        <div class="grid gap-5 md:grid-cols-3">
-          {[
-            { icon: 'mail', label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-            { icon: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/falgun-sinha', href: profile.linkedin },
-            { icon: 'github', label: 'GitHub', value: 'github.com/falgunsinha', href: profile.github },
-          ].map((c) => (
-            <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="card group flex items-center gap-5 p-7" data-reveal>
-              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white transition group-hover:scale-110"><Icon name={c.icon} class="size-5" /></span>
-              <span class="min-w-0">
-                <span class="eyebrow block text-ink-soft">{c.label}</span>
-                <span class="mt-1 block text-base font-medium [overflow-wrap:anywhere] group-hover:text-accent lg:text-lg">{c.value}</span>
-              </span>
-            </a>
-          ))}
+        <div class="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          <div>
+          <SectionHead num="06" title="Let's connect" />
+          <p class="-mt-4 max-w-xl text-lg leading-relaxed text-ink-soft" data-reveal>{contactIntro}</p>
+          <span class="my-8 block h-px w-16 bg-amber" aria-hidden="true"></span>
+          <ul class="space-y-6">
+            {[
+              { icon: 'mail', label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
+              { icon: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/falgun-sinha', href: profile.linkedin },
+              { icon: 'github', label: 'GitHub', value: 'github.com/falgunsinha', href: profile.github },
+            ].map((c) => (
+              <li data-reveal>
+                <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="group flex items-center gap-5">
+                  <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white text-accent shadow-sm ring-1 ring-line transition group-hover:scale-105 group-hover:bg-accent group-hover:text-white"><Icon name={c.icon} class="size-5" /></span>
+                  <span class="min-w-0">
+                    <span class="eyebrow block text-ink-soft">{c.label}</span>
+                    <span class="mt-1 block text-base font-medium [overflow-wrap:anywhere] group-hover:text-accent lg:text-lg">{c.value}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          </div>
+
+          <form id="contact-form" class="rounded-3xl bg-white/80 p-7 shadow-[0_30px_60px_-30px_rgb(16_38_63/0.35)] ring-1 ring-line md:px-9 md:py-7" data-key={web3formsKey} data-to={profile.email} data-reveal novalidate>
+            <h3 class="font-serif text-2xl md:text-3xl">Send a message</h3>
+            <p class="mt-2 text-sm text-ink-soft">All fields are required.</p>
+            <div class="mt-4">
+              <label for="cf-name" class="eyebrow text-ink-soft">Name<span class="text-[#d14343]" aria-hidden="true">*</span></label>
+              <input id="cf-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="Your name" aria-describedby="cf-name-err" class="field mt-2" />
+              <p id="cf-name-err" class="field-error" data-error></p>
+            </div>
+            <div class="mt-1">
+              <label for="cf-email" class="eyebrow text-ink-soft">Email<span class="text-[#d14343]" aria-hidden="true">*</span></label>
+              <input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com" aria-describedby="cf-email-err" class="field mt-2" />
+              <p id="cf-email-err" class="field-error" data-error></p>
+            </div>
+            <div class="mt-1">
+              <label for="cf-message" class="eyebrow text-ink-soft">Message<span class="text-[#d14343]" aria-hidden="true">*</span></label>
+              <textarea id="cf-message" name="message" required maxlength="1000" rows="4" placeholder="Your message" aria-describedby="cf-message-err cf-message-count" class="field mt-2 resize-y !rounded-2xl"></textarea>
+              <div class="flex items-start justify-between gap-4">
+                <p id="cf-message-err" class="field-error" data-error></p>
+                <span id="cf-message-count" class="mt-1.5 shrink-0 font-mono text-xs text-ink-soft" data-count-chars>0 / 1000</span>
+              </div>
+            </div>
+            <div class="mt-2" data-hc>
+              <p class="text-xs leading-relaxed text-ink-soft" data-hc-off hidden>
+                Sending needs the hCaptcha spam check, which you haven't allowed.
+                <button type="button" class="font-medium text-accent underline underline-offset-2" data-privacy>Privacy settings</button>
+              </p>
+              <div class="empty:hidden" data-hc-box></div>
+            </div>
+            <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+            <button type="submit" class="btn btn-primary mt-3 w-full justify-center py-3.5 text-base shadow-[0_14px_30px_-12px_rgb(4_107_210/0.6)]">
+              <span data-label>Send message</span> <Icon name="arrow" class="size-4" />
+            </button>
+            <p class="mt-3 min-h-5 text-center text-sm font-medium text-ink-soft" data-status aria-live="polite"></p>
+          </form>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ============ FOOTER ============ -->
+  <!-- FOOTER -->
   <footer class="bg-night text-paper/80">
-    <div class="container-x grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
+    <div class="container-x grid gap-10 pt-16 pb-10 md:grid-cols-[1.5fr_1fr_1fr]">
       <div>
-        <p class="font-serif text-3xl text-paper">{profile.name}</p>
+        <p class="font-serif text-3xl text-paper" translate="no" data-name>{profile.name}</p>
         <p class="mt-3 max-w-sm text-sm leading-relaxed text-paper/60">{profile.headlineRoles.join(' · ')}</p>
         <p class="mt-1 text-sm text-paper/60">{profile.location}</p>
       </div>
       <div>
-        <p class="eyebrow mb-4 text-sm font-bold text-paper/70">Explore</p>
+        <p class="eyebrow mb-4 text-sm font-bold text-white">Explore</p>
         <ul class="space-y-2 text-sm">{nav.map(([l, h]) => <li><a href={h} class="hover:text-paper">{l}</a></li>)}</ul>
       </div>
       <div>
-        <p class="eyebrow mb-4 text-sm font-bold text-paper/70">Profiles</p>
+        <p class="eyebrow mb-4 text-sm font-bold text-white">Profiles</p>
         <ul class="space-y-2 text-sm">
           <li><a href={profile.linkedin} target="_blank" rel="noopener" class="hover:text-paper">LinkedIn</a></li>
           <li><a href={profile.github} target="_blank" rel="noopener" class="hover:text-paper">GitHub</a></li>
           <li><a href={cv} target="_blank" rel="noopener" class="hover:text-paper">CV (PDF)</a></li>
+          <li><a href="#contact" class="hover:text-paper">Contact</a></li>
         </ul>
       </div>
     </div>
-    <div class="border-t border-paper/10">
-      <p class="container-x py-6 font-mono text-xs text-paper/45">© {year} {profile.name}</p>
+    <div>
+      <div class="container-x pb-7 font-mono text-[11px] leading-relaxed text-paper/45"><div class="max-w-2xl">
+        <p class="text-paper/60" translate="no">© {year} {profile.name}</p>
+        <p>Built with Astro, TypeScript and Python · AI assistant on Cloudflare · Hosted on GitHub Pages</p>
+        <p>Privacy: visits are logged anonymously (approximate location via Cloudflare, device, scroll, clicks, assistant questions). No IP stored, no ads, no cross-site tracking. <button type="button" class="underline underline-offset-2 hover:text-paper" data-privacy>Privacy settings</button></p>
+      </div></div>
     </div>
   </footer>
 
-  <!-- ============ LIGHTBOX ============ -->
+  <!-- LIGHTBOX -->
   <dialog id="lightbox" class="m-auto w-[min(1200px,94vw)] bg-transparent p-0 backdrop:bg-night/85 backdrop:backdrop-blur-sm">
     <div id="lightbox-slot"></div>
     <div class="mt-3 flex items-center justify-between gap-4 text-white">

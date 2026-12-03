@@ -27,6 +27,8 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
+          PUBLIC_AI_URL: ${{ vars.AI_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

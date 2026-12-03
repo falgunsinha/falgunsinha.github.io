@@ -1,0 +1,75 @@
+---
+// Visitor stats from the Worker's /stats; shown when SHOW_STATS is on in index.astro.
+import SectionHead from './SectionHead.astro';
+interface Props { num: string }
+const { num } = Astro.props;
+const api = (import.meta.env.PUBLIC_AI_URL ?? '').replace(/\/$/, '');
+const tiles = [
+  ['visitors', 'Visitors'], ['today', 'Today'], ['sessions', 'Sessions'],
+  ['forecast', 'Next 7 days (forecast)'], ['countries', 'Countries'], ['since', 'Since'],
+];
+---
+<section id="stats" class="py-24 md:py-32" data-api={api}>
+  <div class="container-x">
+    <SectionHead num={num} title="Visitors" />
+    <div class="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6" data-reveal>
+      {tiles.map(([k, t]) => (
+        <div class="card p-6"><p class="text-3xl" data-k={k}>–</p><p class="eyebrow mt-2 text-xs text-label">{t}</p></div>
+      ))}
+    </div>
+    <div class="card mt-5 p-6" data-reveal>
+      <p class="eyebrow mb-4 text-xs text-label">Daily visits, trend and 7-day forecast</p>
+      <svg class="h-40 w-full" viewBox="0 0 600 160" preserveAspectRatio="none" data-chart aria-label="Daily visits with a 7-day forecast"></svg>
+    </div>
+    <div class="mt-5 grid gap-5 md:grid-cols-3" data-reveal>
+      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Visitor segments</p><div class="space-y-3 text-sm" data-seg></div></div>
+      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Countries</p><p class="flex flex-wrap gap-2 text-sm" data-list="countries"></p></div>
+      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Sources</p><p class="flex flex-wrap gap-2 text-sm" data-list="sources"></p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Day = { d: string; v: number; t?: number; lo?: number; hi?: number };
+  type S = {
+    unique_visitors: number; visitors_today: number; sessions: number; first_visit: string; forecasted_next_week: number;
+    countries: { country: string; n: number }[]; sources: { ref: string; n: number }[];
+    segment_detail: { name: string; sessions: number; share: number; browsers: Record<string, number> }[];
+    daily: Day[]; forecast: Day[];
+  };
+  const el = document.getElementById('stats');
+  const $ = (s: string) => el!.querySelector<HTMLElement>(s)!;
+  const chip = (t: string) => `<span class="rounded-full border border-line px-3 py-1">${t}</span>`;
+  const draw = (s: S) => {
+    const name = new Intl.DisplayNames(['en'], { type: 'region' });
+    const set = (k: string, v: string | number) => ($(`[data-k="${k}"]`).textContent = String(v));
+    set('visitors', s.unique_visitors.toLocaleString('en'));
+    set('today', s.visitors_today);
+    set('sessions', s.sessions.toLocaleString('en'));
+    set('forecast', s.forecasted_next_week);
+    set('countries', s.countries.length);
+    set('since', new Date(s.first_visit).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
+
+    // Past bars, trend line, forecast bars and band.
+    const all = [...s.daily, ...s.forecast];
+    const top = Math.max(1, ...all.map((d) => d.hi ?? d.v));
+    const w = 600 / all.length, y = (v: number) => 160 - (v / top) * 150;
+    const bars = all.map((d, i) => `<rect x="${i * w + 1}" y="${y(d.v)}" width="${Math.max(1, w - 2)}" height="${160 - y(d.v)}" rx="1" fill="currentColor" class="${i < s.daily.length ? 'text-accent' : 'text-accent/35'}"><title>${d.d}: ${d.v}${i < s.daily.length ? '' : ' (forecast)'}</title></rect>`);
+    const band = s.forecast.map((d, i) => `<rect x="${(s.daily.length + i) * w}" y="${y(d.hi!)}" width="${w}" height="${y(d.lo!) - y(d.hi!)}" fill="currentColor" class="text-accent/10"/>`);
+    const trend = s.daily.map((d, i) => `${i * w + w / 2},${y(d.t ?? 0)}`).join(' ');
+    $('[data-chart]').innerHTML = `${band.join('')}${bars.join('')}<polyline points="${trend}" fill="none" stroke="currentColor" stroke-dasharray="4 3" class="text-label"/>`;
+
+    $('[data-seg]').innerHTML = s.segment_detail
+      .map((g) => `<div><p class="flex justify-between gap-3"><span>${g.name}</span><b>${Math.round(g.share * 100)}%</b></p>
+        <div class="mt-1 h-1.5 rounded bg-line"><div class="h-full rounded bg-accent" style="width:${g.share * 100}%"></div></div>
+        <p class="mt-1 text-xs text-ink-soft">${Object.entries(g.browsers).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b} ${n}`).join(' · ')}</p></div>`)
+      .join('');
+    $('[data-list="countries"]').innerHTML = s.countries.slice(0, 12).map((c) => chip(`${c.country ? name.of(c.country) : 'Unknown'} · ${c.n}`)).join('');
+    $('[data-list="sources"]').innerHTML = s.sources.map((c) => chip(`${c.ref || 'Direct'} · ${c.n}`)).join('');
+  };
+  if (el?.dataset.api)
+    fetch(`${el.dataset.api}/stats`)
+      .then((r) => r.json() as Promise<S>)
+      .then((s) => s.sessions && draw(s))
+      .catch(() => {});
+</script>

@@ -1,0 +1,45 @@
+---
+// Guided tour: intro card, then a floating step card (scripts/tour.ts).
+---
+<div id="tour" hidden>
+  <div data-tour-backdrop class="fixed inset-0 z-[60] bg-night/55 backdrop-blur-[2px]"></div>
+  <section
+    data-tour-card
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="tour-title"
+    class="tour-card fixed z-[61] w-[min(25rem,calc(100vw-1.5rem))] rounded-2xl border border-line bg-white p-6 text-ink shadow-[0_30px_60px_-24px_rgba(7,20,38,.55)]"
+  >
+    <div class="flex items-center justify-between">
+      <span class="rounded-md border border-label px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-label">Tour</span>
+      <span data-tour-count class="font-mono text-xs text-ink-soft"></span>
+    </div>
+    <h2 id="tour-title" data-tour-title class="mt-4 font-serif text-2xl leading-tight"></h2>
+    <p data-tour-desc class="mt-2 text-[0.95rem] leading-relaxed text-ink-soft" aria-live="polite"></p>
+
+    <div data-tour-intro class="mt-6 space-y-3">
+      <button type="button" data-tour-play-all class="btn btn-primary w-full justify-center !rounded-xl !py-3.5">Play the tour (about 1 min)</button>
+      <button type="button" data-tour-step-all class="w-full rounded-xl border border-line py-3.5 text-[0.95rem] font-medium transition hover:border-accent hover:text-accent">Step through it</button>
+      <div class="flex justify-end pt-1">
+        <button type="button" data-tour-skip class="px-2 py-1 text-sm font-semibold text-ink-soft hover:text-ink">Skip</button>
+      </div>
+    </div>
+
+    <div data-tour-controls class="mt-5 hidden">
+      <div class="h-1 overflow-hidden rounded-full bg-gray-pale"><div data-tour-bar class="h-full w-0 rounded-full bg-accent"></div></div>
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button type="button" data-tour-skip class="px-1 py-1 text-sm font-semibold text-ink-soft hover:text-ink">End tour</button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-tour-prev class="tour-ctl" aria-label="Previous step">
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" data-tour-pause class="tour-ctl" aria-label="Pause">
+            <svg data-icon="pause" viewBox="0 0 24 24" class="size-4" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+            <svg data-icon="play" viewBox="0 0 24 24" class="hidden size-4" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
+          </button>
+          <button type="button" data-tour-next class="btn btn-primary !rounded-xl !px-4 !py-2 text-sm">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

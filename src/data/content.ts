@@ -5,14 +5,14 @@ export const profile = {
   email: 'falgun.sinha@gmail.com',
   linkedin: 'https://www.linkedin.com/in/falgun-sinha/',
   github: 'https://github.com/falgunsinha',
-  cv: 'Falgun_cv.pdf',
+  cv: 'media/docs/Falgun_cv.pdf',
   
   headlineRoles: ['AI Product Manager', 'GenAI', 'RAG', 'Agents', 'Machine Learning', 'Data & AI'],
  
   tagline: 'AI solutions that bring business value and transformation',
   
   summary:
-    'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi agents, machine learning and data-driven solutions, such as implementation of a RAG-enabled GenAI chatbot. Expert in managing agile development teams.',
+    'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi-agents, machine learning and data-driven solutions, such as pilot of a GenAI chatbot. Expert in managing agile development teams.',
 };
 
 export type Stat = { value?: number; text?: string; label: string };
@@ -33,11 +33,13 @@ export const about = {
   focus: ['Generative AI', 'LLMs', 'RAG', 'Multi-Agent Systems', 'Machine Learning', 'Data Analytics'],
 };
 
-export type Job = { company: string; role: string; period: string; place: string; points: string[] };
+export type Job = { company: string; role: string; period: string; place: string; logo: string; skills: string[]; points: string[] };
 
 export const experience: Job[] = [
   {
     company: 'Krones AG',
+    logo: 'media/img/logos/krones.png',
+    skills: ['Robotics', 'Generative AI', 'Multi-agent Reinforcement Learning', 'Physical AI', 'Simulation'],
     role: 'AI Research & Development (Internship & Master Thesis)',
     period: '06/2025 – 08/2026',
     place: 'Neutraubling, Germany',
@@ -49,17 +51,21 @@ export const experience: Job[] = [
   },
   {
     company: 'Wipro Limited',
+    logo: 'media/img/logos/wipro.png',
+    skills: ['Product Roadmaps', 'Go-to-market Strategy', 'LLMs', 'GenAI', 'Conversational AI', 'E-commerce'],
     role: 'Product Manager',
     period: '09/2022 – 03/2023',
     place: 'Mumbai, India',
     points: [
       'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation, including writing user stories',
-      'Owning the development of RAG based Generative AI chatbot to automate order support',
+      'Owning the pilot of a GenAI chatbot using GPT, order lookup & elastic search to automate order support',
       'Driving the adoption of GenAI capabilities in customer experience (CX) practice',
     ],
   },
   {
     company: 'Capgemini',
+    logo: 'media/img/logos/capgemini.png',
+    skills: ['Product Lifecycle', 'Backlog Prioritisation', 'Machine Learning', 'Recommendation Engines', 'KPIs', 'E-commerce'],
     role: 'Product Manager',
     period: '12/2018 – 09/2022',
     place: 'Mumbai, India',
@@ -72,6 +78,8 @@ export const experience: Job[] = [
   },
   {
     company: 'NuFuture Digital (India) Ltd',
+    logo: 'media/img/logos/nufuture.png',
+    skills: ['Team Leadership', 'SAP HANA', 'ELT', 'SAP BI', 'Forecasting', 'E-commerce', 'Retail'],
     role: 'Team Lead',
     period: '10/2014 – 12/2018',
     place: 'Mumbai, India',
@@ -83,6 +91,8 @@ export const experience: Job[] = [
   },
   {
     company: 'Providian Global Solutions',
+    logo: 'media/img/logos/providian.png',
+    skills: ['ETL Pipelines', 'Infor ION', 'Infor BI', 'Forecasting', 'Manufacturing'],
     role: 'Senior Software Engineer',
     period: '06/2013 – 09/2014',
     place: 'Mumbai, India',
@@ -93,6 +103,8 @@ export const experience: Job[] = [
   },
   {
     company: 'Geodesic Limited',
+    logo: 'media/img/logos/geodesic.png',
+    skills: ['Data Processing', 'SAP BI', 'Dashboards & Reports', 'Finance', 'Forecasting'],
     role: 'Software Engineer',
     period: '08/2011 – 06/2013',
     place: 'Mumbai, India',
@@ -104,6 +116,8 @@ export const experience: Job[] = [
   },
   {
     company: 'ICICI Bank Limited',
+    logo: 'media/img/logos/icici.png',
+    skills: ['PeopleSoft HRMS', 'PeopleCode', 'C', 'SQL'],
     role: 'Software Engineer',
     period: '09/2008 – 07/2011',
     place: 'Mumbai, India',
@@ -114,28 +128,77 @@ export const experience: Job[] = [
   },
 ];
 
+export type FlowNode = { x: number; y: number; kicker: string; title: string; sub: string[]; tone?: 'sky' | 'amber'; dashed?: boolean; w?: number };
+export type FlowEdge = { d: string; label?: string; lx?: number; ly?: number };
+export type Flow = { title: string; height: number; nodes: FlowNode[]; edges: FlowEdge[] };
+
+// Diagram grid: x 18/174/330/486, y 48/196; boxes 136×96
+const ragFlow: Flow = {
+  title: 'How a question moves through Document & Email RAG',
+  height: 306,
+  nodes: [
+    { x: 18, y: 48, kicker: 'PDF · TXT · IMAP', title: 'Sources', sub: ['PDFs, text files', 'and emails'] },
+    { x: 174, y: 48, kicker: 'PYTHON', title: 'Chunk', sub: ['split by sentence,', '≤ 1,000 characters'] },
+    { x: 330, y: 48, kicker: 'OLLAMA', title: 'Embed', sub: ['mxbai-embed-large,', 'cached as JSON'] },
+    { x: 486, y: 48, kicker: 'RUNS LOCALLY', title: '100% local', sub: ['on your machine,', 'no cloud API'], tone: 'amber', dashed: true },
+    { x: 18, y: 196, kicker: 'CHAT', title: 'Ask', sub: ['question in the', 'terminal'] },
+    { x: 174, y: 196, kicker: 'LLAMA 3', title: 'Rewrite', sub: ['follow-ups use the', 'chat history'] },
+    { x: 330, y: 196, kicker: 'PYTORCH', title: 'Retrieve', sub: ['cosine similarity,', 'top-k chunks'] },
+    { x: 486, y: 196, kicker: 'LLAMA 3', title: 'Answer', sub: ['grounded in the', 'retrieved context'], tone: 'amber' },
+  ],
+  edges: [
+    { d: 'M156 96H170' },
+    { d: 'M312 96H326' },
+    { d: 'M398 146V192', label: 'vault embeddings', lx: 446, ly: 174 },
+    { d: 'M156 244H170' },
+    { d: 'M312 244H326' },
+    { d: 'M468 244H482' },
+  ],
+};
+
+const trainerFlow: Flow = {
+  title: 'How each webcam frame moves through the AI Personal Trainer',
+  height: 306,
+  nodes: [
+    { x: 18, y: 48, kicker: 'OPENCV', title: 'Capture', sub: ['live webcam frames,', 'BGR → RGB'] },
+    { x: 174, y: 48, kicker: 'MEDIAPIPE', title: 'Detect pose', sub: ['33 body landmarks', 'per frame'] },
+    { x: 330, y: 48, kicker: 'NUMPY', title: 'Joint angles', sub: ['shoulder·elbow·wrist', 'hip·knee·ankle'] },
+    { x: 486, y: 48, kicker: 'RULES', title: 'Exercise', sub: ['shoulder angle tells', 'press from curl'] },
+    { x: 18, y: 196, w: 292, kicker: '3 EXERCISES', title: 'Curl · Press · Squat', sub: ['each with its own stage and rep counter'], tone: 'amber', dashed: true },
+    { x: 330, y: 196, kicker: 'OPENCV', title: 'Overlay', sub: ['angles and reps', 'drawn on the video'], tone: 'amber' },
+    { x: 486, y: 196, kicker: 'STAGE LOGIC', title: 'Count reps', sub: ['each down → up', 'stage change'] },
+  ],
+  edges: [
+    { d: 'M156 96H170' },
+    { d: 'M312 96H326' },
+    { d: 'M468 96H482' },
+    { d: 'M554 146V192' },
+    { d: 'M484 244H470' },
+  ],
+};
+
 export type Project = {
   title: string;
   period: string;
-  points: string[];
+  description: string;
+  tech: string[];
+  flow?: Flow;
   repo?: string;
-  video?: string; // shown muted, playing while in view
+  video?: string;
   image?: string;
   imageFit?: 'cover' | 'contain';
-  backdrop?: boolean; // fill the frame with a blurred copy behind a contained image
-  slides?: string; // PDF of the project presentation
+  backdrop?: boolean; // blurred copy behind a contained image
+  slides?: string;
 };
 
 export const thesis: Project = {
   title: 'Master Thesis: Multi-agent Reinforcement Learning',
-  video: 'media/robotics/manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4', // robotics-and-ai repo
-  slides: 'media/slides/multiagent-rl-thesis.pdf',
+  video: 'media/videos/robotics/manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4', // robotics-and-ai repo
+  slides: 'media/docs/multiagent-rl-thesis.pdf',
   period: '09/2025 – 02/2026',
-  points: [
-    'Design and development of a heterogeneous multiagent model for pick and place by robots',
-    'Implementation of Double Deep Q-Networks (DDQN) for optimal pick sequencing',
-    'Algorithm development to replace GRU & Qmix architecture with GAT & CVD for reshuffling with 88.2% pick success',
-  ],
+  description:
+    'A heterogeneous multi-agent model for pick and place by robots, using Double Deep Q-Networks (DDQN) for optimal pick sequencing. A new algorithm replaces the GRU & Qmix architecture with GAT & CVD for reshuffling, reaching 88.2% pick success.',
+  tech: ['Python', 'PyTorch', 'PyTorch Geometric', 'Stable-Baselines3', 'Gymnasium', 'NVIDIA Isaac Sim'],
   repo: 'https://github.com/falgunsinha/multiagent-reinforcement-learning-for-robotic-manipulation',
 };
 
@@ -143,35 +206,33 @@ export const projects: Project[] = [
   {
     title: 'Document and Email RAG',
     period: '08/2024 – 10/2024',
-    points: [
-      'Building a RAG system using Ollama, Llama 3 and vector embeddings for semantic search',
-      'Extracting relevant information from documents as well as emails',
-    ],
+    description:
+      'A RAG system built with Ollama, Llama 3 and vector embeddings that uses semantic search to extract relevant information from documents as well as emails.',
+    tech: ['Python', 'Ollama', 'Llama 3', 'PyTorch', 'PyPDF2'],
+    flow: ragFlow,
     repo: 'https://github.com/falgunsinha/document-email-rag',
   },
   {
     title: 'AI Personal Trainer',
     period: '04/2024 – 07/2024',
-    points: [
-      'Development of an AI personal trainer using computer vision, OpenCV and MediaPipe',
-      'Processing video frames, pose and landmark detection on the body while working out',
-      'Analysis of joint angle, posture correction and tracking number of repetitions',
-    ],
+    description:
+      'An AI personal trainer using computer vision, OpenCV and MediaPipe that processes video frames to detect pose and body landmarks while working out. It analyses joint angles to correct posture and tracks the number of repetitions.',
+    tech: ['Python', 'OpenCV', 'MediaPipe', 'NumPy', 'Computer Vision'],
+    flow: trainerFlow,
     repo: 'https://github.com/falgunsinha/AIPersonalTrainer',
-    image: 'media/ai-personal-trainer.png', // from the project presentation
+    image: 'media/img/ai-personal-trainer.png', // from the project presentation
     imageFit: 'contain',
     backdrop: true,
-    slides: 'media/slides/ai-personal-trainer.pdf',
+    slides: 'media/docs/ai-personal-trainer.pdf',
   },
   {
     title: 'Brain Tumour Detection',
     period: '10/2023 – 12/2023',
-    points: [
-      'Implementation of CNN based MRI classification model to detect brain tumour',
-      'Used TensorFlow, Keras, OpenCV, Scikit-learn and Imutils reaching an F1 score of 0.88',
-    ],
+    description:
+      'A CNN-based MRI classification model that detects brain tumours, built with TensorFlow, Keras, OpenCV, scikit-learn and imutils and reaching an F1 score of 0.88.',
+    tech: ['Python', 'TensorFlow', 'Keras', 'OpenCV', 'scikit-learn', 'imutils'],
     repo: 'https://github.com/falgunsinha/Classification-Brain-Tumor-using-CNN',
-    image: 'media/brain-tumour-architecture.jpg', // neural network architecture
+    image: 'media/img/brain-tumour-architecture.jpg', // neural network architecture
     imageFit: 'contain',
   },
 ];
@@ -262,3 +323,8 @@ export const robotics: Media[] = [
   m('Manipulator', 'manipulator_videos_lidar.mp4', 'LiDAR sensing', 'LiDAR point cloud in simulation'),
   m('Manipulator', 'manipulator_img_saugripper.png', 'Suction gripper', 'End-effector design for the manipulator', 'contain'),
 ];
+
+// Web3Forms key from .env or the WEB3FORMS_KEY secret; without it the form opens an email draft.
+export const web3formsKey: string = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+
+export const contactIntro = "If you're building an AI-first product and need a leader who pairs disciplined delivery with genuine product instinct, I'd love to hear about it. The fastest way to reach me is below or send a note and I'll reply personally.";

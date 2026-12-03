@@ -1,0 +1,28 @@
+name = "portfolio-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+ORIGINS = "https://falgunsinha.github.io,http://localhost:4321,http://localhost:4322"
+MAIL_TO = "falgun.sinha@gmail.com"
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VEC"
+index_name = "portfolio"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "80d14088899a4810a2d17d3001bc07b5"
+
+# Visit analytics (see src/track.ts): D1 store and a 15-minute job that emails each visit 15–30 minutes after it starts.
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-visits"
+database_id = "1f88f8b3-c390-4c4a-8fb3-eae31fc4a5eb"
+
+[triggers]
+crons = ["*/15 * * * *"]

@@ -1,0 +1,59 @@
+---
+// Hand-sketched pipeline diagram (640-wide viewBox); the wobble is seeded by the label.
+import type { Flow } from '../data/content';
+
+interface Props { flow: Flow; label: string }
+const { flow, label } = Astro.props;
+const W = 136, H = 96;
+const INK = '#c9d4e1', GREY = '#7d8ba0';
+const tone = { sky: '#71c0fc', amber: '#f5b971' };
+
+let seed = [...label].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const rnd = (m: number) => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return (seed / 2 ** 32 - 0.5) * 2 * m;
+};
+const f = (n: number) => n.toFixed(1);
+
+// A slightly bowed line.
+const line = (x1: number, y1: number, x2: number, y2: number, j = 1.8) => {
+  const [a, b, c, d] = [x1 + rnd(j), y1 + rnd(j), x2 + rnd(j), y2 + rnd(j)];
+  const len = Math.hypot(c - a, d - b) || 1;
+  const bow = rnd(Math.min(3, len / 25));
+  const mx = (a + c) / 2 + (-(d - b) / len) * bow, my = (b + d) / 2 + ((c - a) / len) * bow;
+  return `M${f(a)} ${f(b)}Q${f(mx)} ${f(my)} ${f(c)} ${f(d)}`;
+};
+const box = (x: number, y: number, w: number, h: number) =>
+  [0, 1].map(() => [line(x, y, x + w, y), line(x + w, y, x + w, y + h), line(x + w, y + h, x, y + h), line(x, y + h, x, y)].join('')).join('');
+
+// Edge "M x y H x" or "M x y V y": doubled shaft and open head.
+const arrow = (d: string) => {
+  const [x1, y1, k, v] = d.match(/M([\d.]+) ([\d.]+)([HV])([\d.]+)/)!.slice(1);
+  const a = +x1, b = +y1, c = k === 'H' ? +v : a, e = k === 'V' ? +v : b;
+  const ang = Math.atan2(e - b, c - a), s = 6;
+  const head = [-0.5, 0.5].map((t) => line(c - s * Math.cos(ang + t), e - s * Math.sin(ang + t), c, e, 0.4)).join('');
+  return line(a, b, c, e, 0.6) + line(a, b, c, e, 0.6) + head;
+};
+---
+<svg viewBox={`0 0 640 ${flow.height}`} role="img" aria-label={`${label}: ${flow.title}`} class="h-auto w-full"
+  fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <text x="18" y="28" font-size="14" font-weight="600" fill="#e6edf3" stroke="none">{flow.title}</text>
+  {flow.edges.map((e) => (
+    <g>
+      <path d={arrow(e.d)} stroke={INK} stroke-width="1.3" />
+      {e.label && <text x={e.lx} y={e.ly} font-size="10.5" fill="#9aa7b8" stroke="none" text-anchor="middle">{e.label}</text>}
+    </g>
+  ))}
+  {flow.nodes.map((n) => {
+    const w = n.w ?? W;
+    return (
+      <g>
+        <path d={box(n.x, n.y, w, H)} stroke={n.dashed ? GREY : INK} stroke-width={n.dashed ? 1.4 : 1.2}
+          stroke-dasharray={n.dashed ? '6 5' : undefined} />
+        <text x={n.x + 12} y={n.y + 21} font-size="9.5" font-weight="700" letter-spacing="1" fill={tone[n.tone ?? 'sky']} stroke="none">{n.kicker}</text>
+        <text x={n.x + 12} y={n.y + 42} font-size="15" font-weight="700" fill="#e6edf3" stroke="none">{n.title}</text>
+        {n.sub.map((s, i) => <text x={n.x + 12} y={n.y + 61 + i * 14} font-size="11" fill="#9aa7b8" stroke="none">{s}</text>)}
+      </g>
+    );
+  })}
+</svg>
