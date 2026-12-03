@@ -15,7 +15,8 @@ Paste a job description and get:
 
 - a fit score
 - a short summary
-- a requirement by requirement breakdown, where each match cites evidence from my CV and portfolio content.
+- a requirement by requirement breakdown, where each match cites evidence from my CV and portfolio content
+- also your own pitch
 
 Job descriptions are never stored.
 
@@ -23,7 +24,7 @@ Job descriptions are never stored.
 
 The same panel has **Ask about Falgun** feature too.
 
-- **Model and retrieval.** It runs on Mistral Small 3.1 on Cloudflare Workers AI, with retrieval from Vectorize.
+- **Model and retrieval.** It runs on Mistral Small 3.1 on Cloudflare Workers AI, with retrieval from Vectorize. Open source & completely free (with some limits)
 - **Sources.** Every answer carries source chips and shows citations. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
 - **Cache.** Repeat questions are answered from a cache, so they cost no model calls.
 - **Fallback.** If the AI backend is unavailable, an in-browser search answers instead.
@@ -67,7 +68,7 @@ The layout adapts to desktops, laptops, tablets and mobile phones.
 GitHub Pages (Astro static site)
    │
    ├── /chat  /fit  ─────► Cloudflare Worker ──► Workers AI (Mistral Small 3.1, embeddings)
-   ├── /tr             │                      ├─► Vectorize (CV + site chunks)
+   ├── /tr             │                      ├─► Vectorize (CV & site chunks)
    └── /t  /stats      │                      ├─► KV (answer cache, version)
                        │                      └─► D1 (translations, visits)
                        └── cron every 15 min ─► Resend (visit summaries)
