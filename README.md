@@ -163,7 +163,7 @@ fitanalyser/.venv/bin/python fitanalyser/build.py
 ### 4. Deploy
 
 1. Create a repository named `<your-username>.github.io` and push to `main`.
-2. In the repository settings, set **Pages → Source** to **GitHub Actions**.
+2. In the repository settings, set Pages → Source to GitHub Actions.
 3. Add the secret `WEB3FORMS_KEY` and the variable `AI_URL` (your Worker URL).
 
 ## License
