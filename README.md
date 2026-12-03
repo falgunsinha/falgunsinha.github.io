@@ -9,7 +9,7 @@ Built as a product in its own right. Recruiters can ask an AI assistant about my
 ## Salient features
 
 ### AI-powered Job Fit Analyser
-with a RAG assistant grounded in my CV and portfolio content.
+With a RAG assistant grounded in my CV and portfolio content.
 
 Paste a job description and get:
 
