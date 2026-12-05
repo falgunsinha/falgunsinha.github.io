@@ -1,5 +1,5 @@
 // Anonymous visit beacons to the Worker's /t; the ID lives only for this page load.
-// ?notrack opts a browser out (remembered), ?track opts it back in.
+// ?notrack opts a browser out (remembered), ?track opts it back in. Off on localhost.
 
 import { consent } from './consent';
 
@@ -21,7 +21,7 @@ const off = (() => {
     return false;
   }
 })();
-if (api && !off && !navigator.webdriver) {
+if (api && !off && !navigator.webdriver && !/^(localhost|127\.)/.test(location.hostname)) {
   const sid = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
   const ua = navigator.userAgent;
   const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Win/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
