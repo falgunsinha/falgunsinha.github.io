@@ -2,7 +2,7 @@
 
 Built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
 
-[![Watch the 1-minute demo](public/media/img/screenshots/demo.webp)](https://falgunsinha.github.io/media/videos/demo.mp4)
+[![Watch the demo](public/media/img/screenshots/demo.webp)](https://falgunsinha.github.io/media/videos/demo.mp4)
 
 ---
 
