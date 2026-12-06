@@ -116,7 +116,7 @@ GitHub Pages (Astro static site)
 ### 1. Clone and run
 
 ```bash
-git clone https://github.com/falgunsinha/falgunsinha.github.io.git my-portfolio
+git clone https://github.com/falgunsinha/falgunsinha.github.io.git portfolio
 cd portfolio
 npm install
 cp .env.example .env
