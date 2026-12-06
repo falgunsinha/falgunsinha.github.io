@@ -58,7 +58,7 @@ export const experience: Job[] = [
     place: 'Mumbai, India',
     points: [
       'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation, including writing user stories',
-      'Owning the pilot of a GenAI chatbot using GPT, order lookup & elastic search to automate order support',
+      'Owning the pilot of a GenAI chatbot using GPT, order lookup & Elasticsearch to automate order support',
       'Driving the adoption of GenAI capabilities in customer experience (CX) practice',
     ],
   },
