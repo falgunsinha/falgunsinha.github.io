@@ -216,8 +216,8 @@ if (box) {
     }
     return `${at ? '…' : ''}${ws.slice(at, at + n).join(' ')}${at + n < ws.length ? '…' : ''}`;
   };
-  // With the answer's own sources (pref), one shared word is enough, and each source
-  // that adds enough words the others don't cover (2+, or a quarter of the best match) is cited too.
+  // Within the answer's own sources (pref) one shared word cites; each extra source must add
+  // enough uncovered words (2+, or a quarter of the best match).
   const match = (text: string, docs: Doc[], pref: Src[] = []): Cit[] => {
     const w = new Set(tok(text).filter((x) => x.length > 2));
     const own = docs.filter((d) => pref.some((p) => p.u === d.u && p.t === d.t));
@@ -231,15 +231,13 @@ if (box) {
       })
       .filter((h) => h.n >= (own.length ? 0.9 : Math.max(2, w.size * 0.25)))
       .sort((a, b) => b.n - a.n);
-    const got = new Set<string>(), at = new Set<string>();
+    const cov = new Set<string>(), ids = new Set<string>();
     const keep = own.length
       ? hits.filter((h) => {
-          if (at.has(h.d.u + h.d.t)) return false;
-          const add = [...h.m].filter((x) => !got.has(x));
-          if (got.size && add.length < Math.max(2, hits[0].m.size / 4)) return false;
-          add.forEach((x) => got.add(x));
-          at.add(h.d.u + h.d.t);
-          return true;
+          const add = [...h.m].filter((x) => !cov.has(x));
+          if (ids.has(h.d.u + h.d.t) || (cov.size && add.length < Math.max(2, hits[0].m.size / 4))) return false;
+          add.forEach((x) => cov.add(x));
+          return ids.add(h.d.u + h.d.t);
         })
       : hits.filter((h) => h.n >= hits[0].n * 0.75);
     return keep.map(({ d, q }) => ({ d, q: clip(q, w) }));
@@ -248,16 +246,16 @@ if (box) {
     const { docs } = await index();
     let any = false;
     el.querySelectorAll<HTMLElement>('p, li').forEach((b) => {
-      if (/:\s*$/.test(b.textContent ?? '')) return; // a line that only introduces a list
+      if (/:\s*$/.test(b.textContent ?? '')) return; // intro line of a list
       const c = chip(match(b.textContent ?? '', docs, pref));
       if (c) (b.insertAdjacentHTML('beforeend', c), (any = true));
     });
     const last = [...el.querySelectorAll<HTMLElement>('p, li')].pop();
     if (!any && last && pref.length) last.insertAdjacentHTML('beforeend', chip(match(el.textContent ?? '', docs, pref)));
   };
-  // "Not mentioned" answers get no citation.
+  // "Not mentioned" answers get no chip.
   const NOPE = /\b(do(es)?n['’]t|do(es)? not) (know|mention)\b|\bno information\b|\bnot mentioned\b/i;
-  // A follow-up about using a listed skill is a dead end unless some project or job mentions that skill.
+  // A follow-up on using a listed skill is a dead end unless a project or job mentions it.
   const dead = (n: string, docs: Doc[]) => {
     if (!/\b(use[sd]?|using|built with)\b/i.test(n)) return false;
     const text = (s: string) => docs.filter((d) => s.includes(d.s)).map((d) => d.x.toLowerCase()).join(' ');
@@ -345,7 +343,7 @@ if (box) {
       for (const p of parts) if (p.startsWith('data: ')) yield JSON.parse(p.slice(6));
     }
   }
-  // Memory: the last live turn, so the server can resolve follow-ups like "how did he use it?".
+  // Last live turn, so the server can resolve "how did he use it?".
   let prev: { q: string; a: string } | null = null;
   const ask = async (text: string) => {
     if (busy || !text.trim()) return;
@@ -369,12 +367,11 @@ if (box) {
         else if (e.t === 'err' && !a) throw 0;
       }
       if (!a) throw 0;
-      const body = split(a).body;
+      const { body, next } = split(a), lead = body.split(/(?<=[.!?])\s/)[0];
       prev = { q: asked, a: body.slice(0, 600) };
-      const s0 = body.split(/(?<=[.!?])\s/)[0];
-      if (!NOPE.test(s0) || /\b(but|although|though|however)\b/i.test(s0)) await cites(el, src);
+      if (!NOPE.test(lead) || /\b(but|although|though|however)\b/i.test(lead)) await cites(el, src);
       const { docs } = await index();
-      extras(split(a).next.filter((n) => (CONTACT.test(text) || !CONTACT.test(n)) && !dead(n, docs)), true);
+      extras(next.filter((n) => (CONTACT.test(text) || !CONTACT.test(n)) && !dead(n, docs)), true);
     } catch {
       if (!a) (el.translate = true), await offline(text, el);
     }
