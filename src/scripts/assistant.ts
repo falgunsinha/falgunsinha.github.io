@@ -216,7 +216,8 @@ if (box) {
     }
     return `${at ? '…' : ''}${ws.slice(at, at + n).join(' ')}${at + n < ws.length ? '…' : ''}`;
   };
-  // With the answer's own sources (pref), one shared word is enough.
+  // With the answer's own sources (pref), one shared word is enough, and each source
+  // that adds enough words the others don't cover (2+, or a quarter of the best match) is cited too.
   const match = (text: string, docs: Doc[], pref: Src[] = []): Cit[] => {
     const w = new Set(tok(text).filter((x) => x.length > 2));
     const own = docs.filter((d) => pref.some((p) => p.u === d.u && p.t === d.t));
@@ -224,12 +225,24 @@ if (box) {
     if (w.size < (own.length ? 1 : 3)) return [];
     const hits = docs
       .map((d) => {
-        const best = sents(d).map((q) => ({ q, n: new Set(tok(q).filter((x) => w.has(x))).size })).sort((a, b) => b.n - a.n)[0];
-        return { d, q: best?.q ?? '', n: (best?.n ?? 0) * (d.s === 'CV' ? 0.9 : 1) };
+        const best = sents(d).map((q) => ({ q, m: new Set(tok(q).filter((x) => w.has(x))) })).sort((a, b) => b.m.size - a.m.size)[0];
+        const m = best?.m ?? new Set<string>();
+        return { d, q: best?.q ?? '', m, n: m.size * (d.s === 'CV' ? 0.9 : 1) };
       })
       .filter((h) => h.n >= (own.length ? 0.9 : Math.max(2, w.size * 0.25)))
       .sort((a, b) => b.n - a.n);
-    return hits.filter((h) => h.n >= hits[0].n * 0.75).map(({ d, q }) => ({ d, q: clip(q, w) }));
+    const got = new Set<string>(), at = new Set<string>();
+    const keep = own.length
+      ? hits.filter((h) => {
+          if (at.has(h.d.u + h.d.t)) return false;
+          const add = [...h.m].filter((x) => !got.has(x));
+          if (got.size && add.length < Math.max(2, hits[0].m.size / 4)) return false;
+          add.forEach((x) => got.add(x));
+          at.add(h.d.u + h.d.t);
+          return true;
+        })
+      : hits.filter((h) => h.n >= hits[0].n * 0.75);
+    return keep.map(({ d, q }) => ({ d, q: clip(q, w) }));
   };
   const cites = async (el: HTMLElement, pref: Src[] = []) => {
     const { docs } = await index();

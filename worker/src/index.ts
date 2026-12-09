@@ -21,7 +21,7 @@ type Ans = { a: string; s: Src[] };
 type Send = (o: object) => void;
 
 const EMB = '@cf/baai/bge-base-en-v1.5';
-const PV = [...SYS].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36); // new prompt, fresh cache
+const PV = [...SYS].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) + '2'; // new prompt or bump, fresh cache
 const SIM = 0.93; // similar-question threshold
 const UNSURE = /\b(don['’]t|do not) know\b|\bno information\b|not (in|mentioned in) the context/i;
 const TTL = 60 * 60 * 24 * 30;
@@ -222,7 +222,7 @@ const context = (docs: Doc[]) => docs.map((d, i) => `[${i + 1}] ${d.t}: ${d.x}`)
 
 function chips(docs: Doc[], n = 6): Src[] {
   const seen = new Set<string>();
-  return docs.filter((d) => !seen.has(d.t) && seen.add(d.t)).slice(0, n).map(({ t, s, u }) => ({ t, s, u }));
+  return docs.filter((d) => !seen.has(d.t + d.u) && seen.add(d.t + d.u)).slice(0, n).map(({ t, s, u }) => ({ t, s, u }));
 }
 
 // Runs the model: a token stream, or a parsed object when a schema is given.
