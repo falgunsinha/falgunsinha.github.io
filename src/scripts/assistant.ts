@@ -254,6 +254,8 @@ if (box) {
     const last = [...el.querySelectorAll<HTMLElement>('p, li')].pop();
     if (!any && last && pref.length) last.insertAdjacentHTML('beforeend', chip(match(el.textContent ?? '', docs, pref)));
   };
+  // Contact follow-ups only after a contact question.
+  const CONTACT = /\b(e-?mail|phone|linkedin|github (profile|account|username)|contact|reach (him|out)|location|located|based|lives?|address)\b/i;
   const extras = (next: string[] = [], live = false) => {
     if (next.length) row('ai-next', next.map((n) => `<button type="button" class="ai-starter">${esc(n)}</button>`).join('')).translate = !live;
     log.scrollTop = log.scrollHeight;
@@ -331,6 +333,8 @@ if (box) {
       for (const p of parts) if (p.startsWith('data: ')) yield JSON.parse(p.slice(6));
     }
   }
+  // Memory: the last live turn, so the server can resolve follow-ups like "how did he use it?".
+  let prev: { q: string; a: string } | null = null;
   const ask = async (text: string) => {
     if (busy || !text.trim()) return;
     busy = true;
@@ -343,17 +347,19 @@ if (box) {
     try {
       if (!api) throw 0;
       const lang = document.documentElement.lang || 'en';
-      const r = await fetch(`${api}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, lang }) });
+      const r = await fetch(`${api}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, lang, prev }) });
       if (!r.ok || !r.body) throw 0;
-      let src: Src[] = [];
+      let src: Src[] = [], asked = text;
       for await (const e of events(r.body)) {
-        if (e.t === 'src') src = e.v;
+        if (e.t === 'q') asked = e.v;
+        else if (e.t === 'src') src = e.v;
         else if (e.t === 'd') (a += e.v), (el.innerHTML = md(split(a).body)), (log.scrollTop = log.scrollHeight);
         else if (e.t === 'err' && !a) throw 0;
       }
       if (!a) throw 0;
+      prev = { q: asked, a: split(a).body.slice(0, 600) };
       await cites(el, src);
-      extras(split(a).next, true);
+      extras(split(a).next.filter((n) => CONTACT.test(text) || !CONTACT.test(n)), true);
     } catch {
       if (!a) (el.translate = true), await offline(text, el);
     }
@@ -378,6 +384,7 @@ if (box) {
   };
   reset.addEventListener('click', () => {
     if (busy) return;
+    prev = null;
     log.replaceChildren(intro);
     intro.hidden = false;
     reset.hidden = true;
