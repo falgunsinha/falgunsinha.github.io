@@ -280,7 +280,7 @@ export const capabilities = [
   { title: 'Product Management', items: ['Product Vision, Product Roadmaps', 'Backlog Management & Prioritisation', 'Stakeholder Management', 'Go-to-market strategy', 'User Stories & Acceptance Criteria', 'Zero-to-one Development, KPIs'] },
   { title: 'AI & Machine Learning', items: ['Large Language Models (LLMs)', 'Retrieval-Augmented Generation (RAG)', 'Model Training and Evaluation', 'Conversational AI, MCP', 'Multi-Agent Systems, Fine-tuning'] },
   { title: 'Programming & Data', items: ['Python, C, C++, TypeScript', 'SQL, PostgreSQL', 'NumPy, Pandas, scikit-learn, TensorFlow, PyTorch, PySpark', 'LangChain, LlamaIndex, HuggingFace'] },
-  { title: 'Tools & Methods', items: ['Git, Docker, Azure, Fast API, n8n, Claude Code, Power BI', 'Jira, Figma, Agile, SAFe'] },
+  { title: 'Tools & Methods', items: ['Git, Docker, Azure, FastAPI, n8n, Claude Code, Power BI', 'RAG, Cloudflare, Vector database', 'Jira, Figma, Agile, SAFe'] },
   { title: 'Languages', items: ['English: C1', 'German: A2', 'Hindi: C2'] },
 ];
 
