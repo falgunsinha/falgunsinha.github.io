@@ -216,16 +216,18 @@ if (box) {
     }
     return `${at ? '…' : ''}${ws.slice(at, at + n).join(' ')}${at + n < ws.length ? '…' : ''}`;
   };
+  // With the answer's own sources (pref), one shared word is enough.
   const match = (text: string, docs: Doc[], pref: Src[] = []): Cit[] => {
     const w = new Set(tok(text).filter((x) => x.length > 2));
-    if (w.size < 3) return [];
-    const has = (d: Doc) => pref.some((p) => p.u === d.u && p.t === d.t);
+    const own = docs.filter((d) => pref.some((p) => p.u === d.u && p.t === d.t));
+    if (own.length) docs = own;
+    if (w.size < (own.length ? 1 : 3)) return [];
     const hits = docs
       .map((d) => {
         const best = sents(d).map((q) => ({ q, n: new Set(tok(q).filter((x) => w.has(x))).size })).sort((a, b) => b.n - a.n)[0];
-        return { d, q: best?.q ?? '', n: (best?.n ?? 0) * (has(d) ? 1.3 : 1) * (d.s === 'CV' ? 0.9 : 1) };
+        return { d, q: best?.q ?? '', n: (best?.n ?? 0) * (d.s === 'CV' ? 0.9 : 1) };
       })
-      .filter((h) => h.n >= Math.max(2, w.size * 0.25))
+      .filter((h) => h.n >= (own.length ? 0.9 : Math.max(2, w.size * 0.25)))
       .sort((a, b) => b.n - a.n);
     return hits.filter((h) => h.n >= hits[0].n * 0.75).map(({ d, q }) => ({ d, q: clip(q, w) }));
   };

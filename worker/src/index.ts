@@ -21,6 +21,7 @@ type Ans = { a: string; s: Src[] };
 type Send = (o: object) => void;
 
 const EMB = '@cf/baai/bge-base-en-v1.5';
+const PV = [...SYS].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36); // new prompt, fresh cache
 const SIM = 0.93; // similar-question threshold
 const UNSURE = /\b(don['’]t|do not) know\b|\bno information\b|not (in|mentioned in) the context/i;
 const TTL = 60 * 60 * 24 * 30;
@@ -86,7 +87,7 @@ async function chat(q: string, env: Env, ctx: ExecutionContext, h: Record<string
   q = q.trim().slice(0, 300);
   if (q.length < 3) return json({ error: 'empty' }, 400, h);
   const en = lang === 'en' || !LANGS.includes(lang);
-  const ver = (await env.KV.get('ver')) ?? '0';
+  const ver = `${(await env.KV.get('ver')) ?? '0'}.${PV}`;
   const ns = en ? `q-${ver}` : `q-${ver}-${lang}`;
   const key = (id: string) => `a:${ver}:${id}`;
   const id = await sha(en ? norm(q) : `${lang}|${q.toLowerCase().replace(/\s+/g, ' ')}`);
@@ -219,7 +220,7 @@ async function search(env: Env, vec: number[], k: number) {
 
 const context = (docs: Doc[]) => docs.map((d, i) => `[${i + 1}] ${d.t}: ${d.x}`).join('\n');
 
-function chips(docs: Doc[], n = 3): Src[] {
+function chips(docs: Doc[], n = 6): Src[] {
   const seen = new Set<string>();
   return docs.filter((d) => !seen.has(d.t) && seen.add(d.t)).slice(0, n).map(({ t, s, u }) => ({ t, s, u }));
 }
