@@ -248,6 +248,7 @@ if (box) {
     const { docs } = await index();
     let any = false;
     el.querySelectorAll<HTMLElement>('p, li').forEach((b) => {
+      if (/:\s*$/.test(b.textContent ?? '')) return; // a line that only introduces a list
       const c = chip(match(b.textContent ?? '', docs, pref));
       if (c) (b.insertAdjacentHTML('beforeend', c), (any = true));
     });
