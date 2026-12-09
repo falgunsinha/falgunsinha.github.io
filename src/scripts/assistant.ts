@@ -254,6 +254,17 @@ if (box) {
     const last = [...el.querySelectorAll<HTMLElement>('p, li')].pop();
     if (!any && last && pref.length) last.insertAdjacentHTML('beforeend', chip(match(el.textContent ?? '', docs, pref)));
   };
+  // "Not mentioned" answers get no citation.
+  const NOPE = /\b(do(es)?n['’]t|do(es)? not) (know|mention)\b|\bno information\b|\bnot mentioned\b/i;
+  // A follow-up about using a listed skill is a dead end unless some project or job mentions that skill.
+  const dead = (n: string, docs: Doc[]) => {
+    if (!/\b(use[sd]?|using|built with)\b/i.test(n)) return false;
+    const text = (s: string) => docs.filter((d) => s.includes(d.s)).map((d) => d.x.toLowerCase()).join(' ');
+    const has = (t: string, w: string) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&')}($|[^a-z0-9+#])`).test(t);
+    const skills = text('Capabilities').split(/[:,.]\s*/).map((x) => x.trim()).filter((x) => x.length > 1);
+    const q = n.toLowerCase(), work = text('Projects Experience');
+    return skills.some((k) => has(q, k) && !has(work, k));
+  };
   // Contact follow-ups only after a contact question.
   const CONTACT = /\b(e-?mail|phone|linkedin|github (profile|account|username)|contact|reach (him|out)|location|located|based|lives?|address)\b/i;
   const extras = (next: string[] = [], live = false) => {
@@ -357,9 +368,12 @@ if (box) {
         else if (e.t === 'err' && !a) throw 0;
       }
       if (!a) throw 0;
-      prev = { q: asked, a: split(a).body.slice(0, 600) };
-      await cites(el, src);
-      extras(split(a).next.filter((n) => CONTACT.test(text) || !CONTACT.test(n)), true);
+      const body = split(a).body;
+      prev = { q: asked, a: body.slice(0, 600) };
+      const s0 = body.split(/(?<=[.!?])\s/)[0];
+      if (!NOPE.test(s0) || /\b(but|although|though|however)\b/i.test(s0)) await cites(el, src);
+      const { docs } = await index();
+      extras(split(a).next.filter((n) => (CONTACT.test(text) || !CONTACT.test(n)) && !dead(n, docs)), true);
     } catch {
       if (!a) (el.translate = true), await offline(text, el);
     }

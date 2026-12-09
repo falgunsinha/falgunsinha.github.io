@@ -23,7 +23,7 @@ type Send = (o: object) => void;
 const EMB = '@cf/baai/bge-base-en-v1.5';
 const PV = [...SYS].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) + '2'; // new prompt or bump, fresh cache
 const SIM = 0.93; // similar-question threshold
-const UNSURE = /\b(don['’]t|do not) know\b|\bno information\b|not (in|mentioned in) the context/i;
+const UNSURE = /\b(don['’]t|do not) know\b|\bno information\b|not (in|mentioned in) the context|\b(do(es)?n['’]t|do(es)? not) mention\b/i;
 const TTL = 60 * 60 * 24 * 30;
 const enc = new TextEncoder();
 
