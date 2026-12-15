@@ -249,6 +249,13 @@ export const education: { level: string; degree: string; tag?: string; period: s
     ],
   },
   {
+    level: 'Master',
+    degree: 'Master of Business Administration, General Management',
+    tag: 'Part-time',
+    period: '2014 – 2015',
+    schools: [{ name: 'Institute for Technology and Management', place: 'India', code: 'IN' }],
+  },
+  {
     level: 'Bachelor',
     degree: 'Bachelor, Computer Science and Engineering',
     period: '2004 – 2008',
