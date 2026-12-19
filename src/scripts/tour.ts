@@ -29,7 +29,7 @@ if (root) {
     },
     {
       title: "Hello, I'm Falgun",
-      desc: 'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering, based in Munich and open to AI product roles.',
+      desc: 'AI Product Manager with 15 years of experience in technology, AI, data analytics and automation, based in Munich and open to AI product roles.',
       target: '#hero',
     },
     {
@@ -39,13 +39,13 @@ if (root) {
     },
     {
       title: 'Experience',
-      desc: 'Diverse roles from ICICI Bank to Krones AG: software engineering, data and analytics, team leadership, AI product management and AI research, each with the skills it used.',
+      desc: 'Diverse roles from ICICI Bank to Krones AG: software engineering, data and analytics, product ownership, AI product management and AI research, each with the skills it used.',
       target: '#experience-list',
     },
     {
-      title: 'How the projects work',
-      desc: 'Each diagram follows the data through the project: a fully local RAG over documents and emails, and an AI trainer that counts reps from a webcam.',
-      target: '#projects article:nth-child(1), #projects article:nth-child(2)',
+      title: 'From idea to results',
+      desc: 'Four hands-on projects with their pipelines. A fully local RAG over documents and emails, an AI trainer that counts reps from a webcam, genome sequence clustering and brain tumour detection from MRI scans.',
+      target: '#projects article:nth-child(-n+4)',
     },
     {
       title: 'Master thesis',
@@ -67,12 +67,12 @@ if (root) {
     },
     {
       title: 'Credentials',
-      desc: 'A joint Master’s in Artificial Intelligence and Data Science from Germany and the Czech Republic, a Bachelor’s in Computer Science and Engineering, SAFe 6 certification, recognition and courses.',
+      desc: 'A joint Master’s in Artificial Intelligence and Data Science from Germany and the Czech Republic, an MBA in General Management, a Bachelor’s in Computer Science and Engineering, SAFe 6 and Agile certifications, achievements and courses.',
       target: '#credentials .container-x',
     },
     {
       title: 'Capabilities',
-      desc: 'Product management, AI & machine learning, programming & data, tools & methods, and languages.',
+      desc: 'Product discovery to delivery, LLMs, RAG and machine learning, Python and TypeScript, MLOps tooling, robotics and Physical AI, and languages.',
       target: '#capabilities .container-x',
     },
     {

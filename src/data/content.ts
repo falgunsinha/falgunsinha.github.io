@@ -252,7 +252,7 @@ export const projects: Project[] = [
     title: 'Genome Sequence Decoding',
     period: '02/2024 – 03/2024',
     description:
-      'Genomic sequence analysis of 25 organisms: FASTA files are converted to CSV, parsed with Biopython to calculate codon position-specific GC content and the effective number of codons (ENc), then standardised, reduced with PCA and clustered with K-Means.',
+      'Genomic sequence analysis of 25 organisms. FASTA files are converted to CSV, parsed with Biopython to calculate codon position-specific GC content and the effective number of codons (ENc), then standardised, reduced with PCA and clustered with K-Means.',
     tech: ['Python', 'Biopython', 'scikit-learn', 'PCA', 'K-Means'],
     flow: genomeFlow,
     repo: 'https://github.com/falgunsinha/GenomeDecoding',
