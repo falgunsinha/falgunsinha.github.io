@@ -12,7 +12,7 @@ export const profile = {
   tagline: 'AI solutions that bring business value and transformation',
   
   summary:
-    'AI Product Manager with 15 years of experience in technology, AI, data analytics and software engineering. Hands-on in delivering business value using Generative AI, LLMs, multi-agents, machine learning and data-driven solutions, such as pilot of a GenAI chatbot. Expert in managing agile development teams.',
+    'AI Product Manager with 15 years of experience in technology, AI, data analytics and automation. Hands-on in delivering business value using Generative AI, LLMs, multi-agents, machine learning and data-driven solutions, such as implementation of a GenAI chatbot. Expert in managing agile development teams.',
 };
 
 export type Stat = { value?: number; text?: string; label: string };
@@ -39,14 +39,14 @@ export const experience: Job[] = [
   {
     company: 'Krones AG',
     logo: 'media/img/logos/krones.png',
-    skills: ['Robotics', 'Generative AI', 'Multi-agent Reinforcement Learning', 'Physical AI', 'Simulation'],
+    skills: ['Robotics', 'Physical AI', 'LLMs', 'VLM', 'VLA', 'Computer Vision', 'Multi-agent Reinforcement Learning', 'Simulation'],
     role: 'AI Research & Development (Internship & Master Thesis)',
     period: '06/2025 – 08/2026',
     place: 'Neutraubling, Germany',
     points: [
       'Development of robotics and AI solutions for robots comprising kinematic modelling, motion planning and obstacle avoidance',
-      'Research and evaluation of LLMs, VLM, VLA and Multi-agent reinforcement learning models for humanoid robots',
-      'Building simulation for industrial automation and robotics using NVIDIA Isaac Sim and Isaac Lab',
+      'Research and evaluation of LLMs, Physical AI, Vision Language Models and Vision Language Action for humanoid robots',
+      'Building simulation for industrial automation and robotics using Python, Computer Vision and Multi-agent Reinforcement Learning',
     ],
   },
   {
@@ -57,21 +57,21 @@ export const experience: Job[] = [
     period: '09/2022 – 03/2023',
     place: 'Mumbai, India',
     points: [
-      'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation, including writing user stories',
-      'Owning the pilot of a GenAI chatbot using GPT, order lookup & Elasticsearch to automate order support',
+      'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation',
+      'Owning the development of a GenAI chatbot using GPT, order lookup & Elasticsearch to automate customer support',
       'Driving the adoption of GenAI capabilities in customer experience (CX) practice',
     ],
   },
   {
     company: 'Capgemini',
     logo: 'media/img/logos/capgemini.png',
-    skills: ['Product Lifecycle', 'Backlog Prioritisation', 'Machine Learning', 'Recommendation Engines', 'KPIs', 'E-commerce'],
+    skills: ['Product Lifecycle', 'Backlog Prioritisation', 'Machine Learning', 'Recommendation Engines', 'B2C & B2B SaaS', 'E-commerce', 'KPIs'],
     role: 'Product Manager',
     period: '12/2018 – 09/2022',
     place: 'Mumbai, India',
     points: [
-      'Managing the product lifecycle and prioritising features for the Data Science team',
-      'Coordinating the development of AI driven personalisation and recommendation engine for e-commerce',
+      'Managing the product lifecycle and prioritising features for e-commerce and omnichannel data science team',
+      'Coordinating the development of AI-driven personalisation and recommendation engine for B2C and B2B SaaS',
       'Enabling machine learning based forecasting for sales, customer acquisition and churn rate',
       'Implementation of analytics for tens of thousands of social media interactions, KPIs on customer preferences and trends',
     ],
@@ -79,14 +79,14 @@ export const experience: Job[] = [
   {
     company: 'NuFuture Digital (India) Ltd',
     logo: 'media/img/logos/nufuture.png',
-    skills: ['Team Leadership', 'SAP HANA', 'ELT', 'SAP BI', 'Forecasting', 'E-commerce', 'Retail'],
-    role: 'Team Lead',
+    skills: ['Product Roadmaps', 'Backlog Prioritisation', 'User Stories', 'Predictive Analytics', 'AWS ML', 'SAP BI', 'Payments'],
+    role: 'Product Owner - Deputy Manager',
     period: '10/2014 – 12/2018',
     place: 'Mumbai, India',
     points: [
-      'Leading a team of 11 software developers and QA engineers, defining and executing project plans',
-      'Design of ELT processes in SAP HANA for marketing, CRM and sales data to enable sales and demand forecasting',
-      'Automation of SAP BI visualisation and KPIs reporting such as Revenue Growth Rate, Customer Lifetime Value',
+      'Defining ML product roadmaps and prioritising backlog for wallet and payments, including writing user stories',
+      'Implementation of predictive analytics for sales and revenue forecasting using AWS-ML',
+      'Automation of SAP BI visualisation and KPIs reporting to management and C-level',
     ],
   },
   {
@@ -105,13 +105,13 @@ export const experience: Job[] = [
     company: 'Geodesic Limited',
     logo: 'media/img/logos/geodesic.png',
     skills: ['Data Processing', 'SAP BI', 'Dashboards & Reports', 'Finance', 'Forecasting'],
-    role: 'Software Engineer',
+    role: 'Senior Software Engineer',
     period: '08/2011 – 06/2013',
     place: 'Mumbai, India',
     points: [
       'Integration and processing of customers, accounts, financial transaction and payment data from enterprise data sources',
       'Analysis of datasets and creation of SAP BI dashboards and reports for revenue forecasting and financial products planning',
-      'Automation of forecasting reports distribution to management and C-level',
+      'Automation of forecasting reports distribution to hundreds of stakeholders including senior management',
     ],
   },
   {
@@ -177,6 +177,29 @@ const trainerFlow: Flow = {
   ],
 };
 
+const genomeFlow: Flow = {
+  title: 'From raw genomes to clusters in Genome Sequence Decoding',
+  height: 306,
+  nodes: [
+    { x: 18, y: 48, kicker: 'ENSEMBL', title: 'FASTA files', sub: ['coding sequences', 'of 25 organisms'] },
+    { x: 174, y: 48, kicker: 'BIOPYTHON', title: 'Parse', sub: ['one CSV row per', 'coding sequence'] },
+    { x: 330, y: 48, kicker: 'CODON STATS', title: 'GC & ENc', sub: ['GC%, GC1, GC2,', 'GC3 and ENc'] },
+    { x: 486, y: 48, kicker: 'PANDAS', title: 'Combine', sub: ['25 CSVs into', 'one table'] },
+    { x: 18, y: 196, kicker: '5 GROUPS', title: 'Organisms', sub: ['mammals, birds, fish,', 'molluscs, crustaceans'], tone: 'amber', dashed: true },
+    { x: 174, y: 196, kicker: 'MATPLOTLIB', title: 'Plot', sub: ['2D, 3D scatter and', 'correlation heatmap'], tone: 'amber' },
+    { x: 330, y: 196, kicker: 'SCIKIT-LEARN', title: 'K-Means · PCA', sub: ['5 clusters,', '3 components'] },
+    { x: 486, y: 196, kicker: 'SCIKIT-LEARN', title: 'Scale', sub: ['StandardScaler on', 'GC and ENc'] },
+  ],
+  edges: [
+    { d: 'M156 96H170' },
+    { d: 'M312 96H326' },
+    { d: 'M468 96H482' },
+    { d: 'M554 146V192' },
+    { d: 'M484 244H470' },
+    { d: 'M328 244H314' },
+  ],
+};
+
 export type Project = {
   title: string;
   period: string;
@@ -224,6 +247,15 @@ export const projects: Project[] = [
     imageFit: 'contain',
     backdrop: true,
     slides: 'media/docs/ai-personal-trainer.pdf',
+  },
+  {
+    title: 'Genome Sequence Decoding',
+    period: '02/2024 – 03/2024',
+    description:
+      'Genomic sequence analysis of 25 organisms: FASTA files are converted to CSV, parsed with Biopython to calculate codon position-specific GC content and the effective number of codons (ENc), then standardised, reduced with PCA and clustered with K-Means.',
+    tech: ['Python', 'Biopython', 'scikit-learn', 'PCA', 'K-Means'],
+    flow: genomeFlow,
+    repo: 'https://github.com/falgunsinha/GenomeDecoding',
   },
   {
     title: 'Brain Tumour Detection',
@@ -284,10 +316,11 @@ export const achievements = [
 ];
 
 export const capabilities = [
-  { title: 'Product Management', items: ['Product Vision, Product Roadmaps', 'Backlog Management & Prioritisation', 'Stakeholder Management', 'Go-to-market strategy', 'User Stories & Acceptance Criteria', 'Zero-to-one Development, KPIs'] },
-  { title: 'AI & Machine Learning', items: ['Large Language Models (LLMs)', 'Retrieval-Augmented Generation (RAG)', 'Model Training and Evaluation', 'Conversational AI, MCP', 'Multi-Agent Systems, Fine-tuning'] },
-  { title: 'Programming & Data', items: ['Python, C, C++, TypeScript', 'SQL, PostgreSQL', 'NumPy, Pandas, scikit-learn, TensorFlow, PyTorch, PySpark', 'LangChain, LlamaIndex, HuggingFace'] },
-  { title: 'Tools & Methods', items: ['Git, Docker, Azure, FastAPI, n8n, Claude Code, Power BI', 'RAG, Cloudflare, Vector database', 'Jira, Figma, Agile, SAFe'] },
+  { title: 'Product Management', items: ['Product Discovery', '0-to-1 Product Development', 'Stakeholder Management', 'Backlog Management'] },
+  { title: 'AI & Machine Learning', items: ['LLMs, RAG, Vector Databases, MCP', 'LangChain, NLP, Model Evaluation', 'Machine Learning, Deep Learning', 'TensorFlow, scikit-learn, PyTorch', 'XGBoost, PySpark'] },
+  { title: 'Programming & Data', items: ['Python, PostgreSQL, TypeScript, React'] },
+  { title: 'Tools & Methods', items: ['Docker, Azure, MLOps, FastAPI', 'n8n, Claude Code', 'SAFe, Jira, Figma'] },
+  { title: 'Robotics & Physical AI', items: ['Robotics, Physical AI, ROS 2', 'WBC, MPC, SAM 2, Grounding DINO'] },
   { title: 'Languages', items: ['English: C1', 'German: A2', 'Hindi: C2'] },
 ];
 
