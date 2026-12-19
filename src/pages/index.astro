@@ -31,7 +31,7 @@ const nav = [
 ];
 const heroRoles = ['AI Product Manager', 'AI Product Owner'];
 const capIcons = ['compass', 'spark', 'code', 'loop', 'robot', 'lang'];
-const allProjects = [thesis, ...projects].map((p) => ({ ...p, slides: p.slides && existsSync(`public/${p.slides}`) ? p.slides : undefined }));
+const allProjects = [...projects, thesis].map((p) => ({ ...p, slides: p.slides && existsSync(`public/${p.slides}`) ? p.slides : undefined }));
 const groups = ['Humanoid', 'Manipulator'] as const;
 // Anchor ids for citations (same rule as build.py).
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -188,13 +188,13 @@ const year = new Date().getFullYear();
         <SectionHead num="03" title="Projects" />
         <div class="grid gap-5 md:grid-cols-2">
           {allProjects.map((p, i) => {
-            // the two cards after the thesis sit side by side; the rest span the row
-            const wide = i !== 1 && i !== 2;
+            // projects sit two by two; the thesis, last, spans the row
+            const wide = i === allProjects.length - 1;
             const hasMedia = p.flow || p.video || p.image;
             return (
               <article id={`proj-${slug(p.title)}`} class:list={['card group flex scroll-mt-24 flex-col overflow-hidden', wide && 'md:col-span-2 md:grid md:grid-cols-[1.15fr_1fr]']} data-reveal>
                 {p.flow ? (
-                  <div class:list={['flex items-center border-b border-line bg-night p-3 md:p-4', wide && 'md:border-b-0 md:border-r']}>
+                  <div class="flex items-center border-b border-line bg-night p-3 md:p-4">
                     <FlowDiagram flow={p.flow} label={p.title} />
                   </div>
                 ) : hasMedia && (

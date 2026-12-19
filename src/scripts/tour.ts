@@ -43,14 +43,14 @@ if (root) {
       target: '#experience-list',
     },
     {
-      title: 'Master thesis',
-      desc: 'Multi-agent reinforcement learning for robotic pick and place: DDQN for pick sequencing, and GAT & CVD in place of GRU & Qmix for reshuffling, reaching 88.2% pick success.',
-      target: '#projects article:nth-child(1)',
-    },
-    {
       title: 'How the projects work',
       desc: 'Each diagram follows the data through the project: a fully local RAG over documents and emails, and an AI trainer that counts reps from a webcam.',
-      target: '#projects article:nth-child(2), #projects article:nth-child(3)',
+      target: '#projects article:nth-child(1), #projects article:nth-child(2)',
+    },
+    {
+      title: 'Master thesis',
+      desc: 'Multi-agent reinforcement learning for robotic pick and place: DDQN for pick sequencing, and GAT & CVD in place of GRU & Qmix for reshuffling, reaching 88.2% pick success.',
+      target: '#projects article:nth-child(5)',
     },
     {
       title: 'Robotics & AI',
