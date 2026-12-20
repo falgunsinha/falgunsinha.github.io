@@ -5,71 +5,141 @@ interface Props { num: string }
 const { num } = Astro.props;
 const api = (import.meta.env.PUBLIC_AI_URL ?? '').replace(/\/$/, '');
 const tiles = [
-  ['visitors', 'Visitors'], ['today', 'Today'], ['sessions', 'Sessions'],
-  ['forecast', 'Next 7 days (forecast)'], ['countries', 'Countries'], ['since', 'Since'],
+  ['visitors', 'Visitors, all time'], ['today', 'Visitors today'], ['sessions', 'Sessions, all time'],
+  ['forecast', 'Sessions, next'], ['countries', 'Countries'], ['places', 'Locations'],
 ];
+const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sources', 'Sources']];
 ---
 <section id="stats" class="py-24 md:py-32" data-api={api}>
   <div class="container-x">
     <SectionHead num={num} title="Visitors" />
-    <div class="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6" data-reveal>
-      {tiles.map(([k, t]) => (
-        <div class="card p-6"><p class="text-3xl" data-k={k}>–</p><p class="eyebrow mt-2 text-xs text-label">{t}</p></div>
-      ))}
-    </div>
-    <div class="card mt-5 p-6" data-reveal>
-      <p class="eyebrow mb-4 text-xs text-label">Daily visits, trend and 7-day forecast</p>
-      <svg class="h-40 w-full" viewBox="0 0 600 160" preserveAspectRatio="none" data-chart aria-label="Daily visits with a 7-day forecast"></svg>
+    <div class="grid gap-5 lg:grid-cols-2" data-reveal>
+      <div class="card p-6">
+        <p class="eyebrow text-xs text-label">Visitors with forecast</p>
+        <div class="group relative mt-3">
+          <div class="h-[420px] w-full" data-chart role="img" aria-label="Daily sessions, a test of the forecast on the last 7 days, and the next 7 days"></div>
+          <button type="button" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-white/30 bg-[rgb(17_19_21/0.6)] px-4 py-1.5 text-sm font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" data-zoom>Zoom</button>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-ink-soft">
+          <p class="flex items-center gap-1.5"><span class="relative inline-block h-3 w-6"><i class="absolute inset-x-0 top-1/2 h-px bg-[#008FFB]"></i><i class="absolute left-1/2 top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#008FFB] ring-[1.5px] ring-white"></i></span>Actual</p>
+          <p class="flex items-center gap-1.5"><span class="relative inline-block h-3 w-6"><i class="absolute inset-x-0 top-1/2 border-t border-dashed border-[#00E396]"></i><i class="absolute left-1/2 top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00E396] ring-[1.5px] ring-white"></i></span>Forecast</p>
+          <p class="flex items-center gap-1.5"><i class="inline-block h-[5px] w-5 bg-[#c9f7e6]"></i>Prediction interval</p>
+        </div>
+        <details class="mt-2 text-xs text-ink-soft">
+          <summary class="cursor-pointer">Show as table</summary>
+          <div class="mt-2 max-w-md" data-table></div>
+        </details>
+      </div>
+      <div class="grid grid-cols-2 auto-rows-fr gap-5 max-lg:order-first">
+        {tiles.map(([k, t]) => (
+          <div class="card flex flex-col justify-center p-5">
+            <p class="text-3xl" data-k={k}>–</p>
+            <p class="eyebrow mt-2 text-xs text-label">{t}{k === 'forecast' && <span class="block whitespace-nowrap">7 days forecast</span>}</p>
+          </div>
+        ))}
+      </div>
     </div>
     <div class="mt-5 grid gap-5 md:grid-cols-3" data-reveal>
-      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Visitor segments</p><div class="space-y-3 text-sm" data-seg></div></div>
-      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Countries</p><p class="flex flex-wrap gap-2 text-sm" data-list="countries"></p></div>
-      <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">Sources</p><p class="flex flex-wrap gap-2 text-sm" data-list="sources"></p></div>
+      {lists.map(([k, t]) => (
+        <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">{t}</p><div class="space-y-3 text-sm" data-list={k}></div></div>
+      ))}
     </div>
   </div>
+  <dialog class="m-auto w-[90%] max-w-[1000px] rounded-2xl bg-paper p-6 text-ink backdrop:bg-[rgb(5_7_13/0.85)] backdrop:backdrop-blur-md" data-lenis-prevent>
+    <div class="flex items-center justify-between gap-3">
+      <p class="eyebrow text-xs text-label">Visitors with forecast</p>
+      <form method="dialog"><button class="cursor-pointer px-2 text-2xl leading-none" aria-label="Close">×</button></form>
+    </div>
+    <div class="mt-3 h-[60vh] w-full" data-chart-large></div>
+  </dialog>
 </section>
 
 <script>
-  type Day = { d: string; v: number; t?: number; lo?: number; hi?: number };
+  import { model } from '../scripts/forecast';
+  import type { Row } from '../scripts/chart';
+
+  type Day = { d: string; v: number };
   type S = {
-    unique_visitors: number; visitors_today: number; sessions: number; first_visit: string; forecasted_next_week: number;
-    countries: { country: string; n: number }[]; sources: { ref: string; n: number }[];
+    unique_visitors: number; visitors_today: number; sessions: number;
+    countries: { country: string; n: number; places?: number }[]; sources: { ref: string; n: number }[];
     segment_detail: { name: string; sessions: number; share: number; browsers: Record<string, number> }[];
-    daily: Day[]; forecast: Day[];
+    daily: Day[];
   };
   const el = document.getElementById('stats');
   const $ = (s: string) => el!.querySelector<HTMLElement>(s)!;
-  const chip = (t: string) => `<span class="rounded-full border border-line px-3 py-1">${t}</span>`;
-  const draw = (s: S) => {
+  // Visit data comes from browsers, so escape it.
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  // One labelled bar per row; the title shows on hover.
+  const rows = (key: string, list: [string, number, string][]) => {
+    const top = Math.max(1, ...list.map((r) => r[1]));
+    $(`[data-list="${key}"]`).innerHTML = list.map(([name, n, note]) => `<div title="${esc(`${name}: ${note}`)}">
+      <p class="flex justify-between gap-3"><span>${esc(name)}</span><b class="shrink-0">${n}</b></p>
+      <div class="mt-1 h-1.5 rounded bg-line"><div class="h-full rounded bg-accent" style="width:${(n / top) * 100}%"></div></div>
+      <p class="mt-1 text-xs text-ink-soft">${esc(note)}</p></div>`).join('');
+  };
+
+  const DAY = 864e5;
+  // Whole sessions, rounded up. Today is still running, so it is not learned from.
+  const predict = (days: Day[], d: string) => {
+    const x = model(days)(Date.parse(d));
+    return { forecast: Math.ceil(+x.v.toFixed(1)), lo: x.lo, hi: x.hi };
+  };
+  // Every past day from the 8th on is predicted from the days before it, then today (so far) and the next 7 days.
+  const series = (daily: Day[]) => {
+    const full = daily.slice(0, -1);
+    const rows: Row[] = full.map((x, i) => (i < 7 ? { d: x.d, actual: x.v } : { d: x.d, actual: x.v, ...predict(full.slice(0, i), x.d) }));
+    const today = Date.parse(daily.at(-1)!.d);
+    for (let k = 0; k <= 7; k++) {
+      const d = new Date(today + k * DAY).toISOString().slice(0, 10);
+      rows.push({ d, ...(k ? {} : { actual: daily.at(-1)!.v }), ...predict(full, d) });
+    }
+    return { rows, next: rows.slice(-7) };
+  };
+
+  const table = (list: Row[]) => {
+    const tr = (c: (string | number)[], tag = 'td') =>
+      `<tr class="border-b border-line">${c.map((x, i) => `<${tag} class="py-1 ${i ? 'text-center' : 'text-left'}">${x === '' ? '–' : x}</${tag}>`).join('')}</tr>`;
+    const cells = list.map((r) => [day(r.d), r.actual ?? '', r.forecast ?? '', r.lo === undefined ? '' : `${r.lo} to ${r.hi}`]);
+    $('[data-table]').innerHTML = `<table class="w-full">${tr(['Date', 'Actual', 'Forecast', 'Prediction Int.'], 'th')}${cells.map((c) => tr(c)).join('')}</table>`;
+  };
+
+  const draw = async (s: S) => {
+    const { rows: list, next } = series(s.daily);
     const name = new Intl.DisplayNames(['en'], { type: 'region' });
     const set = (k: string, v: string | number) => ($(`[data-k="${k}"]`).textContent = String(v));
+    const places = s.countries.every((c) => c.places) ? s.countries.reduce((a, c) => a + c.places!, 0) : 0;
     set('visitors', s.unique_visitors.toLocaleString('en'));
     set('today', s.visitors_today);
     set('sessions', s.sessions.toLocaleString('en'));
-    set('forecast', s.forecasted_next_week);
+    set('forecast', next.reduce((a, d) => a + d.forecast!, 0));
     set('countries', s.countries.length);
-    set('since', new Date(s.first_visit).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
+    set('places', places || '–');
+    rows('devices', s.segment_detail.map((g) => [g.name, g.sessions,
+      `${Math.round(g.share * 100)}% of sessions · ${Object.keys(g.browsers).join(', ')}`]));
+    rows('countries', s.countries.slice(0, 12).map((c) => [c.country ? name.of(c.country)! : 'Unknown', c.n,
+      `${many(c.n, 'session')}${c.places ? ` from ${many(c.places, 'location')}` : ''}`]));
+    rows('sources', s.sources.map((c) => [c.ref || 'Direct', c.n, many(c.n, 'session')]));
 
-    // Past bars, trend line, forecast bars and band.
-    const all = [...s.daily, ...s.forecast];
-    const top = Math.max(1, ...all.map((d) => d.hi ?? d.v));
-    const w = 600 / all.length, y = (v: number) => 160 - (v / top) * 150;
-    const bars = all.map((d, i) => `<rect x="${i * w + 1}" y="${y(d.v)}" width="${Math.max(1, w - 2)}" height="${160 - y(d.v)}" rx="1" fill="currentColor" class="${i < s.daily.length ? 'text-accent' : 'text-accent/35'}"><title>${d.d}: ${d.v}${i < s.daily.length ? '' : ' (forecast)'}</title></rect>`);
-    const band = s.forecast.map((d, i) => `<rect x="${(s.daily.length + i) * w}" y="${y(d.hi!)}" width="${w}" height="${y(d.lo!) - y(d.hi!)}" fill="currentColor" class="text-accent/10"/>`);
-    const trend = s.daily.map((d, i) => `${i * w + w / 2},${y(d.t ?? 0)}`).join(' ');
-    $('[data-chart]').innerHTML = `${band.join('')}${bars.join('')}<polyline points="${trend}" fill="none" stroke="currentColor" stroke-dasharray="4 3" class="text-label"/>`;
-
-    $('[data-seg]').innerHTML = s.segment_detail
-      .map((g) => `<div><p class="flex justify-between gap-3"><span>${g.name}</span><b>${Math.round(g.share * 100)}%</b></p>
-        <div class="mt-1 h-1.5 rounded bg-line"><div class="h-full rounded bg-accent" style="width:${g.share * 100}%"></div></div>
-        <p class="mt-1 text-xs text-ink-soft">${Object.entries(g.browsers).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b} ${n}`).join(' · ')}</p></div>`)
-      .join('');
-    $('[data-list="countries"]').innerHTML = s.countries.slice(0, 12).map((c) => chip(`${c.country ? name.of(c.country) : 'Unknown'} · ${c.n}`)).join('');
-    $('[data-list="sources"]').innerHTML = s.sources.map((c) => chip(`${c.ref || 'Direct'} · ${c.n}`)).join('');
+    table(list);
+    const { draw: plot } = await import('../scripts/chart');
+    const box = $('[data-chart]'), large = $('[data-chart-large]'), modal = el!.querySelector('dialog')!;
+    plot(box, list);
+    $('[data-zoom]').addEventListener('click', () => {
+      modal.showModal();
+      plot(large, list, false);
+    });
+    modal.addEventListener('click', (e) => e.target === modal && modal.close());
   };
   if (el?.dataset.api)
     fetch(`${el.dataset.api}/stats`)
       .then((r) => r.json() as Promise<S>)
-      .then((s) => s.sessions && draw(s))
+      .then(async (s) => { if (s.sessions) await draw(s); })
       .catch(() => {});
 </script>
+
+<style is:global>
+  #stats .apexcharts-gridline { stroke-width: 0.5px; }
+</style>

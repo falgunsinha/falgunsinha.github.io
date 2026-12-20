@@ -35,7 +35,7 @@ const allProjects = [...projects, thesis].map((p) => ({ ...p, slides: p.slides &
 const groups = ['Humanoid', 'Manipulator'] as const;
 // Anchor ids for citations (same rule as build.py).
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const SHOW_STATS = false;
+const SHOW_STATS = true;
 const nVideos = robotics.filter((r) => r.type === 'video').length;
 const nImages = robotics.length - nVideos;
 const year = new Date().getFullYear();

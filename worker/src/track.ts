@@ -54,7 +54,8 @@ export async function stats(env: Env) {
   const [t, td, c, src, d, rows, act] = await env.DB.batch([
     all('SELECT COUNT(*) sessions, COUNT(DISTINCT vh) visitors, MIN(start) first, AVG(active) time, AVG(scroll) scroll FROM visits WHERE $LIVE'),
     all(`SELECT COUNT(DISTINCT vh) n FROM visits WHERE $LIVE AND start >= ${today}`),
-    all('SELECT country, COUNT(*) n FROM visits WHERE $LIVE GROUP BY country ORDER BY n DESC'),
+    // places: distinct region + city pairs per country
+    all("SELECT country, COUNT(*) n, COUNT(DISTINCT region || '|' || city) places FROM visits WHERE $LIVE GROUP BY country ORDER BY n DESC"),
     all('SELECT ref, COUNT(*) n FROM visits WHERE $LIVE GROUP BY ref ORDER BY n DESC LIMIT 10'),
     all("SELECT date(start / 1000, 'unixepoch') d, COUNT(*) v FROM visits WHERE $LIVE GROUP BY d"),
     all("SELECT device, os, browser, CAST(strftime('%H', start / 1000, 'unixepoch') AS INTEGER) h FROM visits WHERE $LIVE"),
