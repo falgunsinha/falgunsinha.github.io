@@ -27,7 +27,7 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
         </div>
         <details class="mt-2 text-xs text-ink-soft">
           <summary class="cursor-pointer">Show as table</summary>
-          <div class="mt-2 max-w-md" data-table></div>
+          <div class="mt-2 w-full" data-table></div>
         </details>
       </div>
       <div class="grid grid-cols-2 auto-rows-fr gap-5 max-lg:order-first">
@@ -103,7 +103,7 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
     const tr = (c: (string | number)[], tag = 'td') =>
       `<tr class="border-b border-line">${c.map((x, i) => `<${tag} class="py-1 ${i ? 'text-center' : 'text-left'}">${x === '' ? '–' : x}</${tag}>`).join('')}</tr>`;
     const cells = list.map((r) => [day(r.d), r.actual ?? '', r.forecast ?? '', r.lo === undefined ? '' : `${r.lo} to ${r.hi}`]);
-    $('[data-table]').innerHTML = `<table class="w-full">${tr(['Date', 'Actual', 'Forecast', 'Prediction Int.'], 'th')}${cells.map((c) => tr(c)).join('')}</table>`;
+    $('[data-table]').innerHTML = `<table class="w-full">${tr(['Date', 'Actual', 'Forecast', 'Prediction Interval'], 'th')}${cells.map((c) => tr(c)).join('')}</table>`;
   };
 
   const draw = async (s: S) => {
@@ -142,4 +142,15 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
 
 <style is:global>
   #stats .apexcharts-gridline { stroke-width: 0.5px; }
+  /* Placeholder markers for empty points, which Apex grows to a dot at the bottom on hover. */
+  #stats .apexcharts-series-markers-wrap > g:not(.apexcharts-series-markers) .apexcharts-marker { display: none; }
+  #stats .apexcharts-yaxis line { transform: translateX(-1px); }
+  #stats .apexcharts-tooltip-title { padding: 2px 8px !important; margin-bottom: 0 !important; font-size: 11px !important; }
+  #stats .apexcharts-tooltip-text, #stats .apexcharts-tooltip-text * { font-size: 11px !important; }
+  #stats .apexcharts-tooltip-series-group { padding: 0 8px !important; }
+  #stats .apexcharts-tooltip-series-group.apexcharts-active { padding-bottom: 0 !important; }
+  #stats .apexcharts-tooltip-series-group { line-height: 1.1 !important; align-items: center; }
+  #stats .apexcharts-tooltip-y-group { padding: 2px 0 !important; }
+  #stats .apexcharts-tooltip-marker { width: 8px; height: 8px; margin-right: 6px; }
+  #stats .apexcharts-tooltip-series-group-0 .apexcharts-tooltip-marker { color: #c9f7e6 !important; }
 </style>

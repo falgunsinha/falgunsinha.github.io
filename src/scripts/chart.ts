@@ -22,15 +22,28 @@ export function draw(el: HTMLElement, rows: Row[], brush = true) {
   const every = (v: string, t?: number, opts?: { w: { globals: { minX: number; maxX: number } } }) => {
     const at = t ?? Number(v), lo = opts?.w.globals.minX ?? from, hi = opts?.w.globals.maxX ?? pad.x;
     const gap = Math.max(1, Math.ceil((hi - lo) / 864e5 / fit)), day = Math.round((at - from) / 864e5);
-    if (day % gap) return '';
+    // The padding day after the last date stays unlabelled.
+    if (day % gap || at > pad.x - 864e5 + 36e5) return '';
     return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   };
+  // Apex clips the lines and band 2.5px outside the plot; cut them exactly at the axes.
+  const trim = (ctx: ApexCharts) =>
+    (ctx as unknown as { el: HTMLElement }).el.querySelectorAll<SVGRectElement>('clipPath[id^="gridRectMask"] rect, clipPath[id^="gridRectBarMask"] rect').forEach((r) => {
+      if (r.dataset.cut) return;
+      r.dataset.cut = '1';
+      r.setAttribute('x', '0');
+      r.setAttribute('y', '0');
+      r.setAttribute('width', String(Math.max(0, +r.getAttribute('width')! - 5)));
+      r.setAttribute('height', String(Math.max(0, +r.getAttribute('height')! - 5)));
+    });
   const dates = { datetimeUTC: true, format: 'd MMM', formatter: every, rotate: 0, rotateAlways: false, trim: false, hideOverlappingLabels: false, style: { ...label, fontSize: '10px' } };
   const base = { fontFamily: font, background: 'transparent', animations: { enabled: false }, toolbar: { show: false }, zoom: { enabled: false } };
   const main = new ApexCharts(top, {
     chart: { ...base, id: 'main', type: 'line', height: el.clientHeight - (brush ? 138 : 0),
       events: {
+        mounted: (ctx: ApexCharts) => trim(ctx),
         updated: (ctx: ApexCharts, cfg?: unknown) => {
+          trim(ctx);
           const { minX, maxX } = (cfg as { globals: { minX: number; maxX: number } }).globals;
           const days = Math.max(2, Math.round((maxX - minX) / 864e5));
           if (days === n) return;
@@ -47,14 +60,24 @@ export function draw(el: HTMLElement, rows: Row[], brush = true) {
     stroke: { width: [0, 1, 1], dashArray: [0, 0, 4], curve: 'straight' },
     fill: { type: 'solid', opacity: [0.14, 1, 1] },
     // Round dots with a white ring, as in the reference.
-    markers: { size: [0, 3, 3], shape: 'circle', strokeWidth: 1.5, strokeColors: '#fff', hover: { sizeOffset: 1 } },
+    markers: { size: [0, 3, 3], shape: 'circle', strokeWidth: 1.5, strokeColors: '#fff', hover: { sizeOffset: 0 } },
     dataLabels: { enabled: false },
     legend: { show: false },
     grid: { borderColor: GRID, strokeDashArray: 0, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
     xaxis: { type: 'datetime', labels: dates, axisBorder: { show: true, color: AXIS }, tickAmount: ticks, axisTicks: { show: false }, tooltip: { enabled: false } },
     // Zero is left off the axis labels.
     yaxis: { min: 0, max, tickAmount: max / 5, axisBorder: { show: true, color: AXIS }, labels: { formatter: (v: number) => (v ? String(Math.round(v)) : ''), style: label } },
-    tooltip: { shared: true, intersect: false, x: { format: 'd MMM' } },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      x: { formatter: (v: number) => new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) },
+      y: {
+        formatter: (v: number | null) => {
+          // Zero is a real bound, so only a missing value shows a dash.
+          return v === null || v === undefined ? '–' : String(v);
+        },
+      },
+    },
   });
   const charts = [main];
   main.render();
@@ -80,5 +103,11 @@ export function draw(el: HTMLElement, rows: Row[], brush = true) {
     small.render();
     charts.push(small);
   }
+  // Apex joins the two bounds with " - ", so an empty range would read "– - –".
+  new MutationObserver(() =>
+    el.querySelectorAll('.apexcharts-tooltip-text-y-value').forEach((n) => {
+      if (/^–\s*-\s*–$/.test(n.textContent ?? '')) n.textContent = '–';
+    }),
+  ).observe(el, { childList: true, characterData: true, subtree: true });
   made.set(el, charts);
 }
