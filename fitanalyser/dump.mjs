@@ -1,4 +1,4 @@
-// Prints src/data/content.ts as JSON for build.py, with src/data/cv.ts under "cvdata".
+// Prints src/data/content.ts as JSON for build.py.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,4 +12,4 @@ const load = async (name) => {
   return import(pathToFileURL(file).href);
 };
 
-process.stdout.write(JSON.stringify({ ...(await load('content')), cvdata: (await load('cv')).cv }));
+process.stdout.write(JSON.stringify(await load('content')));

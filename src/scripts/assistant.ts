@@ -88,7 +88,7 @@ if (box) {
   box.append(card);
   const shut = () => (card.hidden = true);
   const hover = matchMedia('(hover: hover)').matches;
-  const go = (d: Src) => (d.u.startsWith('#') ? `href="${d.u}" data-go title="Go to section"` : `href="${base}${d.u}" target="_blank" rel="noopener" title="Open CV${page(d) ? ` at page ${page(d)}` : ''}"`);
+  const go = (d: Src) => (d.u.startsWith('#') ? `href="${d.u}" data-go title="Go to section"` : `href="${base}${d.u}" target="_blank" rel="noopener" title="${d.u.endsWith('/') ? 'Open page' : `Open CV${page(d) ? ` at page ${page(d)}` : ''}`}"`);
   const visit = (d: Src) => {
     shut();
     if (!d.u.startsWith('#')) return void window.open(`${base}${d.u}`, '_blank', 'noopener');
@@ -163,7 +163,8 @@ if (box) {
     hit.forEach((l) => g.fillRect(l.x - 1, l.y - sy - 1, l.w + 2, l.h + 2));
     return out;
   };
-  const snap = (c: Cit): Promise<HTMLElement | null> => (c.d.u.startsWith('#') ? Promise.resolve(snapSite(c.d.u)) : snapCv(c).catch((e) => (console.warn('CV snapshot failed', e), null)));
+  const snap = (c: Cit): Promise<HTMLElement | null> =>
+    c.d.u.startsWith('#') ? Promise.resolve(snapSite(c.d.u)) : c.d.u.endsWith('/') ? Promise.resolve(null) : snapCv(c).catch((e) => (console.warn('CV snapshot failed', e), null));
   const show = (b: HTMLElement) => {
     const cs = refs[+b.dataset.ref!];
     card.dataset.ref = b.dataset.ref;

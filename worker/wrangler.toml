@@ -5,6 +5,7 @@ compatibility_date = "2026-11-01"
 [vars]
 ORIGINS = "https://falgunsinha.github.io,http://localhost:4321,http://localhost:4322"
 MAIL_TO = "falgun.sinha@gmail.com"
+PING_URL = "https://dxgbprogsnhuppfyafqz.supabase.co/functions/v1/ping" # daily keep-alive for Supabase
 
 # Visit analytics: D1 store, and a 15-minute job that emails each visit.
 [[d1_databases]]

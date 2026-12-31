@@ -7,7 +7,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "sync": "fitanalyser/.venv/bin/python fitanalyser/sync.py",
+    "sync:install": "fitanalyser/.venv/bin/python fitanalyser/sync.py --install",
+    "sync:uninstall": "fitanalyser/.venv/bin/python fitanalyser/sync.py --uninstall"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

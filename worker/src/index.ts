@@ -6,6 +6,7 @@ export interface Env {
   DB: D1Database;
   ORIGINS: string;
   MAIL_TO: string;
+  PING_URL?: string;
   RESEND_KEY?: string;
   SALT?: string;
 }
@@ -31,8 +32,12 @@ export default {
     }
     return json({ error: 'not found' }, 404, h);
   },
-  async scheduled(_, env, ctx) {
+  async scheduled(ev, env, ctx) {
     ctx.waitUntil(report(env));
+    const t = new Date(ev.scheduledTime);
+    if (env.PING_URL && t.getUTCHours() === 3 && t.getUTCMinutes() < 15) {
+      ctx.waitUntil(fetch(env.PING_URL).catch((e) => console.error('ping', e)));
+    }
   },
 } satisfies ExportedHandler<Env>;
 

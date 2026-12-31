@@ -4,6 +4,9 @@ dist/
 .DS_Store
 .env
 fitanalyser/.venv/
+fitanalyser/.sync.json
+fitanalyser/.sync.lock
+fitanalyser/sync.log
 __pycache__/
 worker/node_modules/
 worker/.wrangler/

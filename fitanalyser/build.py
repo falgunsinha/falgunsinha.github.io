@@ -17,6 +17,7 @@ import re
 import struct
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 import requests
@@ -27,6 +28,17 @@ AI = ROOT / 'fitanalyser'
 OUT = ROOT / 'public' / 'assistant'
 GEN = ROOT / 'supabase' / 'functions' / '_shared' / 'gen.ts'
 ALIAS_COS = 0.9
+MODEL = 'Xenova/gte-small'
+DIM = 384
+
+# Every built page is indexed except what is listed here.
+# '' is the home page (indexed from content.ts); cv is the CV PDF.
+SKIP_PAGES = {'', 'cv', '404'}
+SKIP_TAGS = {'script', 'style', 'svg', 'nav', 'header', 'footer', 'dialog',
+             'form', 'button', 'noscript', 'template', 'video', 'audio'}
+SKIP_IDS = {'consent', 'ai', 'tour', 'lightbox', 'stats', 'hero'}
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+        'meta', 'source', 'track', 'wbr'}
 
 
 def env():
@@ -51,8 +63,90 @@ def pack(text, size=900):
     return out + [cur] if cur else out
 
 
+class Page(HTMLParser):
+    """Text of <main>, split at h1 and h2 into [tag, body, heading]."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.units, self.main = [], [], False
+        self.head = None
+
+    def skipped(self):
+        return any(skip for _, skip in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID:
+            return
+        a = dict(attrs)
+        skip = (tag in SKIP_TAGS or a.get('id') in SKIP_IDS
+                or 'hidden' in a or a.get('aria-hidden') == 'true')
+        self.stack.append((tag, skip))
+        self.main = self.main or tag == 'main'
+        if self.main and not self.skipped() and tag in ('h1', 'h2'):
+            self.head = tag
+            self.units.append([tag, [], []])
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        while self.stack:
+            if self.stack.pop()[0] == tag:
+                break
+        if tag == self.head:
+            self.head = None
+
+    def handle_data(self, data):
+        text = ' '.join(data.split())
+        if not (self.main and text and self.units) or self.skipped():
+            return
+        self.units[-1][2 if self.head else 1].append(text)
+
+
+def site_pages():
+    """Build the site, then return [(path, title, heading, text)]."""
+    r = subprocess.run(['npx', 'astro', 'build'], cwd=ROOT, text=True,
+                       capture_output=True)
+    if r.returncode:
+        sys.exit('astro build failed:\n' + r.stdout[-800:] + r.stderr[-800:])
+    out = []
+    for f in sorted((ROOT / 'dist').rglob('index.html')):
+        path = f.parent.relative_to(ROOT / 'dist').as_posix()
+        path = '' if path == '.' else path + '/'
+        if path.strip('/').split('/')[0] in SKIP_PAGES:
+            continue
+        pg = Page()
+        pg.feed(f.read_text())
+        title = next((' '.join(h) for k, _, h in pg.units if k == 'h1'), path)
+        for _, body, head in pg.units:
+            text = ' '.join(body)
+            if len(text) >= 25:
+                out.append((path, title, ' '.join(head), text))
+    return out
+
+
+def norm(x):
+    return re.sub(r'[^a-z0-9]+', ' ', x.lower()).strip()
+
+
+def page_chunks(known):
+    """Chunks for pages whose text is not already covered by `known`."""
+    cut = r'(?<=[.!?;])\s+'
+    seen = {norm(x) for d in known for x in re.split(cut, d['x'])}
+    out = []
+    for path, title, head, text in site_pages():
+        sents = [x for x in re.split(cut, text) if len(x) > 30]
+        if sents and sum(norm(x) in seen for x in sents) / len(sents) >= .6:
+            continue
+        t = title if head == title else f'{title}: {head}'
+        label = 'Case study' if path.startswith('work/') else 'Page'
+        for x in pack(text):
+            h = hashlib.sha1(f'{t}|{path}|{x}'.encode()).hexdigest()[:16]
+            out.append({'id': h, 't': t, 's': label, 'u': path, 'x': x})
+    return out
+
+
 def content():
-    """Site and CV data from src/data, read through Node."""
+    """Site data from src/data/content.ts, read through Node."""
     out = subprocess.check_output(['node', AI / 'dump.mjs'], text=True)
     return json.loads(out)
 
@@ -63,12 +157,12 @@ def slug(s):
 
 
 def chunks(c):
-    """Turn the site content and the CV into chunks."""
+    """Turn the site content and the CV PDF into chunks."""
     p, ab, out = c['profile'], c['about'], []
     j = ', '.join
 
-    def add(t, s, u, text):
-        for x in pack(text):
+    def add(t, s, u, text, split=True):
+        for x in pack(text) if split else [text]:
             h = hashlib.sha1(f'{t}|{u}|{x}'.encode()).hexdigest()[:16]
             out.append({'id': h, 't': t, 's': s, 'u': u, 'x': x})
 
@@ -113,45 +207,28 @@ def chunks(c):
         add('Capabilities', 'Capabilities', '#capabilities',
             f"{x['title']}: {j(x['items'])}.")
     cv = ROOT / 'public' / p['cv']
-    pages = [g.extract_text() for g in PdfReader(cv).pages] if cv.exists() else []
-    for anchor, text in cv_parts(c['cvdata']):
-        add('CV', 'CV', f"{p['cv']}#page={page_of(pages, anchor)}", text)
+    for page, text in cv_chunks(cv) if cv.exists() else []:
+        add('CV', 'CV', f"{p['cv']}#page={page}", text, split=False)
+    return out + page_chunks(out)
+
+
+def cv_chunks(pdf, size=1200, overlap=300):
+    """CV PDF text as (page, chunk): split at line breaks, with overlap."""
+    out = []
+    for n, page in enumerate(PdfReader(pdf).pages, 1):
+        lines = [x.strip() for x in (page.extract_text() or '').splitlines()]
+        cur = []
+        for ln in filter(None, lines):
+            if cur and len(' '.join(cur + [ln])) > size:
+                out.append((n, ' '.join(cur)))
+                tail = []
+                while cur and len(' '.join([cur[-1]] + tail)) <= overlap:
+                    tail.insert(0, cur.pop())
+                cur = tail
+            cur.append(ln)
+        if cur:
+            out.append((n, ' '.join(cur)))
     return out
-
-
-def cv_parts(cv):
-    """CV sections and entries as (anchor, text)."""
-    me, j = cv['personal'], ', '.join
-    out = [
-        ('Summary', f"Summary: {cv['summary']}"),
-        ('Personal details', f"Personal details: {me['address']}; phone "
-         f"{me['phone']}; email {me['email']}; LinkedIn {me['linkedin']}; "
-         f"web {me['web']}."),
-        ('Skills', f"Skills: {j(cv['skills'])}."),
-    ]
-    for e in cv['education']:
-        at = ' and '.join(filter(None, [e['school'], e.get('school2')]))
-        out.append((e['school'], f"Education: {e['degree']}, {e['field']} "
-                    f"({e['period']}) at {at}."))
-    certs = '; '.join(f'{n}, {by}' for n, by in cv['certifications'])
-    out.append(('Certifications', f'Certifications: {certs}.'))
-    wins = ' '.join(a if a.endswith('.') else a + '.'
-                    for a in cv['achievements'])
-    out.append(('Achievements', f'Achievements: {wins}'))
-    for x in cv['experience']:
-        out.append((x['company'], f"Experience: {x['role']} at {x['company']} "
-                    f"({x['period']}). {'. '.join(x['points'])}."))
-    for x in cv['projects']:
-        out.append((x['title'], f"Project: {x['title']} ({x['period']}). "
-                    f"{'. '.join(x['points'])}."))
-    return out
-
-
-def page_of(pages, anchor):
-    """First CV PDF page whose text holds the anchor (page 1 if none)."""
-    flat = lambda t: re.sub(r'\s+', ' ', t.lower())
-    key = flat(anchor)[:25]
-    return next((i for i, t in enumerate(pages, 1) if key in flat(t)), 1)
 
 
 def terms(c):
@@ -238,11 +315,16 @@ def sentences(docs):
 
 
 def unpack(sv):
-    """Sentence text -> float vector, from an existing sents.json."""
-    if not sv:
+    """Sentence text -> float vector, from an existing sents.json.
+
+    Vectors from another model, or a damaged file, are not reused.
+    """
+    if not sv or sv.get('model') != MODEL:
         return {}
     raw = base64.b64decode(sv['v'])
     n, k = sv['n'], sv['k']
+    if n != DIM or len(raw) != n * len(sv['s']):
+        return {}
     return {x: [b / k for b in struct.unpack(f'{n}b', raw[i * n:(i + 1) * n])]
             for i, (_, x) in enumerate(sv['s'])}
 
@@ -339,14 +421,20 @@ def fallback(e, sb, c, docs, ver, meta):
     todo = [w for w in words if w not in set(idx.get('asked', []))]
     low = {w.lower() for w in words}
     groups = [g for g in idx.get('alias', []) if g[0] in low]
+    asked = set(words)
     if todo:
         known = {g[0] for g in groups}
-        groups += [g for g in aliases(e, sb, todo) if g[0] not in known]
+        try:
+            groups += [g for g in aliases(e, sb, todo) if g[0] not in known]
+        except (requests.RequestException, KeyError, IndexError) as err:
+            print(f'  aliases skipped ({type(err).__name__}); retry later.')
+            asked -= set(todo)
     vs = vectors(sb, sentences(docs), unpack(sv))
-    vs.update(model='Xenova/gte-small', pool='mean')
+    vs.update(model=MODEL, pool='mean')
     save('sents.json', vs)
     save('index.json', {'ver': ver, 'docs': meta, 'terms': words,
-                        'alias': groups, 'asked': sorted(set(words))})
+                        'alias': groups,
+                        'asked': sorted(asked)})
     print(f'{len(todo)} new terms, {len(groups)} alias groups.')
 
 
