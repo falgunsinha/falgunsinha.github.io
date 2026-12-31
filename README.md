@@ -2,8 +2,6 @@
 
 Built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
 
-[![Watch the demo](public/media/img/screenshots/demo.webp)](https://falgunsinha.github.io/media/videos/demo.mp4)
-
 ---
 
 ## Salient features
@@ -20,18 +18,12 @@ Paste a job description and get:
 
 Job descriptions are never stored.
 
-![Job Fit Analyser](public/media/img/screenshots/fit.webp)
-
 The same panel has **Ask about Falgun** feature too.
 
 - **Model and retrieval.** It runs on Gemini through Supabase Edge Functions, with retrieval from Postgres and pgvector (gte-small embeddings) plus keyword matching for exact terms.
 - **Sources.** Every answer carries source chips and shows citations. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
 - **Cache.** Repeat questions are answered from a cache, so they cost no model calls.
-- **Fallback.** If the AI backend is unavailable, an in-browser search answers instead.
-
-| Answer | Sources on hover |
-|---|---|
-| ![Assistant](public/media/img/screenshots/assistant.webp) | ![Citations](public/media/img/screenshots/cite.webp) |
+- **Fallback.** If the AI backend is unavailable, the answer comes from an in-browser search. Questions are matched by meaning with a small embedding model (about 110 MB, downloaded once and cached), and by keywords if the model cannot load.
 
 ### Translation into 99 languages
 
@@ -40,31 +32,25 @@ The language picker translates the whole page along with chatbot. Chatbot answer
 - **Engine.** DeepL Free translates in batches through a Supabase function, with Gemini for the languages DeepL lacks. Results are cached in Postgres and in the browser, so a language loads instantly the second time.
 - **Names and job titles.** Names are never translated. Job titles follow the wording used in local job ads.
 
-![German with language picker](public/media/img/screenshots/language.webp)
-
 ### Site demo
 
 A guided tour of about one minute spotlights each section. Visitors can play it on its own or step through it.
 
-![Tour](public/media/img/screenshots/tour.webp)
-
 ### Visitor statistics with a 7-day forecast
 
-A live Visitors section shows daily visits, sessions, countries and locations, with a forecast of the next 7 days.
+A Visitors section (`Stats.astro`, currently switched off in `index.astro`) shows daily visits, sessions, countries and locations, with a forecast of the next 7 days.
 
 - **Forecast.** A negative binomial model, fitted in the browser, predicts daily visits. It accounts for Fridays, weekends and German holidays, and shows an 80% prediction interval around the forecast.
 - **Chart.** Hover for the exact values, drag the range slider below it to zoom in, or open the data as a table.
-- **Privacy.** Counts are first-party and anonymous. The section loads its data only after consent.
-
-![Visitors](public/media/img/screenshots/stats.webp)
+- **Privacy.** Counts are first-party and anonymous, and only visitors who accept the statistics option are counted. Cloudflare Web Analytics is added on top, also only after consent.
 
 ### Responsive on every device
 
 The layout adapts to desktops, laptops, tablets and mobile phones.
 
-| Desktop/Laptop | Tablet | Mobile |
-|---|---|---|
-| <img src="public/media/img/screenshots/hero.webp" alt="Desktop/Laptop"> | <img src="public/media/img/screenshots/tablet.webp" alt="Tablet"> | <img src="public/media/img/screenshots/mobile.webp" alt="Mobile"> |
+### CV, case studies and legal pages
+
+A printable CV page (`/cv`), a case study page for each project (`/work/<project>`), and the Impressum and Datenschutz pages required in Germany, all built from the same data files.
 
 ---
 
@@ -75,11 +61,11 @@ GitHub Pages (Astro static site)
    │
    ├── /chat  /fit  /tr ─► Supabase Edge Functions ─► Gemini, DeepL
    │                        └─► Postgres + pgvector (chunks, answer and translation caches)
-   └── /t  /stats ───────► Cloudflare Worker ─► D1 (visits)
+   └── /t  /stats ───────► Cloudflare Worker `portfolio-stats` ─► D1 (visits)
                             └── cron every 15 min ─► Resend (visit summaries)
 ```
 
-- **Privacy first.** Visit statistics and hCaptcha load only after consent. Analytics are first-party, with no third-party trackers.
+- **Privacy first.** Visit statistics, Cloudflare Web Analytics and hCaptcha load only after consent. The assistant and translation send text only when a visitor uses them.
 - **Incremental knowledge base.** `fitanalyser/build.py` embeds only the CV and site sections that changed, deletes removed ones, and resets the answer cache.
 
 ## Tech stack
@@ -98,23 +84,29 @@ GitHub Pages (Astro static site)
 .
 ├── .github/workflows/deploy.yml   build and publish to GitHub Pages
 ├── src/
-│   ├── pages/index.astro          the single-page site
-│   ├── layouts/Base.astro         <head>, meta tags, fonts
-│   ├── components/                Assistant, Tour, Lang, Consent, PipelineFlow, Stats, SectionHead, Icon
-│   ├── scripts/                   assistant, lang (translator), tour, motion, consent, track
+│   ├── pages/                     index (single page), cv, work/[slug], impressum, datenschutz
+│   ├── layouts/                   Base (head, meta tags, fonts), Legal
+│   ├── components/                Header, Assistant, Tour, Lang, Consent, Stats, PipelineFlow, CardArt, SectionHead, Icon
+│   │   └── sections/              Hero, About, Career, Recommendation, Projects, Credentials, Capabilities, Contact
+│   ├── scripts/                   assistant, lang (translator), tour, motion, form, consent, track, cfa, dom
 │   ├── data/
-│   │   ├── content.ts             all copy: profile, experience, projects, credentials
+│   │   ├── content.ts             copy: profile, experience, projects, credentials
+│   │   ├── cv.ts                  CV page and PDF text
+│   │   ├── cases.ts               project case studies
+│   │   ├── tour.ts                tour steps
+│   │   ├── view.ts                display helpers (logos, dates, certificates)
+│   │   ├── legal.ts               Impressum and Datenschutz details
 │   │   └── langs.ts               supported languages
 │   └── styles/global.css
 ├── public/
 │   ├── assistant/                 offline search index (generated)
 │   └── media/
-│       ├── img/                   image contents
-│       ├── videos/                video contents
+│       ├── img/                   images, logos and project pictures
+│       ├── videos/                project videos
 │       └── docs/                  CV and project slides
 ├── supabase/                      Edge Functions (chat, fit, tr, embed) and migrations
 ├── worker/                        Cloudflare Worker: visit analytics
-│   ├── src/                       index.ts, track.ts
+│   ├── src/                       index, track (collect), stats, report (cron emails), common
 │   ├── schema.sql                 D1 tables
 │   └── wrangler.toml
 ├── fitanalyser/                   knowledgebase build (Python) and prompts
