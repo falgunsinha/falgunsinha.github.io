@@ -54,7 +54,7 @@ GitHub Pages (Astro static site)
    │                        └─► Postgres + pgvector (chunks, answer and translation caches)
 ```
 
-- **RAG pipeline.** `fitanalyser/build.py` indexes `content.ts`, the CV PDF and every built page (case studies, legal pages, anything new) except a skip list at the top of the file. Text is chunked, embedded with `gte-small` in Supabase and stored in pgvector. Only changed chunks are embedded, removed ones are deleted and the answer cache resets.
+- **RAG pipeline.** `fitanalyser/build.py` indexes `content.ts`, the CV PDF and every built page (case studies, anything new) except a skip list at the top of the file. Text is chunked, embedded with `gte-small` in Supabase and stored in pgvector. Only changed chunks are embedded, removed ones are deleted and the answer cache resets.
 - **Automatic RAG sync.** A macOS launchd job runs `fitanalyser/sync.py` at login and every 10 minutes. When files change, it updates the RAG pipeline and the offline index, type-checks the Edge Functions and deploys them. Install it with `npm run sync:install`, run it on demand with `npm run sync`; logs are in `fitanalyser/sync.log`.
 
 ## Tech stack
@@ -137,7 +137,7 @@ To keep it current without thinking about it, install the sync job once (macOS):
 npm run sync:install
 ```
 
-It re-runs the RAG pipeline whenever your content or functions change. To update the CV, replace `public/media/docs/Falgun_cv.pdf` with your new file (same name); the next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
+It re-runs the RAG pipeline whenever your content or functions change. To update the CV, replace `public/media/docs/[your_cv.pdf]` with your new file; the next sync rechunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
