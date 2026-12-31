@@ -1,7 +1,6 @@
 # Browse my personal portfolio : [falgunsinha.github.io](https://falgunsinha.github.io)
 
-Built as a product in its own right. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language. Everything runs on GitHub Pages and the Cloudflare free tier.
-
+Built as a product in its own. Recruiters can ask an AI assistant about my background, check how my experience fits their role, and read the site in their own language.
 ---
 
 ## Salient features
@@ -18,9 +17,9 @@ Paste a job description and get:
 
 Job descriptions are never stored.
 
-The same panel has **Ask about Falgun** feature too.
+The same panel has **Ask about me** feature too.
 
-- **Model and retrieval.** It runs on Gemini through Supabase Edge Functions, with retrieval from Postgres and pgvector (gte-small embeddings) plus keyword matching for exact terms.
+- **Model and retrieval.** It runs on Google Gemini through Supabase Edge Functions, with retrieval from Postgres and pgvector plus keyword matching for exact terms.
 - **Sources.** Every answer carries source chips and shows citations. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
 - **Cache.** Repeat questions are answered from a cache, so they cost no model calls.
 - **Fallback.** If the AI backend is unavailable, the answer comes from an in-browser search. Questions are matched by meaning with a small embedding model (about 110 MB, downloaded once and cached), and by keywords if the model cannot load.
@@ -36,21 +35,13 @@ The language picker translates the whole page along with chatbot. Chatbot answer
 
 A guided tour of about one minute spotlights each section. Visitors can play it on its own or step through it.
 
-### Visitor statistics with a 7-day forecast
+### Visitor statistics
 
-A Visitors section (`Stats.astro`, currently switched off in `index.astro`) shows daily visits, sessions, countries and locations, with a forecast of the next 7 days.
-
-- **Forecast.** A negative binomial model, fitted in the browser, predicts daily visits. It accounts for Fridays, weekends and German holidays, and shows an 80% prediction interval around the forecast.
-- **Chart.** Hover for the exact values, drag the range slider below it to zoom in, or open the data as a table.
-- **Privacy.** Counts are first-party and anonymous, and only visitors who accept the statistics option are counted. Cloudflare Web Analytics is added on top, also only after consent.
+Tracked by CloudFlare
 
 ### Responsive on every device
 
 The layout adapts to desktops, laptops, tablets and mobile phones.
-
-### CV, case studies and legal pages
-
-A printable CV page (`/cv`), a case study page for each project (`/work/<project>`), and the Impressum and Datenschutz pages required in Germany, all built from the same data files.
 
 ---
 
@@ -61,11 +52,8 @@ GitHub Pages (Astro static site)
    │
    ├── /chat  /fit  /tr ─► Supabase Edge Functions ─► Gemini, DeepL
    │                        └─► Postgres + pgvector (chunks, answer and translation caches)
-   └── /t  /stats ───────► Cloudflare Worker `portfolio-stats` ─► D1 (visits)
-                            └── cron every 15 min ─► Resend (visit summaries)
 ```
 
-- **Privacy first.** Visit statistics, Cloudflare Web Analytics and hCaptcha load only after consent. The assistant and translation send text only when a visitor uses them.
 - **Incremental knowledge base.** `fitanalyser/build.py` embeds only the CV and site sections that changed, deletes removed ones, and resets the answer cache.
 
 ## Tech stack
