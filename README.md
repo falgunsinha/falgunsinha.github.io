@@ -70,34 +70,20 @@ GitHub Pages (Astro static site)
 
 ```
 .
-├── .github/workflows/deploy.yml   build and publish to GitHub Pages
+├── .github/workflows/deploy.yml   build and deploy
 ├── src/
-│   ├── pages/                     index (single page), cv, work/[slug], impressum, datenschutz
-│   ├── layouts/                   Base (head, meta tags, fonts), Legal
-│   ├── components/                Header, Assistant, Tour, Lang, Consent, Stats, PipelineFlow, CardArt, SectionHead, Icon
-│   │   └── sections/              Hero, About, Career, Recommendation, Projects, Credentials, Capabilities, Contact
-│   ├── scripts/                   assistant, lang (translator), tour, motion, form, consent, track, cfa, dom
-│   ├── data/
-│   │   ├── content.ts             copy: profile, experience, projects, credentials
-│   │   ├── cv.ts                  CV page and PDF text
-│   │   ├── cases.ts               project case studies
-│   │   ├── tour.ts                tour steps
-│   │   ├── view.ts                display helpers (logos, dates, certificates)
-│   │   ├── legal.ts               Impressum and Datenschutz details
-│   │   └── langs.ts               supported languages
+│   ├── pages/                     home, CV, case studies, legal pages
+│   ├── layouts/                   page shells
+│   ├── components/                UI and page sections
+│   ├── scripts/                   assistant, translation, tour, animation, tracking
+│   ├── data/                      content, CV, case studies, languages
 │   └── styles/global.css
 ├── public/
 │   ├── assistant/                 offline search index (generated)
-│   └── media/
-│       ├── img/                   images, logos and project pictures
-│       ├── videos/                project videos
-│       └── docs/                  CV and project slides
-├── supabase/                      Edge Functions (chat, fit, tr, embed) and migrations
-├── worker/                        Cloudflare Worker: visit analytics
-│   ├── src/                       index, track (collect), stats, report (cron emails), common
-│   ├── schema.sql                 D1 tables
-│   └── wrangler.toml
-├── fitanalyser/                   knowledgebase build (Python) and prompts
+│   └── media/                     images, videos, CV and slides
+├── supabase/                      Edge Functions and database migrations
+├── worker/                        Cloudflare Worker for visit analytics
+├── fitanalyser/                   knowledge base build (Python)
 ├── .env.example                   keys to fill in
 └── LICENSE
 ```
