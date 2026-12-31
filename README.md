@@ -5,7 +5,7 @@ Built as a product in its own. Recruiters can ask an AI assistant about my backg
 
 ## Salient features
 
-### AI-powered Job Fit Analyser
+### GenAI-powered Job Fit Analyser
 With a RAG assistant grounded in my CV and portfolio content.
 
 Paste a job description and get:
@@ -137,7 +137,7 @@ To keep it current without thinking about it, install the sync job once (macOS):
 npm run sync:install
 ```
 
-It re-runs the RAG pipeline whenever your content or functions change. To update the CV, put the new PDF in `public/media/docs/cv/` (the file name must end in `cv.pdf`, and it must be the only one there; keep older versions outside `public/`). The next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
+It re-runs the RAG pipeline whenever your content or functions change. To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). The next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
