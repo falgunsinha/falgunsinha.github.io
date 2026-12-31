@@ -54,9 +54,8 @@ GitHub Pages (Astro static site)
    │                        └─► Postgres + pgvector (chunks, answer and translation caches)
 ```
 
-- **Knowledge base (RAG).** `fitanalyser/build.py` indexes `content.ts`, the CV PDF and every built page (case studies, legal pages, anything new) except a skip list at the top of the file. Text is chunked, embedded with `gte-small` in Supabase and stored in pgvector. Only changed chunks are embedded, removed ones are deleted and the answer cache resets.
-- **Automatic sync.** A macOS launchd job runs `fitanalyser/sync.py` at login and every 10 minutes. When files change, it updates the knowledge base and the offline index, type-checks the Edge Functions and deploys them. Install it with `npm run sync:install`, run it on demand with `npm run sync`; logs are in `fitanalyser/sync.log`.
-- **Keep-alive.** The Cloudflare Worker's cron calls the `ping` function once a day, so the free Supabase project is not paused for inactivity.
+- **RAG pipeline.** `fitanalyser/build.py` indexes `content.ts`, the CV PDF and every built page (case studies, legal pages, anything new) except a skip list at the top of the file. Text is chunked, embedded with `gte-small` in Supabase and stored in pgvector. Only changed chunks are embedded, removed ones are deleted and the answer cache resets.
+- **Automatic RAG sync.** A macOS launchd job runs `fitanalyser/sync.py` at login and every 10 minutes. When files change, it updates the RAG pipeline and the offline index, type-checks the Edge Functions and deploys them. Install it with `npm run sync:install`, run it on demand with `npm run sync`; logs are in `fitanalyser/sync.log`.
 
 ## Tech stack
 
@@ -85,7 +84,7 @@ GitHub Pages (Astro static site)
 │   └── media/                     images, videos, CV and slides
 ├── supabase/                      Edge Functions and database migrations
 ├── worker/                        Cloudflare Worker for visit analytics
-├── fitanalyser/                   knowledge base build and automatic sync (Python)
+├── fitanalyser/                   RAG pipeline and automatic sync (Python)
 ├── .env.example                   keys to fill in
 └── LICENSE
 ```
@@ -125,7 +124,7 @@ npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=... DEEPL_KEY=... SB_SE
 npx supabase functions deploy --no-verify-jwt
 ```
 
-Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). Set `PING_URL` in `worker/wrangler.toml` to your own Supabase `ping` function, so the Worker keeps the free project awake. Put the keys in `.env` (see `.env.example`), then build the knowledge base:
+Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). Set `PING_URL` in `worker/wrangler.toml` to your own Supabase `ping` function, so the Worker keeps the free project awake. Put the keys in `.env` (see `.env.example`), then build the RAG pipeline:
 
 ```bash
 python3 -m venv fitanalyser/.venv && fitanalyser/.venv/bin/pip install -r fitanalyser/requirements.txt
@@ -138,7 +137,7 @@ To keep it current without thinking about it, install the sync job once (macOS):
 npm run sync:install
 ```
 
-It re-runs the steps above whenever your content, CV PDF or functions change. To leave something out of the knowledge base, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
+It re-runs the RAG pipeline whenever your content or functions change. To update the CV, replace `public/media/docs/Falgun_cv.pdf` with your new file (same name); the next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
