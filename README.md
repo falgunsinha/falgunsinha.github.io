@@ -144,15 +144,16 @@ To keep it current without thinking about it, install the sync job once (macOS l
 npm run sync:install
 ```
 
-It re-runs the RAG pipeline whenever your content or functions change.
-To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). 
-The next sync re-chunks and re-embeds it. 
-To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. 
-On Windows, 
-`npm run sync:install` creates two Task Scheduler tasks (every 10 minutes and at logon).
-If it reports access denied, run it from an elevated terminal.
-`npm run sync:uninstall` removes them. 
-On Linux, schedule `npm run sync` with cron instead.
+- It re-runs the RAG pipeline whenever your content or functions change.
+- To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). 
+- The next sync re-chunks and re-embeds it. 
+- To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. 
+- On Windows, 
+  - `npm run sync:install` creates two Task Scheduler tasks (every 10 minutes and at logon).
+  - If it reports access denied, run it from an elevated terminal.
+  - `npm run sync:uninstall` removes them. 
+- On Linux,
+  - schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
