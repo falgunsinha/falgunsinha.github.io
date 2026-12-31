@@ -1,13 +1,13 @@
 """Keeps Supabase and the offline index in step with local changes.
 
-A macOS launchd job runs this at login and every 10 minutes. Each run
+A scheduled job (macOS launchd, Windows Task Scheduler) runs this at login
+and every 10 minutes; on Linux schedule it with cron. Each run
 compares file hashes with the last successful run and only does the work
 that changed. Failed steps are retried on the next run.
 
 Usage: python fitanalyser/sync.py [--install | --uninstall]
 """
 
-import fcntl
 import hashlib
 import json
 import os
@@ -22,8 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / 'fitanalyser'
 STATE, LOCK, LOG = AI / '.sync.json', AI / '.sync.lock', AI / 'sync.log'
-PY = AI / '.venv' / 'bin' / 'python'
+WIN = sys.platform == 'win32'
+PY = AI / '.venv' / ('Scripts/python.exe' if WIN else 'bin/python')
 LABEL = 'com.falgunsinha.portfolio-sync'
+TASK = 'PortfolioSync'
 PLIST = Path.home() / 'Library' / 'LaunchAgents' / f'{LABEL}.plist'
 FUNCS = ROOT / 'supabase' / 'functions'
 WATCH = {
@@ -40,7 +42,9 @@ def say(msg):
 
 
 def alert(msg):
-    """macOS notification for a failed step."""
+    """Notify about a failed step (macOS); elsewhere the log is enough."""
+    if sys.platform != 'darwin':
+        return say(msg)
     text = msg.replace('"', "'")
     note = f'display notification "{text}" with title "Portfolio sync"'
     subprocess.run(['osascript', '-e', note], check=False)
@@ -80,7 +84,7 @@ def run(name, cmd, cwd=ROOT):
 
 def steps(now, old):
     """Yield (group, ok) for every group whose files changed."""
-    npx = ['npx', '--yes', 'supabase@latest']
+    npx = [shutil.which('npx') or 'npx', '--yes', 'supabase@latest']
     if now['kb'] != old['kb']:
         yield 'kb', run('Knowledge base', [PY, AI / 'build.py', '--fallback'])
         now['fn'] = digest(WATCH['fn'])
@@ -89,8 +93,9 @@ def steps(now, old):
             *npx, 'db', 'push', '--yes', f'--remote={ref()}'])
     if now['fn'] != old['fn']:
         files = [str(f.relative_to(FUNCS)) for f in FUNCS.glob('*/index.ts')]
-        ok = run('Type check', ['deno', 'check', '--node-modules-dir=none',
-                                *files], FUNCS)
+        deno = shutil.which('deno') or 'deno'
+        ok = run('Type check', [
+            deno, 'check', '--node-modules-dir=none', *files], FUNCS)
         ok = ok and run('Deploy functions', [
             *npx, 'functions', 'deploy', '--no-verify-jwt', '--use-api',
             '--yes', f'--remote={ref()}'])
@@ -115,8 +120,25 @@ def sync():
     STATE.write_text(json.dumps(done))
 
 
+def install_win():
+    """Create the Task Scheduler tasks (every 10 minutes and at logon)."""
+    cmd = f'"{PY}" "{AI / "sync.py"}"'
+    timers = {TASK: ['/sc', 'minute', '/mo', '10'],
+              f'{TASK}Login': ['/sc', 'onlogon']}
+    for name, when in timers.items():
+        r = subprocess.run(['schtasks', '/create', '/f', '/tn', name,
+                            '/tr', cmd, *when])
+        if r.returncode:
+            say(f'Could not create task {name}; try an elevated terminal.')
+    say('Installed Task Scheduler tasks: every 10 minutes and at logon.')
+
+
 def install():
-    """Create and load the launchd job (login + every 10 minutes)."""
+    """Create and load the scheduled job (login + every 10 minutes)."""
+    if WIN:
+        return install_win()
+    if sys.platform != 'darwin':
+        return say(f'Schedule with cron: */10 * * * * {PY} {AI / "sync.py"}')
     node = Path(os.path.realpath(shutil.which('node'))).parent
     deno = Path(os.path.realpath(shutil.which('deno'))).parent
     path = ':'.join(dict.fromkeys(
@@ -141,10 +163,25 @@ def install():
 
 
 def uninstall():
+    if WIN:
+        for name in (TASK, f'{TASK}Login'):
+            subprocess.run(['schtasks', '/delete', '/f', '/tn', name])
+        return say('Removed the Task Scheduler tasks.')
     subprocess.run(['launchctl', 'bootout', f'gui/{os.getuid()}', str(PLIST)],
                    check=False)
     PLIST.unlink(missing_ok=True)
     say('Removed the launchd job.')
+
+
+def lock():
+    """Take the lock file; one older than an hour counts as stale."""
+    if LOCK.exists() and time.time() - LOCK.stat().st_mtime > 3600:
+        LOCK.unlink(missing_ok=True)
+    try:
+        os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        return False
+    return True
 
 
 def main():
@@ -154,12 +191,14 @@ def main():
         return uninstall()
     if LOG.exists() and LOG.stat().st_size > 1_000_000:
         LOG.write_text('')
-    with LOCK.open('w') as f:
-        try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return say('Another run is active.')
+    if WIN:
+        sys.stdout = sys.stderr = LOG.open('a', buffering=1, encoding='utf-8')
+    if not lock():
+        return say('Another run is active.')
+    try:
         sync()
+    finally:
+        LOCK.unlink(missing_ok=True)
 
 
 if __name__ == '__main__':

@@ -8,9 +8,10 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "sync": "fitanalyser/.venv/bin/python fitanalyser/sync.py",
-    "sync:install": "fitanalyser/.venv/bin/python fitanalyser/sync.py --install",
-    "sync:uninstall": "fitanalyser/.venv/bin/python fitanalyser/sync.py --uninstall"
+    "rag": "node fitanalyser/py.mjs build.py --fallback",
+    "sync": "node fitanalyser/py.mjs sync.py",
+    "sync:install": "node fitanalyser/py.mjs sync.py --install",
+    "sync:uninstall": "node fitanalyser/py.mjs sync.py --uninstall"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

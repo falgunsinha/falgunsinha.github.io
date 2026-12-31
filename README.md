@@ -127,17 +127,20 @@ npx supabase functions deploy --no-verify-jwt
 Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). Set `PING_URL` in `worker/wrangler.toml` to your own Supabase `ping` function, so the Worker keeps the free project awake. Put the keys in `.env` (see `.env.example`), then build the RAG pipeline:
 
 ```bash
-python3 -m venv fitanalyser/.venv && fitanalyser/.venv/bin/pip install -r fitanalyser/requirements.txt
-fitanalyser/.venv/bin/python fitanalyser/build.py --fallback
+python3 -m venv fitanalyser/.venv
+fitanalyser/.venv/bin/pip install -r fitanalyser/requirements.txt
+npm run rag
 ```
 
-To keep it current without thinking about it, install the sync job once (macOS):
+On Windows, create the environment with `py -m venv fitanalyser\.venv` and install with `fitanalyser\.venv\Scripts\pip install -r fitanalyser\requirements.txt`; `npm run rag` is the same everywhere.
+
+To keep it current without thinking about it, install the sync job once (macOS launchd, or Windows Task Scheduler; the Windows setup is untested):
 
 ```bash
 npm run sync:install
 ```
 
-It re-runs the RAG pipeline whenever your content or functions change. To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). The next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Linux, schedule `npm run sync` with cron instead.
+It re-runs the RAG pipeline whenever your content or functions change. To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). The next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Windows, `npm run sync:install` creates two Task Scheduler tasks (every 10 minutes and at logon; if it reports access denied, run it from an elevated terminal), and `npm run sync:uninstall` removes them. On Linux, schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
