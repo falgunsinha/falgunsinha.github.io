@@ -55,7 +55,9 @@ GitHub Pages (Astro static site)
 ```
 
 - **RAG pipeline.** `fitanalyser/build.py` indexes `content.ts`, the CV PDF and every built page (case studies, anything new) except a skip list at the top of the file. Text is chunked, embedded with `gte-small` in Supabase and stored in pgvector. Only changed chunks are embedded, removed ones are deleted and the answer cache resets.
-- **Automatic RAG sync.** A macOS launchd job runs `fitanalyser/sync.py` at login and every 10 minutes. When files change, it updates the RAG pipeline and the offline index, type-checks the Edge Functions and deploys them. Install it with `npm run sync:install`, run it on demand with `npm run sync`; logs are in `fitanalyser/sync.log`.
+- **Automatic RAG sync.** A macOS launchd job runs `fitanalyser/sync.py` at login and every 10 minutes.
+  When files change, it updates the RAG pipeline and the offline index, type-checks the Edge Functions and deploys them.
+  Install it with `npm run sync:install`, run it on demand with `npm run sync`; logs are in `fitanalyser/sync.log`.
 
 ## Tech stack
 
@@ -124,7 +126,9 @@ npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=... DEEPL_KEY=... SB_SE
 npx supabase functions deploy --no-verify-jwt
 ```
 
-Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). Set `PING_URL` in `worker/wrangler.toml` to your own Supabase `ping` function, so the Worker keeps the free project awake. Put the keys in `.env` (see `.env.example`), then build the RAG pipeline:
+Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). 
+Set `PING_URL` in `worker/wrangler.toml` to your own Supabase `ping` function, so the Worker keeps the free project awake. 
+Put the keys in `.env` (see `.env.example`), then build the RAG pipeline:
 
 ```bash
 python3 -m venv fitanalyser/.venv
@@ -140,7 +144,15 @@ To keep it current without thinking about it, install the sync job once (macOS l
 npm run sync:install
 ```
 
-It re-runs the RAG pipeline whenever your content or functions change. To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). The next sync re-chunks and re-embeds it. To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. On Windows, `npm run sync:install` creates two Task Scheduler tasks (every 10 minutes and at logon; if it reports access denied, run it from an elevated terminal), and `npm run sync:uninstall` removes them. On Linux, schedule `npm run sync` with cron instead.
+It re-runs the RAG pipeline whenever your content or functions change.
+To update the CV, put the new PDF in `public/media/docs/cv/` (file name must be like `*cv.pdf`; keep only one latest CV). 
+The next sync re-chunks and re-embeds it. 
+To leave something out of the RAG pipeline, add it to the skip lists (`SKIP_PAGES`, `SKIP_TAGS`, `SKIP_IDS`) in `fitanalyser/build.py`. 
+On Windows, 
+`npm run sync:install` creates two Task Scheduler tasks (every 10 minutes and at logon).
+If it reports access denied, run it from an elevated terminal.
+`npm run sync:uninstall` removes them. 
+On Linux, schedule `npm run sync` with cron instead.
 
 ### 4. Deploy
 
