@@ -5,7 +5,10 @@ and every 10 minutes; on Linux schedule it with cron. Each run
 compares file hashes with the last successful run and only does the work
 that changed. Failed steps are retried on the next run.
 
-Usage: python fitanalyser/sync.py [--install | --uninstall]
+Usage: python fitanalyser/sync.py [--env NAME] [--install|--uninstall|--hook]
+
+--env NAME syncs the project in .env.NAME (own state file); without it .env
+is used. The pre-push hook (--hook) syncs the live project: --env live.
 """
 
 import hashlib
@@ -21,7 +24,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / 'fitanalyser'
-STATE, LOCK, LOG = AI / '.sync.json', AI / '.sync.lock', AI / 'sync.log'
+ARGS = sys.argv
+NAME = ARGS[ARGS.index('--env') + 1] if '--env' in ARGS else ''
+ENVFILE = ROOT / (f'.env.{NAME}' if NAME else '.env')
+STATE = AI / (f'.sync.{NAME}.json' if NAME else '.sync.json')
+LOCK, LOG = AI / '.sync.lock', AI / 'sync.log'
 WIN = sys.platform == 'win32'
 PY = AI / '.venv' / ('Scripts/python.exe' if WIN else 'bin/python')
 LABEL = 'com.falgunsinha.portfolio-sync'
@@ -64,8 +71,8 @@ def digest(paths):
 
 
 def ref():
-    """Supabase project ref from SUPABASE_URL in .env."""
-    text = (ROOT / '.env').read_text()
+    """Supabase project ref from SUPABASE_URL in the env file."""
+    text = ENVFILE.read_text()
     url = re.search(r'^SUPABASE_URL=(\S+)', text, re.M).group(1)
     return re.search(r'//([a-z0-9]+)\.', url).group(1)
 
@@ -86,7 +93,11 @@ def steps(now, old):
     """Yield (group, ok) for every group whose files changed."""
     npx = [shutil.which('npx') or 'npx', '--yes', 'supabase@latest']
     if now['kb'] != old['kb']:
-        yield 'kb', run('Knowledge base', [PY, AI / 'build.py', '--fallback'])
+        # The offline index is committed, so only the default run writes it.
+        cmd = [PY, AI / 'build.py', *(['--env', NAME] if NAME else [])]
+        if NAME != 'live':
+            cmd.append('--fallback')
+        yield 'kb', run('Knowledge base', cmd)
         now['fn'] = digest(WATCH['fn'])
     if now['db'] != old['db']:
         yield 'db', run('Migrations', [
@@ -103,21 +114,27 @@ def steps(now, old):
 
 
 def sync():
+    """Run the changed steps; True when none failed."""
+    ok_all = True
     now = {k: digest(v) for k, v in WATCH.items()}
     if not STATE.exists():
         STATE.write_text(json.dumps(now))
-        return say('Baseline recorded; later changes will be synced.')
+        say('Baseline recorded; later changes will be synced.')
+        return True
     old = json.loads(STATE.read_text())
     done, warned = dict(old), old.get('warned', {})
     for group, ok in steps(now, old):
         if ok:
             done[group] = now[group]
             warned.pop(group, None)
-        elif warned.get(group) != now[group]:
-            warned[group] = now[group]
-            alert(f'{group} step failed; see fitanalyser/sync.log')
+        else:
+            ok_all = False
+            if warned.get(group) != now[group]:
+                warned[group] = now[group]
+                alert(f'{group} step failed; see fitanalyser/sync.log')
     done['warned'] = warned
     STATE.write_text(json.dumps(done))
+    return ok_all
 
 
 def install_win():
@@ -173,15 +190,38 @@ def uninstall():
     say('Removed the launchd job.')
 
 
-def lock():
-    """Take the lock file; one older than an hour counts as stale."""
-    if LOCK.exists() and time.time() - LOCK.stat().st_mtime > 3600:
-        LOCK.unlink(missing_ok=True)
-    try:
-        os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-    except FileExistsError:
-        return False
-    return True
+def lock(wait=0):
+    """Take the lock file, waiting up to `wait` seconds; one older than an
+    hour counts as stale."""
+    end = time.time() + wait
+    while True:
+        if LOCK.exists() and time.time() - LOCK.stat().st_mtime > 3600:
+            LOCK.unlink(missing_ok=True)
+        try:
+            os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            return True
+        except FileExistsError:
+            if time.time() >= end:
+                return False
+            time.sleep(2)
+
+
+HOOK = """#!/bin/sh
+# Publishes the RAG pipeline to the live Supabase project before each push.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node fitanalyser/py.mjs sync.py --env live || {
+  echo "Live sync failed; push cancelled (git push --no-verify skips it)."
+  exit 1
+}
+"""
+
+
+def hook():
+    """Install the pre-push hook that syncs the live project."""
+    path = ROOT / '.git' / 'hooks' / 'pre-push'
+    path.write_text(HOOK)
+    path.chmod(0o755)
+    say(f'Installed {path.relative_to(ROOT)}.')
 
 
 def main():
@@ -189,16 +229,20 @@ def main():
         return install()
     if '--uninstall' in sys.argv:
         return uninstall()
+    if '--hook' in sys.argv:
+        return hook()
     if LOG.exists() and LOG.stat().st_size > 1_000_000:
         LOG.write_text('')
-    if WIN:
+    if WIN and not sys.stdout.isatty():
         sys.stdout = sys.stderr = LOG.open('a', buffering=1, encoding='utf-8')
-    if not lock():
-        return say('Another run is active.')
+    if not lock(300 if NAME == 'live' else 0):
+        say('Another run is active.')
+        sys.exit(1 if NAME == 'live' else 0)
     try:
-        sync()
+        ok = sync()
     finally:
         LOCK.unlink(missing_ok=True)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == '__main__':

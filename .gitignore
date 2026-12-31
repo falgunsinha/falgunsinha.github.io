@@ -11,3 +11,6 @@ __pycache__/
 worker/node_modules/
 worker/.wrangler/
 .claude/
+.env.live
+.env.dev
+fitanalyser/.sync.*.json

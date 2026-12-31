@@ -43,8 +43,9 @@ VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
 
 
 def env():
-    """Merge .env with the process environment."""
-    p = ROOT / '.env'
+    """Merge .env (or .env.<name> after --env <name>) with os.environ."""
+    a = sys.argv
+    p = ROOT / (f".env.{a[a.index('--env') + 1]}" if '--env' in a else '.env')
     lines = p.read_text().splitlines() if p.exists() else []
     kv = (ln.split('=', 1) for ln in lines if '=' in ln and ln[0] != '#')
     return {**{k.strip(): v.strip().strip('"\'') for k, v in kv},

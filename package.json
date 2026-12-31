@@ -11,6 +11,7 @@
     "rag": "node fitanalyser/py.mjs build.py --fallback",
     "sync": "node fitanalyser/py.mjs sync.py",
     "sync:install": "node fitanalyser/py.mjs sync.py --install",
+    "sync:hook": "node fitanalyser/py.mjs sync.py --hook",
     "sync:uninstall": "node fitanalyser/py.mjs sync.py --uninstall"
   },
   "dependencies": {
