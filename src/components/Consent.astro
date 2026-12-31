@@ -1,34 +1,39 @@
 ---
-// Privacy banner (scripts/consent.ts); Accept and Reject weigh the same.
+// Privacy dialog (scripts/consent.ts); Accept and Decline weigh the same.
+const base = import.meta.env.BASE_URL;
 const opts = [
-  ['stats', 'Anonymous visit statistics', 'Approximate location via Cloudflare, device, scroll, clicks and assistant questions. No cookies, no IP stored.'],
-  ['hc', 'Spam protection (hCaptcha)', 'Needed to send the contact form. hCaptcha may set cookies and receives your IP address and browser details.'],
+  ['stats', 'Visit statistics', 'Own counter and Cloudflare Web Analytics: approximate location, device, scroll and clicks. No cookies, no IP stored.'],
+  ['hc', 'Spam protection', 'hCaptcha (USA), for the contact form. Sets cookies, receives your IP address.'],
 ];
+const btn = 'cursor-pointer px-3.5 py-1.5 text-[0.8rem] font-medium leading-none transition';
 ---
 <section id="consent" hidden role="dialog" aria-labelledby="consent-title"
-  class="fixed inset-x-3 bottom-3 z-[60] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-5 text-ink shadow-[0_30px_60px_-24px_rgba(7,20,38,.55)] ring-1 ring-line sm:left-5 sm:right-auto sm:bottom-5 sm:w-[26rem]">
-  <h2 id="consent-title" class="font-serif text-xl">Privacy choices</h2>
-  <p class="mt-2 text-sm leading-relaxed text-ink-soft">
-    This site counts visits anonymously, without cookies. The contact form uses hCaptcha against spam, which may set cookies.
-    You can change this any time under Privacy settings in the footer
-    (hCaptcha <a href="https://www.hcaptcha.com/privacy" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink">privacy</a>).
+  class="fixed bottom-3 left-3 z-[60] max-h-[calc(100dvh-1.5rem)] w-[30rem] max-w-[calc(100vw-1.5rem)] overflow-y-auto bg-white p-4 text-ink shadow-[0_24px_48px_-20px_rgba(7,20,38,.5)] ring-1 ring-line sm:bottom-5 sm:left-5">
+  <div class="flex items-center gap-2.5">
+    <span class="grid size-7 shrink-0 place-items-center bg-[#e8eef9] text-[#2b5aa8]" style="border-radius:50%" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-4-4 1 1 0 0 0-1-1z" /><circle cx="9" cy="10" r="0.8" fill="currentColor" /><circle cx="14" cy="15" r="0.8" fill="currentColor" /><circle cx="8.5" cy="15" r="0.8" fill="currentColor" /></svg>
+    </span>
+    <h2 id="consent-title" class="text-[0.95rem] font-semibold leading-tight">Privacy &amp; cookies</h2>
+  </div>
+  <p class="mt-2 text-[0.8rem] leading-relaxed text-ink-soft">
+    No cookies by default. With your consent I count visits anonymously (Cloudflare and my own counter) and load a spam check for the contact form (hCaptcha). Change it anytime via "Cookie settings". See the <a href={`${base}datenschutz/`} class="text-ink underline underline-offset-2">privacy policy</a> and <a href={`${base}impressum/`} class="text-ink underline underline-offset-2">imprint</a>.
   </p>
-  <div class="mt-4 space-y-3" data-details hidden>
-    <label class="flex items-start gap-3 text-sm">
-      <input type="checkbox" checked disabled class="mt-1 size-4 accent-[var(--color-accent)]" />
-      <span><b class="font-semibold">Necessary</b><span class="block text-xs text-ink-soft">Remembers this choice in your browser.</span></span>
-    </label>
+  <div class="mt-3 space-y-2" data-details hidden>
+    <p class="text-xs leading-snug text-ink-soft">Always on: local storage for language, translations, tour and this choice.</p>
     {opts.map(([k, t, d]) => (
-      <label class="flex cursor-pointer items-start gap-3 text-sm">
-        <input type="checkbox" name={k} class="mt-1 size-4 accent-[var(--color-accent)]" />
-        <span><b class="font-semibold">{t}</b><span class="block text-xs text-ink-soft">{d}</span></span>
+      <label class="flex cursor-pointer items-start gap-2.5 border border-line p-2.5">
+        <input type="checkbox" name={k} class="mt-0.5 size-4 shrink-0 cursor-pointer accent-ink" />
+        <span class="min-w-0"><b class="block text-[0.8rem] font-medium">{t}</b><span class="mt-0.5 block text-xs leading-snug text-ink-soft">{d}</span></span>
       </label>
     ))}
   </div>
-  <div class="mt-4 grid grid-cols-2 gap-2">
-    <button type="button" class="consent-btn" data-none>Reject all</button>
-    <button type="button" class="consent-btn" data-all>Accept all</button>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button type="button" class="cursor-pointer text-[0.8rem] text-ink-soft underline underline-offset-2 hover:text-ink" data-less hidden>Hide options</button>
+    <button type="button" class="cursor-pointer text-[0.8rem] text-ink-soft underline underline-offset-2 hover:text-ink" data-more>Customize</button>
+    <div class="ml-auto flex items-center gap-1.5">
+      <button type="button" class={`${btn} border border-btn bg-white text-btn hover:bg-btn hover:text-white`} data-save hidden>Save</button>
+      <button type="button" class={`${btn} bg-btn text-white hover:bg-btn-strong`} data-none>Decline</button>
+      <button type="button" class={`${btn} bg-btn text-white hover:bg-btn-strong`} data-all>Accept</button>
+    </div>
   </div>
-  <button type="button" class="mt-3 text-sm font-medium text-accent underline-offset-2 hover:underline" data-more>Settings</button>
-  <button type="button" class="consent-btn mt-2 w-full" data-save hidden>Save choices</button>
 </section>

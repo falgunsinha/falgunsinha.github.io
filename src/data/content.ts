@@ -9,7 +9,7 @@ export const profile = {
   
   headlineRoles: ['AI Product Manager', 'GenAI', 'RAG', 'Agents', 'Machine Learning', 'Data & AI'],
  
-  tagline: 'AI solutions that bring business value and transformation',
+  tagline: 'I ship AI products people use, and prove their impact.',
   
   summary:
     'AI Product Manager with 15 years of experience in technology, AI, data analytics and automation. Hands-on in delivering business value using Generative AI, LLMs, multi-agents, machine learning and data-driven solutions, such as implementation of a GenAI chatbot. Expert in managing agile development teams.',
@@ -18,19 +18,27 @@ export const profile = {
 export type Stat = { value?: number; text?: string; label: string };
 export const stats: Stat[] = [
   { value: 15, label: 'Years in Tech, AI & Data' },
-  { value: 5, label: 'Years in Product Management' },
-  { value: 7, label: 'Years in Data Analytics' },
+  { value: 8, label: 'Years in Product Management' },
+  { text: '5+', label: 'Years in AI & ML' },
   { text: 'SAFe', label: 'Certified since 2024' },
 ];
 
 export const about = {
-  lead: 'I work at the juncture of Artificial Intelligence, product development and business transformation.',
+  lead: 'Beyond the hype of AI, data and the business of tech, I ship AI products people use and prove the impact.',
   paragraphs: [
-    'For over 15 years, I have brought business and technical thinking together to build the use cases that implement AI products in production. My previous work in AI, product management, machine learning and data analytics included solutions for industrial automation, e-commerce, manufacturing and financial services. More recently, I have specialised in LLMs, Generative AI, RAG, multi-agent systems, intelligent automation and robotics.',
-    'I am enthusiastic about building a strong connection between business and technology, identifying, and implementing innovative solutions that can generate value with AI, translating business requirements into product ideas, setting vision and strategy and working across teams to develop operational and secure products.',
-    'I am currently exploring the impact of LLMs, autonomous AI agents, orchestration and intelligent systems on enterprise applications, digital products, business processes and decision making.',
+    "I'm an AI Product Manager with AI and Computer Science background and 15 years of hands-on building software, GenAI, Multi-agents, machine learning and data analytics solutions inside complex organisations.",
+    "Most of my work sits between the problem and the shipped system. I scope what's worth building, work with engineering on architecture, get compliance requirements defined early, and stay on the delivery until it holds up in production, not just in a demo. That last part matters more in AI than in most product work, because the gap between a promising POC and something that actually runs is where a lot of projects quietly die.",
+    "I have spent most of my career in domains where the stakes were real such as digital commerce and finance. It made me disciplined about problem definition and honest about what AI can and can't do in a given context.",
   ],
-  focus: ['Generative AI', 'LLMs', 'RAG', 'Multi-Agent Systems', 'Machine Learning', 'Data Analytics'],
+  title: 'Built for the hard problems.',
+  intro: "I scope and drive AI products inside complex organisations, from problem definition through system design and delivery with engineering teams. Hands-on enough to build and validate POCs. Disciplined enough to scope what's actually worth building.",
+  cards: [
+    { label: 'Core strength', icon: 'bolt', title: 'AI Product Delivery', text: "Full ownership from problem definition to production. I scope what's worth building, work with engineering on architecture and stay on the delivery until it holds up, not just in a demo.", tags: ['Generative AI', 'LLMs', 'RAG', 'Multi-agent Systems'] },
+    { label: 'Differentiator', icon: 'shield', title: 'Built for High Stakes', text: 'Most of my career has been in domains where the stakes were real, such as digital commerce and finance. Compliance requirements get defined early, not patched on at the end.', tags: ['Digital Commerce', 'Finance', 'Compliance by Design'] },
+    { label: 'Approach', icon: 'search', title: 'Problem Definition First', text: "Separating the real problem from the assumed one, and staying honest about what AI can and can't do in a given context. The gap between a promising POC and a running system is where many projects quietly die.", tags: ['Product Discovery', 'Roadmaps', 'Backlog Prioritisation', 'Stakeholder Management'] },
+    { label: 'Architecture', icon: 'nodes', title: 'Agentic System Design', text: 'Defining what the agent needs to do, where it fails safely, and how quality is measured, then working with engineering to make it production-grade.', tags: ['RAG Pipelines', 'LLM Evaluation', 'Prompt Engineering', 'OpenAI API'] },
+  ],
+  focus: ['Generative AI', 'LLMs', 'RAG', 'Multi-agent Systems', 'Machine Learning', 'Data Analytics'],
 };
 
 export type Job = { company: string; role: string; period: string; place: string; logo: string; skills: string[]; points: string[] };
@@ -39,12 +47,12 @@ export const experience: Job[] = [
   {
     company: 'Krones AG',
     logo: 'media/img/logos/krones.png',
-    skills: ['Robotics', 'Physical AI', 'LLMs', 'VLM', 'VLA', 'Computer Vision', 'Multi-agent Reinforcement Learning', 'Simulation'],
+    skills: ['Robotics', 'Physical AI', 'LLMs', 'Computer Vision', 'Multi-agent Reinforcement Learning'],
     role: 'AI Research & Development (Internship & Master Thesis)',
     period: '06/2025 – 08/2026',
     place: 'Neutraubling, Germany',
     points: [
-      'Development of robotics and AI solutions for robots comprising kinematic modelling, motion planning and obstacle avoidance',
+      'Development of robotics and AI solutions comprising kinematic modelling, motion planning and obstacle avoidance',
       'Research and evaluation of LLMs, Physical AI, Vision Language Models and Vision Language Action for humanoid robots',
       'Building simulation for industrial automation and robotics using Python, Computer Vision and Multi-agent Reinforcement Learning',
     ],
@@ -52,12 +60,12 @@ export const experience: Job[] = [
   {
     company: 'Wipro Limited',
     logo: 'media/img/logos/wipro.png',
-    skills: ['Product Roadmaps', 'Go-to-market Strategy', 'LLMs', 'GenAI', 'Conversational AI', 'E-commerce'],
+    skills: ['Product Roadmaps', 'Go-to-market Strategy', 'LLMs', 'GenAI', 'Conversational AI'],
     role: 'Product Manager',
     period: '09/2022 – 03/2023',
     place: 'Mumbai, India',
     points: [
-      'Creation and execution of product roadmap, go-to-market strategy and backlog prioritisation',
+      'Planning and execution of product roadmap, go-to-market strategy and backlog prioritisation',
       'Owning the development of a GenAI chatbot using GPT, order lookup & Elasticsearch to automate customer support',
       'Driving the adoption of GenAI capabilities in customer experience (CX) practice',
     ],
@@ -65,34 +73,34 @@ export const experience: Job[] = [
   {
     company: 'Capgemini',
     logo: 'media/img/logos/capgemini.png',
-    skills: ['Product Lifecycle', 'Backlog Prioritisation', 'Machine Learning', 'Recommendation Engines', 'B2C & B2B SaaS', 'E-commerce', 'KPIs'],
+    skills: ['Product Lifecycle', 'Backlog Prioritisation', 'Machine Learning', 'Recommendation Engines', 'B2C & B2B SaaS'],
     role: 'Product Manager',
     period: '12/2018 – 09/2022',
     place: 'Mumbai, India',
     points: [
-      'Managing the product lifecycle and prioritising features for e-commerce and omnichannel data science team',
-      'Coordinating the development of AI-driven personalisation and recommendation engine for B2C and B2B SaaS',
+      'Leading the product lifecycle and prioritising features for e-commerce and omnichannel data science team',
+      'Spearheading the development of AI-driven personalisation and recommendation engine for B2C and B2B SaaS',
       'Enabling machine learning based forecasting for sales, customer acquisition and churn rate',
-      'Implementation of analytics for tens of thousands of social media interactions, KPIs on customer preferences and trends',
+      'Delivering analytics for tens of thousands of social media interactions, KPIs on customer preferences and trends',
     ],
   },
   {
     company: 'NuFuture Digital (India) Ltd',
     logo: 'media/img/logos/nufuture.png',
-    skills: ['Product Roadmaps', 'Backlog Prioritisation', 'User Stories', 'Predictive Analytics', 'AWS ML', 'SAP BI', 'Payments'],
+    skills: ['Product Roadmaps', 'Backlog Prioritisation', 'User Stories', 'Analytics', 'SAP BI'],
     role: 'Product Owner - Deputy Manager',
     period: '10/2014 – 12/2018',
     place: 'Mumbai, India',
     points: [
-      'Defining ML product roadmaps and prioritising backlog for wallet and payments, including writing user stories',
-      'Implementation of predictive analytics for sales and revenue forecasting using AWS-ML',
+      'Defining product roadmaps and prioritising backlog for digital wallet and payments, including writing user stories',
+      'Launching analytics for sales and revenue forecasting based on Python, SQL and SAP BI',
       'Automation of SAP BI visualisation and KPIs reporting to management and C-level',
     ],
   },
   {
     company: 'Providian Global Solutions',
     logo: 'media/img/logos/providian.png',
-    skills: ['ETL Pipelines', 'Infor ION', 'Infor BI', 'Forecasting', 'Manufacturing'],
+    skills: ['ETL Pipelines', 'Infor ION', 'Infor BI', 'Forecasting'],
     role: 'Senior Software Engineer',
     period: '06/2013 – 09/2014',
     place: 'Mumbai, India',
@@ -104,12 +112,12 @@ export const experience: Job[] = [
   {
     company: 'Geodesic Limited',
     logo: 'media/img/logos/geodesic.png',
-    skills: ['Data Processing', 'SAP BI', 'Dashboards & Reports', 'Finance', 'Forecasting'],
+    skills: ['Data Transformation', 'SAP BW', 'SAP BI', 'Dashboards & Reports', 'Forecasting'],
     role: 'Senior Software Engineer',
     period: '08/2011 – 06/2013',
     place: 'Mumbai, India',
     points: [
-      'Integration and processing of customers, accounts, financial transaction and payment data from enterprise data sources',
+      'Integration and transformation of customers, accounts, financial transaction and payment data for SAP BW data warehouse',
       'Analysis of datasets and creation of SAP BI dashboards and reports for revenue forecasting and financial products planning',
       'Automation of forecasting reports distribution to hundreds of stakeholders including senior management',
     ],
@@ -202,8 +210,14 @@ const genomeFlow: Flow = {
 
 export type Project = {
   title: string;
+  context: string;
+  sector: string;
+  impact: string;
   period: string;
   description: string;
+  blurb: string;
+  art?: 'rag' | 'genome' | 'brain';
+  study?: string;
   tech: string[];
   flow?: Flow;
   repo?: string;
@@ -216,32 +230,47 @@ export type Project = {
 
 export const thesis: Project = {
   title: 'Master Thesis: Multi-agent Reinforcement Learning',
+  context: 'Master thesis · Krones AG',
+  sector: 'Robotics',
+  impact: '88.2% pick success in NVIDIA Isaac Sim',
   video: 'media/videos/robotics/manipulator_videos_ddqn_mgat_decision_making_reshuffling.mp4', // robotics-and-ai repo
   slides: 'media/docs/multiagent-rl-thesis.pdf',
   period: '09/2025 – 02/2026',
+  blurb: 'A multi-agent model for robotic pick and place. DDQN chooses the pick order and a graph-attention algorithm handles reshuffling, reaching 88.2% pick success in NVIDIA Isaac Sim.',
   description:
     'A heterogeneous multi-agent model for pick and place by robots, using Double Deep Q-Networks (DDQN) for optimal pick sequencing. A new algorithm replaces the GRU & Qmix architecture with GAT & CVD for reshuffling, reaching 88.2% pick success.',
-  tech: ['Python', 'PyTorch', 'PyTorch Geometric', 'Stable-Baselines3', 'Gymnasium', 'NVIDIA Isaac Sim'],
+  tech: ['Multi-agent', 'Reinforcement Learning', 'PyTorch', 'Gymnasium', 'NVIDIA Isaac Sim'],
   repo: 'https://github.com/falgunsinha/multiagent-reinforcement-learning-for-robotic-manipulation',
 };
 
 export const projects: Project[] = [
   {
     title: 'Document and Email RAG',
+    context: 'Personal project',
+    sector: 'GenAI',
+    impact: 'Runs 100% locally, no cloud API',
     period: '08/2024 – 10/2024',
+    blurb: 'Ask questions about your PDFs, text files and emails. Ollama embeddings sit in a local vector database, cosine similarity finds the best chunks, and Llama 3 answers from them offline.',
+    art: 'rag',
+    study: 'document-email-rag',
     description:
       'A RAG system built with Ollama, Llama 3 and vector embeddings that uses semantic search to extract relevant information from documents as well as emails.',
-    tech: ['Python', 'Ollama', 'Llama 3', 'PyTorch', 'PyPDF2'],
+    tech: ['RAG', 'Vector Database', 'Ollama', 'PyTorch', 'PyPDF2'],
     flow: ragFlow,
     repo: 'https://github.com/falgunsinha/document-email-rag',
   },
   {
     title: 'AI Personal Trainer',
+    context: 'Academic project',
+    sector: 'Computer vision',
+    impact: 'Counts reps live from a webcam',
     period: '04/2024 – 07/2024',
+    blurb: 'A personal trainer that watches you work out through a webcam. OpenCV and MediaPipe detect body landmarks in each frame, joint angles are used to correct your posture, and repetitions are counted live.',
     description:
       'An AI personal trainer using computer vision, OpenCV and MediaPipe that processes video frames to detect pose and body landmarks while working out. It analyses joint angles to correct posture and tracks the number of repetitions.',
-    tech: ['Python', 'OpenCV', 'MediaPipe', 'NumPy', 'Computer Vision'],
+    tech: ['OpenCV', 'MediaPipe', 'NumPy', 'Computer Vision'],
     flow: trainerFlow,
+    study: 'ai-personal-trainer',
     repo: 'https://github.com/falgunsinha/AIPersonalTrainer',
     image: 'media/img/ai-personal-trainer.png', // from the project presentation
     imageFit: 'contain',
@@ -250,19 +279,29 @@ export const projects: Project[] = [
   },
   {
     title: 'Genome Sequence Decoding',
+    context: 'Personal project',
+    sector: 'Bioinformatics',
+    impact: 'Clusters 25 organisms by codon usage',
     period: '02/2024 – 03/2024',
+    blurb: 'Genomic analysis of 25 organisms. FASTA files are parsed with Biopython to get codon position-specific GC content and the effective number of codons, which PCA and K-Means then use to group the organisms.',
+    art: 'genome',
     description:
       'Genomic sequence analysis of 25 organisms. FASTA files are converted to CSV, parsed with Biopython to calculate codon position-specific GC content and the effective number of codons (ENc), then standardised, reduced with PCA and clustered with K-Means.',
-    tech: ['Python', 'Biopython', 'scikit-learn', 'PCA', 'K-Means'],
+    tech: ['Machine Learning', 'Biopython', 'scikit-learn', 'PCA', 'K-Means'],
     flow: genomeFlow,
     repo: 'https://github.com/falgunsinha/GenomeDecoding',
   },
   {
     title: 'Brain Tumour Detection',
+    context: 'Personal project',
+    sector: 'Healthcare',
+    impact: 'F1 score of 0.88 on MRI scans',
     period: '10/2023 – 12/2023',
+    blurb: 'A compact CNN that labels 240×240 MRI scans as tumorous or non-tumorous, using a 32-filter convolution with batch norm, two max-pooling layers and a dense output. It reaches an F1 score of 0.88.',
+    art: 'brain',
     description:
       'A CNN-based MRI classification model that detects brain tumours, built with TensorFlow, Keras, OpenCV, scikit-learn and imutils and reaching an F1 score of 0.88.',
-    tech: ['Python', 'TensorFlow', 'Keras', 'OpenCV', 'scikit-learn', 'imutils'],
+    tech: ['Deep Learning', 'TensorFlow', 'Keras', 'OpenCV', 'scikit-learn', 'imutils'],
     repo: 'https://github.com/falgunsinha/Classification-Brain-Tumor-using-CNN',
     image: 'media/img/brain-tumour-architecture.jpg', // neural network architecture
     imageFit: 'contain',
@@ -272,7 +311,7 @@ export const projects: Project[] = [
 export const education: { level: string; degree: string; tag?: string; period: string; schools: { name: string; place: string; code: string }[] }[] = [
   {
     level: 'Master',
-    degree: 'Master, Artificial Intelligence and Data Science',
+    degree: 'Masters in AI',
     tag: 'Joint degree',
     period: '2023 – 2026',
     schools: [
@@ -282,21 +321,21 @@ export const education: { level: string; degree: string; tag?: string; period: s
   },
   {
     level: 'Master',
-    degree: 'Master of Business Administration, General Management',
+    degree: 'MBA General Management',
     tag: 'Part-time',
     period: '2014 – 2015',
     schools: [{ name: 'Institute for Technology and Management', place: 'India', code: 'IN' }],
   },
   {
     level: 'Bachelor',
-    degree: 'Bachelor, Computer Science and Engineering',
+    degree: 'Bachelor in Computer Science',
     period: '2004 – 2008',
     schools: [{ name: 'SRM University', place: 'India', code: 'IN' }],
   },
 ];
 
 export const certifications = [
-  { name: 'Certified SAFe® 6 Product Owner/Product Manager', by: 'Scaled Agile, Inc.', date: 'Mar 2024', url: 'https://www.credly.com/badges/12241525-eecb-4772-9c33-4f77a76689e6/linked_in_profile' },
+  { name: 'SAFe® 6 Product Owner/Product Manager', by: 'Scaled Agile, Inc.', date: 'Mar 2024', url: 'https://www.credly.com/badges/12241525-eecb-4772-9c33-4f77a76689e6/linked_in_profile' },
   { name: 'Agile Software Development', by: 'Coursera', date: 'Dec 2021', url: 'https://www.coursera.org/account/accomplishments/certificate/MSJAER4FJYHW' },
   { name: 'Agile with Atlassian Jira', by: 'Coursera', date: 'Nov 2020', url: 'https://coursera.org/verify/YUGM84WR2CV9' },
   { name: 'SAP Commerce Cloud Business User', by: 'SAP', date: 'Oct 2020', url: 'https://www.credly.com/badges/6702a876-5e30-4837-87d4-f95282ed4a87/' },
@@ -309,18 +348,18 @@ export const courses = [
 ];
 
 export const achievements = [
-  { title: 'Virtual Try-on', year: '2022', text: '“Virtual Try-on” suggested by me got implemented by one of the renowned French clients in Beauty and Personal care' },
-  { title: 'Capgemini Ideathon', year: '2021', text: 'AI-powered “Smart Catalogue” idea proposed by me got shortlisted in top 15 ideas among 115 during Capgemini’s Ideathon – 2021' },
-  { title: 'IIT-JEE 2004', year: '2004', text: 'Qualified in screening test of IIT-JEE 2004 (Indian Institute of Technology – Joint Entrance Exam)' },
-  { title: 'AIEEE 2004', year: '2004', text: 'Qualified AIEEE 2004 (All India Engineering Entrance Examination)' },
+  { title: 'Virtual Try-on', year: '2022', short: 'Idea suggested went live at a renowned French personal care & beauty client', text: '“Virtual Try-on” suggested by me got implemented by one of the renowned French clients in Beauty and Personal care' },
+  { title: 'Capgemini Ideathon', year: '2021', short: 'AI-powered Smart Catalogue idea in the top 15 out of 115', text: 'AI-powered “Smart Catalogue” idea proposed by me got shortlisted in top 15 ideas among 115 during Capgemini’s Ideathon – 2021' },
+  { title: 'IIT-JEE 2004', year: '2004', short: 'Qualified the IIT screening test', text: 'Qualified in screening test of IIT-JEE 2004 (Indian Institute of Technology – Joint Entrance Exam)' },
+  { title: 'AIEEE 2004', year: '2004', short: 'Qualified the All India engineering entrance exam', text: 'Qualified AIEEE 2004 (All India Engineering Entrance Examination)' },
 ];
 
 export const capabilities = [
-  { title: 'Product Management', items: ['Product Discovery', '0-to-1 Product Development', 'Stakeholder Management', 'Backlog Management'] },
-  { title: 'AI & Machine Learning', items: ['LLMs, RAG, Vector Databases, MCP', 'LangChain, NLP, Model Evaluation', 'Machine Learning, Deep Learning', 'TensorFlow, scikit-learn, PyTorch', 'XGBoost, PySpark'] },
-  { title: 'Programming & Data', items: ['Python, PostgreSQL, TypeScript, React'] },
-  { title: 'Tools & Methods', items: ['Docker, Azure, MLOps, FastAPI', 'n8n, Claude Code', 'SAFe, Jira, Figma'] },
-  { title: 'Robotics & Physical AI', items: ['Robotics, Physical AI, ROS 2', 'WBC, MPC, SAM 2, Grounding DINO'] },
+  { title: 'Product Management', items: ['Product Strategy', '0-to-1 Product Development', 'Backlog Management', 'Stakeholder Management', 'Go-to-Market, A/B Testing'] },
+  { title: 'AI & Machine Learning', items: ['LLMs, RAG, Vector Databases, MCP', 'Agentic Workflows, Prompt Engineering', 'Model Evaluation, EU AI Act', 'TensorFlow, scikit-learn, PyTorch', 'PySpark, LangChain, LangGraph'] },
+  { title: 'Programming & Data', items: ['Python, FastAPI, PostgreSQL', 'TypeScript, React'] },
+  { title: 'Tools & Methods', items: ['Docker, Azure, MLOps, n8n, Claude Code', 'SAFe, Jira, Figma'] },
+  { title: 'Robotics & Physical AI', items: ['Robotics, Physical AI, ROS 2', 'WBC, MPC, SAM 2'] },
   { title: 'Languages', items: ['English: C1', 'German: A2', 'Hindi: C2'] },
 ];
 
@@ -367,4 +406,11 @@ export const robotics: Media[] = [
 // Web3Forms key from .env or the WEB3FORMS_KEY secret; without it the form opens an email draft.
 export const web3formsKey: string = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 
-export const contactIntro = "If you're building an AI-first product and need a leader who pairs disciplined delivery with genuine product instinct, I'd love to hear about it. The fastest way to reach me is below or send a note and I'll reply personally.";
+export const contactIntro = "Working on an AI product that needs to hold up in the real world?";
+
+export const recommendation = {
+  quote: 'Mr. Sinha contributed to several research and development projects in the fields of artificial intelligence, robotics, and intelligent automation. He impressed us with his strong analytical skills, quick comprehension, and ability to develop innovative solutions.',
+  name: 'Ahmad Alsheikh',
+  role: 'Manager, GRD Analytics and Simulation',
+  company: 'Krones AG',
+};

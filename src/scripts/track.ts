@@ -1,4 +1,4 @@
-// Anonymous visit beacons to the Worker's /t; the ID lives only for this page load.
+// Anonymous visit beacons to the Worker's /t, sent only after the visitor allowed statistics; the ID lives only for this page load.
 // ?notrack opts a browser out (remembered), ?track opts it back in. Off on localhost.
 
 import { consent } from './consent';
@@ -8,7 +8,7 @@ type Ev = { k: string; d?: string; n?: number };
 // Records an event from other scripts.
 export const track = (k: string, d = '') => dispatchEvent(new CustomEvent<Ev>('track', { detail: { k, d } }));
 
-const api = (import.meta.env.PUBLIC_AI_URL ?? '').replace(/\/$/, '');
+const api = (import.meta.env.PUBLIC_STATS_URL ?? '').replace(/\/$/, '');
 const opt = new URLSearchParams(location.search);
 try {
   if (opt.has('notrack')) localStorage.setItem('notrack', '1');
@@ -49,7 +49,11 @@ if (api && !off && !navigator.webdriver && !/^(localhost|127\.)/.test(location.h
   let active = 0, depth = 0, seen = Date.now();
   const secs = new Map<string, number>();
   const flush = () => {
-    if (consent()?.stats === false) return;
+    if (consent()?.stats !== true) {
+      q = [];
+      secs.clear();
+      return;
+    }
     const ev = [...q, ...[...secs].map(([d, n]) => ({ k: 'sec', d, n }))];
     q = [];
     secs.clear();

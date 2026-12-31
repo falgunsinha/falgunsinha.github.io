@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import Lang from './Lang.astro';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const pre = home ? '' : base;
+const nav = [['About', '#about'], ['Experience', '#experience'], ['Work', '#projects']];
+---
+  <nav id="site-nav" class="group fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <div class="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-4 px-5 text-ink sm:px-7">
+      <a href={home ? '#top' : base} class="flex items-center gap-2.5 whitespace-nowrap" aria-label="Falgun Sinha, top of page">
+        <img src={`${base}media/img/icons/logo.svg`} alt="" width="24" height="24" class="size-6" />
+        <span translate="no" data-name class="font-serif text-xl leading-none">Falgun Sinha</span>
+      </a>
+      <ul class="ml-auto hidden items-center gap-4 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-ink/85 lg:flex xl:gap-5">
+        {nav.map(([l, h]) => <li><a href={pre + h} class="whitespace-nowrap transition hover:text-accent-strong">{l}</a></li>)}
+      </ul>
+      <div class="flex items-center gap-2.5 sm:ml-4 sm:gap-3">
+        <a href={`${pre}#contact`} class="btn btn-primary hidden whitespace-nowrap !pl-4 !pr-1 !py-[5.5px] text-sm sm:inline-flex btn-sm">Let's talk <span class="btn-arrow"><Icon name="arrow" class="size-3" /></span></a>
+        {home && <button type="button" data-tour-open class="inline-flex items-center gap-1.5 whitespace-nowrap border border-ink/20 px-3.5 py-1.5 text-[0.72rem] font-medium uppercase tracking-[0.14em] text-ink transition hover:-translate-y-0.5 hover:border-btn-strong hover:bg-btn-strong hover:text-white">
+          <svg viewBox="0 0 24 24" class="size-3" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>Tour
+        </button>}
+        <Lang />
+        <button id="menu-toggle" class="-mr-1 grid size-9 shrink-0 place-items-center rounded-full transition hover:bg-ink/5 lg:hidden" aria-label="Open menu">
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mx-auto mt-2 hidden max-w-[1240px] rounded-2xl border border-line bg-paper text-ink shadow-lg lg:hidden">
+      <ul class="flex flex-col px-5 py-3 text-sm uppercase tracking-[0.14em]">
+        {nav.map(([l, h]) => <li><a href={pre + h} class="block py-2">{l}</a></li>)}
+        <li><a href={`${pre}#contact`} class="block py-2">Let's talk</a></li>
+      </ul>
+    </div>
+  </nav>
+

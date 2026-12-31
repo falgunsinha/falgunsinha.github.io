@@ -1,10 +1,11 @@
-// Translates the page via the Worker's /tr (Mistral); cached in memory and local storage.
+// Translates the page through the translation API; cached in memory and local storage.
 import { LANGS, RTL } from '../data/langs';
+import { type Split, within } from './dom';
 
 const box = document.querySelector<HTMLElement>('[data-lang]');
 const api = document.getElementById('ai')?.dataset.api;
 if (box && api) {
-  const q = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  const q = within(box);
   const btn = q<HTMLButtonElement>('[data-lang-btn]'), menu = q('[data-lang-menu]'), list = q('[data-lang-list]');
   const find = q<HTMLInputElement>('[data-lang-q]'), cur = q('[data-lang-cur]');
   const SKIP = 'script,style,noscript,code,pre,svg,textarea,select,[translate="no"]';
@@ -20,8 +21,8 @@ if (box && api) {
     .sort((a, b) => (a.c === 'en' ? -1 : b.c === 'en' ? 1 : a.e.localeCompare(b.e)));
 
   const dicts: Record<string, Record<string, string>> = {};
-  const dict = (l: string) => (dicts[l] ??= JSON.parse(localStorage.getItem(`tr4:${l}`) ?? '{}'));
-  const keep = (l: string) => { try { localStorage.setItem(`tr4:${l}`, JSON.stringify(dicts[l])); } catch {} };
+  const dict = (l: string) => (dicts[l] ??= JSON.parse(localStorage.getItem(`tr5:${l}`) ?? '{}'));
+  const keep = (l: string) => { try { localStorage.setItem(`tr5:${l}`, JSON.stringify(dicts[l])); } catch {} };
   const title = document.title;
   let lang = 'en';
 
@@ -59,7 +60,7 @@ if (box && api) {
     if (val(s.n, s.at) !== x) s.at === '#' ? ((s.n as Text).data = x) : (s.n as Element).setAttribute(s.at, x);
     memo.get(s.n)![s.at].l = x;
   };
-  const unsplit = () => document.querySelectorAll<HTMLElement>('[data-split],[data-split-scroll]').forEach((el: any) => {
+  const unsplit = () => document.querySelectorAll<HTMLElement>('[data-split],[data-split-scroll]').forEach((el: Split) => {
     el.split?.revert();
     el.split = null;
   });

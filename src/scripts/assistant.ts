@@ -1,5 +1,6 @@
-// Chat and fit check via the Worker; in-browser search when the AI is unavailable.
+// Chat and fit check through the API; in-browser search when the AI is unavailable.
 import { lenis } from './motion';
+import { within } from './dom';
 import { track } from './track';
 type Src = { t: string; s: string; u: string };
 type Doc = Src & { x: string };
@@ -10,7 +11,7 @@ const box = document.getElementById('ai');
 if (box) {
   const api = box.dataset.api ?? '';
   const base = box.dataset.base ?? '/';
-  const q = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  const q = within(box);
   const log = q('[data-log]');
   const askForm = q<HTMLFormElement>('[data-ask]');
   const fitForm = q<HTMLFormElement>('[data-fit]');
@@ -216,8 +217,7 @@ if (box) {
     }
     return `${at ? '…' : ''}${ws.slice(at, at + n).join(' ')}${at + n < ws.length ? '…' : ''}`;
   };
-  // Within the answer's own sources (pref) one shared word cites; each extra source must add
-  // enough uncovered words (2+, or a quarter of the best match).
+  // Own sources (pref) cite on one shared word; extra sources must add enough new words.
   const match = (text: string, docs: Doc[], pref: Src[] = []): Cit[] => {
     const w = new Set(tok(text).filter((x) => x.length > 2));
     const own = docs.filter((d) => pref.some((p) => p.u === d.u && p.t === d.t));
@@ -303,8 +303,22 @@ if (box) {
       .slice(0, k)
       .map((r) => r.d);
   };
+  // Stored sentences closest in meaning to the question (in-browser model); empty if it cannot load.
+  const nearest = async (query: string, docs: Doc[]) => {
+    const m = await model();
+    if (!m) return [];
+    const [qv] = await m.emb([query]);
+    const ranked = m.vs.map((v, j) => ({ j, s: v.reduce((a, y, z) => a + y * qv[z], 0) })).sort((a, b) => b.s - a.s);
+    if (!ranked.length || ranked[0].s < SEM_MIN) return [];
+    const seen = new Set<number>();
+    return ranked
+      .filter((r) => r.s >= ranked[0].s - SEM_GAP && !seen.has(m.sv.s[r.j][0]) && seen.add(m.sv.s[r.j][0]))
+      .slice(0, 3)
+      .map((r) => ({ d: docs[m.sv.s[r.j][0]], x: m.sv.s[r.j][1] }));
+  };
   const offline = async (query: string, el: HTMLElement) => {
     const { docs } = await index();
+    const near = await nearest(query, docs);
     const hits = search(query, docs, 6);
     const qt = new Set(tok(query));
     const cut = (s: string) => (s.length > 240 ? `${s.slice(0, 240).replace(/\s\S*$/, '')}…` : s);
@@ -325,7 +339,7 @@ if (box) {
       const x = best(d);
       if (!shown.some((o) => same(o.x, x))) shown.push({ d, x, i: hits.indexOf(d) });
     }
-    const top = shown.sort((a, b) => a.i - b.i).slice(0, 3);
+    const top = near.length ? near : shown.sort((a, b) => a.i - b.i).slice(0, 3);
     el.innerHTML = top.length
       ? `<p class="ai-note">The AI is resting (it has a small daily limit), so here is what my site says:</p><ul>${top.map((o) => `<li>${esc(cut(o.x))}${chip([{ d: o.d, q: cut(o.x) }, ...match(o.x, docs).filter((c) => c.d !== o.d)])}</li>`).join('')}</ul>`
       : `<p class="ai-note">The AI is resting right now and I couldn't find that on the site. Try other words, or reach me through the contact form.</p>`;
@@ -343,8 +357,9 @@ if (box) {
       for (const p of parts) if (p.startsWith('data: ')) yield JSON.parse(p.slice(6));
     }
   }
-  // Last live turn, so the server can resolve "how did he use it?".
-  let prev: { q: string; a: string } | null = null;
+  // Last 3 live turns, so the server can resolve "how did he use it?".
+  type Turn = { q: string; a: string };
+  let turns: Turn[] = [];
   const ask = async (text: string) => {
     if (busy || !text.trim()) return;
     busy = true;
@@ -357,7 +372,7 @@ if (box) {
     try {
       if (!api) throw 0;
       const lang = document.documentElement.lang || 'en';
-      const r = await fetch(`${api}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, lang, prev }) });
+      const r = await fetch(`${api}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, lang, turns }) });
       if (!r.ok || !r.body) throw 0;
       let src: Src[] = [], asked = text;
       for await (const e of events(r.body)) {
@@ -368,7 +383,7 @@ if (box) {
       }
       if (!a) throw 0;
       const { body, next } = split(a), lead = body.split(/(?<=[.!?])\s/)[0];
-      prev = { q: asked, a: body.slice(0, 600) };
+      turns = [...turns, { q: asked, a: body.slice(0, 600) }].slice(-3);
       if (!NOPE.test(lead) || /\b(but|although|though|however)\b/i.test(lead)) await cites(el, src);
       const { docs } = await index();
       extras(next.filter((n) => (CONTACT.test(text) || !CONTACT.test(n)) && !dead(n, docs)), true);
@@ -396,7 +411,7 @@ if (box) {
   };
   reset.addEventListener('click', () => {
     if (busy) return;
-    prev = null;
+    turns = [];
     log.replaceChildren(intro);
     intro.hidden = false;
     reset.hidden = true;
@@ -469,24 +484,25 @@ Requirements:
     }
     return [...n].map(([k, pref]) => ({ k, pref }));
   };
-  type SV = { k: number; n: number; s: [number, string][]; v: string };
+  type SV = { k: number; n: number; s: [number, string][]; v: string; model?: string; pool?: 'cls' | 'mean' };
   type Sem = { emb: (t: string[]) => Promise<Float32Array[]>; vs: Float32Array[]; sv: SV };
   let sem: Promise<Sem | null> | null = null;
   const unit = (v: Float32Array) => v.map((x) => x / Math.hypot(...v));
   const model = () =>
     (sem ??= (async () => {
       const [tf, sv] = await Promise.all([import(/* @vite-ignore */ TF), load<SV>('sents.json')]);
-      const pipe = await tf.pipeline('feature-extraction', 'Xenova/bge-base-en-v1.5', { dtype: 'q8' });
+      const pipe = await tf.pipeline('feature-extraction', sv.model ?? 'Xenova/bge-base-en-v1.5', { dtype: 'q8' });
       const raw = new Int8Array(Uint8Array.from(atob(sv.v), (c) => c.charCodeAt(0)).buffer);
       const vs = sv.s.map((_, i) => unit(Float32Array.from(raw.subarray(i * sv.n, (i + 1) * sv.n), (x) => x / sv.k)));
       const emb = async (t: string[]) => {
-        const o = await pipe(t, { pooling: 'cls', normalize: true });
+        const o = await pipe(t, { pooling: sv.pool ?? 'cls', normalize: true });
         return t.map((_, i) => o.data.slice(i * sv.n, (i + 1) * sv.n) as Float32Array);
       };
       return { emb, vs, sv };
     })().catch(() => null));
   type Req = { r: string; pref: boolean; tone: 'yes' | 'part' | 'no'; q?: string; d?: Doc; note?: string; hard?: boolean; sk?: string[] };
   const SIM_YES = 0.8, SIM_PART = 0.7;
+  const SEM_MIN = 0.55, SEM_GAP = 0.06;
   const BUL = /^\s*([-•*·]|\d+[.)])\s+/;
   const LV = 'A1 A2 B1 B2 C1 C2'.split(' ');
   const yrs = (s: string) => Math.max(0, ...[...s.matchAll(/(\d+)\+?\s*years?/gi)].map((m) => +m[1]));

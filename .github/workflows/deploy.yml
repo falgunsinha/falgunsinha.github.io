@@ -28,7 +28,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLIC_WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
-          PUBLIC_AI_URL: ${{ vars.AI_URL }}
+          PUBLIC_STATS_URL: ${{ vars.STATS_URL }}
+          PUBLIC_CF_BEACON: ${{ vars.CF_BEACON }}
+          PUBLIC_API_URL: ${{ vars.API_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

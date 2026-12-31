@@ -1,0 +1,18 @@
+---
+import { recommendation } from '../../data/content';
+---
+<section id="recommendation" class="border-y border-line bg-white py-20 md:py-36">
+  <div class="container-x">
+    <figure class="mx-auto max-w-5xl" data-reveal>
+      <svg viewBox="0 0 40 32" class="mb-2 w-8 text-accent" fill="currentColor" aria-hidden="true"><path d="M0 32V19.2C0 8.3 5.2 2.1 14.4 0l1.6 4.2C10.8 6 8.6 9.2 8.4 13.6H16V32zM22.4 32V19.2C22.4 8.3 27.6 2.1 36.8 0l1.6 4.2c-5.2 1.8-7.4 5-7.6 9.4h7.6V32z"/></svg>
+      <blockquote class="mx-auto max-w-3xl text-center text-[1.0625rem] leading-relaxed md:text-lg">{recommendation.quote}</blockquote>
+      <figcaption class="mt-6 flex items-center justify-center gap-4">
+        <span class="grid size-12 place-items-center rounded-full bg-ink text-sm font-semibold text-white">{recommendation.name.split(' ').map((w) => w[0]).join('')}</span>
+        <span>
+          <span class="block text-[0.8125rem] font-semibold">{recommendation.name}</span>
+          <span class="block text-[0.8125rem] text-ink-soft">{recommendation.role}, {recommendation.company}</span>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</section>

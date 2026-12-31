@@ -1,0 +1,87 @@
+---
+import type { Card } from '../data/cases';
+interface Props { label: string; input: Card; steps: Card[]; review: Card; output: Card; caption: string }
+const { label, input, steps, review, output, caption } = Astro.props;
+const tone: Record<string, string> = { green: 'border-ink/40 bg-white text-ink', blue: 'border-line bg-[#f4f1e8] text-ink', amber: 'border-line bg-[#e9e9e6] text-ink-soft' };
+const LIGHT = '#ffffff';
+const ACC = '#3746f5';
+const INK = '#10263f';
+const arrow = 'mx-auto h-4 w-6 shrink-0 rotate-90 text-[#a9a9a4] lg:mx-0 lg:h-3 lg:rotate-0';
+---
+<figure class="my-10">
+  <div class="border border-line bg-[#f4f1e8] p-4 md:p-5">
+    <div class="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-0">
+      <div class="flex w-full flex-col items-center bg-[#111] px-2.5 py-4 text-center lg:w-[104px] lg:shrink-0">
+        <svg viewBox="0 0 64 64" class="size-9" fill="none" stroke={LIGHT} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="8" y="18" width="48" height="32" /><circle cx="32" cy="34" r="9" /><path d="M22 18l3-6h14l3 6" />
+        </svg>
+        <p class="mt-2 text-[0.78rem] font-semibold leading-tight text-white">{input.title}</p>
+        <p class="mt-1 text-[0.65rem] leading-snug text-white/70">{input.sub}</p>
+        <div class="my-2.5 w-full border-t border-white/15"></div>
+        {input.lines.map((l) => <p class="text-[0.62rem] leading-relaxed text-white/55">{l}</p>)}
+        {input.foot && <p class="mt-3 w-full bg-white/10 px-1.5 py-1 text-[0.62rem] font-semibold" style={`color:${LIGHT}`}>{input.foot[0]}</p>}
+      </div>
+      <svg class={arrow} viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>
+
+      <div class="relative min-w-0 flex-1 border border-line bg-[#e6e6e3] px-6 pb-[22px] pt-[30px] lg:flex-[3.8]">
+        <p class="absolute inset-x-0 top-1.5 text-center text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-ink-soft">{label}</p>
+        <div class="flex flex-col items-stretch gap-2 lg:flex-row lg:items-stretch lg:gap-0">
+          {steps.map((c, i) => (
+            <>
+              <div class="flex min-w-0 flex-1 flex-col items-center border border-line bg-white px-2 py-3 text-center">
+                {c.icon === 'pose' && (
+                  <svg viewBox="0 0 64 64" class="size-9" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M32 18v20M32 24 18 30M32 24l14 6M32 38l-10 18M32 38l10 18" /><circle cx="32" cy="11" r="5" />
+                    {[[18, 30], [46, 30], [32, 24], [32, 38], [22, 56], [42, 56]].map(([x, y]) => <circle cx={x} cy={y} r="2.8" fill={ACC} stroke={ACC} />)}
+                  </svg>
+                )}
+                {c.icon === 'angle' && (
+                  <svg viewBox="0 0 64 64" class="size-9" fill="none" stroke={INK} stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 52 26 22 54 44" /><path d="M20.9 32.9A12 12 0 0 0 35.4 29.4" stroke={ACC} stroke-width="3.4" />
+                    {[[12, 52], [26, 22], [54, 44]].map(([x, y]) => <circle cx={x} cy={y} r="3.6" fill={INK} />)}
+                  </svg>
+                )}
+                {c.icon === 'reps' && (
+                  <svg viewBox="0 0 64 64" class="size-9" fill="none" aria-hidden="true">
+                    <rect x="8" y="12" width="14" height="40" fill={INK} /><rect x="26" y="26" width="14" height="26" fill={INK} /><rect x="44" y="38" width="12" height="14" fill="#a9a9a4" />
+                    <path d="M8 58h48" stroke={ACC} stroke-width="3.6" />
+                  </svg>
+                )}
+                <p class="mt-2 text-[0.78rem] font-semibold leading-tight">{c.title}</p>
+                <p class="mt-1 text-[0.65rem] text-ink-soft">{c.sub}</p>
+                <div class="my-2 w-full border-t border-line"></div>
+                <div class="space-y-1">{c.lines.map((l) => <p class="text-[0.62rem] leading-snug text-ink">{l}</p>)}</div>
+                {c.pills && <div class="mt-2 grid w-full grid-cols-3 gap-0.5">{c.pills.map(([t, k]) => <span class={`border px-0 py-0.5 text-center text-[0.5rem] font-bold ${tone[k]}`}>{t}</span>)}</div>}
+                {c.tool && <p class="mt-auto w-full border border-line bg-[#f4f1e8] px-1.5 py-1 text-[0.6rem] font-medium text-ink-soft" style="margin-top:0.6rem">{c.tool}</p>}
+              </div>
+              {i < steps.length - 1 && <svg class={`${arrow} lg:mx-0 lg:w-5 lg:-translate-y-[4px] lg:self-center`} viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>}
+            </>
+          ))}
+        </div>
+      </div>
+
+      <svg class={arrow} viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>
+      <div class="flex w-full flex-col items-center border border-line bg-white px-2.5 py-4 text-center lg:w-[104px] lg:shrink-0">
+        <svg viewBox="0 0 64 64" class="size-9" fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="10" width="52" height="34" /><path d="M24 54h16M32 44v10" /><path d="M30 38V22M30 26l-6 4M30 26l6 4M30 34l-4 4M30 34l4 4" stroke={ACC} stroke-width="3" /><circle cx="30" cy="19" r="2.6" stroke={ACC} stroke-width="3" />
+        </svg>
+        <p class="mt-2 text-[0.78rem] font-semibold leading-tight">{review.title}</p>
+        <p class="mt-1 text-[0.65rem] text-ink-soft">{review.sub}</p>
+        <div class="my-2.5 w-full border-t border-line"></div>
+        <div class="space-y-1">{review.lines.map((l) => <p class="text-[0.62rem] leading-snug text-ink">{l}</p>)}</div>
+        {review.tool && <p class="mt-3 w-full border border-line bg-[#f4f1e8] px-1.5 py-1 text-[0.6rem] font-medium text-ink-soft">{review.tool}</p>}
+      </div>
+
+      <svg class={arrow} viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>
+      <div class="flex w-full flex-col items-center bg-[#111] px-2.5 py-4 text-center lg:w-[104px] lg:shrink-0">
+        <svg viewBox="0 0 64 64" class="size-9" fill="none" stroke={LIGHT} stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="24" /><path d="M21 33l8 8 15-17" /></svg>
+        <p class="mt-2 text-[0.78rem] font-semibold leading-tight text-white">{output.title}</p>
+        <p class="mt-1 text-[0.65rem] text-white/70">{output.sub}</p>
+        <div class="my-2.5 w-full border-t border-white/15"></div>
+        {output.lines.map((l) => <p class="text-[0.62rem] leading-relaxed text-white/55">{l}</p>)}
+        {output.foot && <p class="mt-3 w-full bg-white/10 px-1.5 py-1 text-[0.62rem] font-semibold" style={`color:${LIGHT}`}>{output.foot[0]}</p>}
+      </div>
+    </div>
+  </div>
+  <figcaption class="mt-3 text-center text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-soft/70">{caption}</figcaption>
+</figure>

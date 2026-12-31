@@ -1,0 +1,285 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardArt from '../../components/CardArt.astro';
+import PipelineFlow from '../../components/PipelineFlow.astro';
+import Header from '../../components/Header.astro';
+import Assistant from '../../components/Assistant.astro';
+import Consent from '../../components/Consent.astro';
+import { cases } from '../../data/cases';
+import { projects, thesis } from '../../data/content';
+
+export const getStaticPaths = () => cases.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+const { c } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const work = `${base}#projects`;
+const label = 'text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-soft';
+const h2 = 'mt-3 text-2xl tracking-[-0.035em] md:text-3xl';
+const all = [...projects, thesis];
+const at = all.findIndex((p) => p.study === c.slug);
+const nx = all[at + 1];
+const nxHref = nx && (nx.study ? `${base}work/${nx.study}/` : `${base}#proj-${nx.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`);
+const roman = ['i.', 'ii.', 'iii.', 'iv.', 'v.', 'vi.', 'vii.', 'viii.'];
+---
+<Base title={`${c.title} · Case study · Falgun Sinha`} description={c.lede}>
+  <Header />
+  <Assistant />
+  <Consent />
+
+  <main>
+    <section class="mx-auto max-w-5xl px-5 pb-14 pt-28 md:pb-20 md:pt-32">
+      <a href={work} class="text-sm text-ink-soft hover:text-btn">← Back to work</a>
+      <div class="mt-10 grid items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+        <div>
+          <p class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="border border-line bg-white px-2.5 py-1 font-semibold text-ink">{c.kind}</span>
+            <span class="flex items-center gap-2 border border-accent-ring bg-accent-soft px-2.5 py-1 font-semibold text-accent-strong"><span class="size-1.5 rounded-full bg-btn"></span>{c.status}</span>
+          </p>
+          <h1 class="mt-5 text-4xl tracking-[-0.04em] md:text-6xl">{c.title}</h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{c.lede}</p>
+          <div class="mt-7 flex flex-wrap gap-2">{c.tech.map((t) => <span class="tag">{t}</span>)}</div>
+        </div>
+        <div class="relative mx-auto grid size-64 place-items-center md:size-80">
+          <svg class="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+            <circle cx="210" cy="210" r="200" stroke="rgb(16 38 63 / 0.22)" stroke-width="1.5" stroke-dasharray="5 7" />
+          </svg>
+          <div class="relative size-52 overflow-hidden rounded-full bg-[#eceeee] md:size-64">{c.image ? <img src={`${base}${c.image}`} alt={c.title} class="absolute inset-0 size-full object-contain" /> : <CardArt kind={c.art!} />}</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="border-y border-line bg-white">
+      <dl class="mx-auto grid max-w-5xl gap-6 px-5 py-8 sm:grid-cols-2 md:grid-cols-4">
+        {[['Type', c.type], ['Role', c.role], ['Code', ''], ['Year', c.year]].map(([k, v]) => (
+          <div>
+            <dt class={label}>{k}</dt>
+            <dd class="mt-1.5 text-sm font-medium leading-snug">
+              {k === 'Code' ? <a href={c.repo} target="_blank" rel="noopener" class="underline decoration-ink/30 underline-offset-4 hover:text-btn">{c.repo.split('/').pop()} ↗</a> : v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="mx-auto max-w-4xl px-5 py-16 md:py-24">
+      <section>
+        <p class={label}>The problem worth solving</p>
+        <h2 class={h2}>{c.problem.title}</h2>
+        <div class="mt-6 space-y-4 leading-relaxed text-ink-soft">{c.problem.paras.map((p) => <p>{p}</p>)}</div>
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <div class="border border-line bg-white"><p class="bg-btn px-6 py-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">For the user</p><div class="p-6">
+            <p class="text-lg leading-relaxed">{c.problem.user}</p>
+          </div></div>
+          <div class="border border-line bg-white"><p class="bg-black px-6 py-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">For the build</p><div class="p-6">
+            <p class="text-lg leading-relaxed">{c.problem.build}</p>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="mt-16 border-t border-line pt-16">
+        <p class={label}>What I decided before building</p>
+        <h2 class={h2}>Four decisions that shaped the whole product.</h2>
+        <div class="mt-8 grid border border-line bg-white md:grid-cols-2">
+          {c.decisions.map((d, i) => (
+            <div class:list={['p-6', i % 2 === 0 && 'md:border-r md:border-line', i < 2 && 'border-b border-line']}>
+              <p class={label}>{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="mt-2 text-lg font-semibold leading-snug tracking-tight">{d.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ink-soft">{d.text}</p>
+            </div>
+          ))}
+        </div>
+        <div class="mt-4 border border-line bg-[#f4f1e8]">
+          {[['What I cut', c.cut], ['What I refused to claim', c.refused]].map(([k, v], i) => (
+            <div class:list={['grid gap-2 p-6 md:grid-cols-[11rem_1fr] md:gap-6', i === 0 && 'border-b border-line']}>
+              <p class={label}>{k}</p>
+              <p class="text-sm leading-relaxed text-ink-soft">{v}</p>
+            </div>
+          ))}
+        </div>
+        <div class="mt-4 grid border border-line md:grid-cols-3">
+          {[['Built first', c.built, 'bg-accent-soft'], ['Cut', c.cutList, 'bg-white'], ['Deferred', c.deferred, 'bg-[#f4f1e8]']].map(([k, items, cls], i) => (
+            <div class:list={['p-6', cls, i < 2 && 'border-b border-line md:border-b-0 md:border-r']}>
+              <p class:list={[label, i === 0 && '!text-accent-strong']}>{k}</p>
+              <ul class="mt-4 space-y-2 text-sm text-ink">{(items as string[]).map((t) => <li class="flex gap-2"><span class="text-ink-soft">—</span>{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="mt-16 border-t border-line pt-16">
+        <p class={label}>How it works</p>
+        <h2 class={h2}>{c.how.title}</h2>
+        <div class="mt-6 space-y-4 leading-relaxed text-ink-soft">{c.how.paras.map((p) => <p>{p}</p>)}</div>
+        {c.flow && <PipelineFlow {...c.flow} />}
+        {c.arch && (
+        <div class="mt-10 border border-line bg-[#f4f1e8] p-5 md:p-7">
+          <div class="grid gap-4 md:grid-cols-[8.5rem_1fr_7rem] md:gap-x-5 md:pb-14">
+            <p class:list={[label, 'text-center md:col-start-1 md:row-start-1']}>{c.arch!.left.label}</p>
+            <p class:list={[label, 'hidden text-center md:col-start-2 md:row-start-1 md:block']}>Pipeline</p>
+            <p class:list={[label, 'text-center md:col-start-3 md:row-start-1']}>{c.arch!.right.label}</p>
+            <div class="relative divide-y divide-line self-center border border-line bg-white px-4 md:col-start-1 md:row-start-2">
+              <svg class="absolute left-full top-1/2 hidden !border-0 h-3 w-5 -translate-y-1/2 text-[#a9a9a4] md:block" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>
+              {c.arch!.left.items.map(([t, s]) => <div class="py-5 text-center"><p class="text-sm font-semibold">{t}</p><p class="mt-0.5 text-xs text-ink-soft">{s}</p></div>)}
+            </div>
+            <ol class="grid gap-3 md:col-start-2 md:row-start-2 md:self-center md:gap-5 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={`--n:${c.arch!.steps.length}`}>
+              {c.arch!.steps.map((s, i) => (
+                <li class:list={['relative flex flex-col justify-center border p-2.5 text-center md:h-[5.25rem]', s.llm ? 'border-btn bg-accent-soft' : 'border-line bg-white']}>
+                  {s.llm && <p class="mb-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-accent-strong">★ LLM call</p>}
+                  <p class="text-sm font-semibold">{s.t}</p>
+                  <p class="mt-1 text-xs leading-snug text-ink-soft">{s.s}</p>
+                  <svg class="absolute left-full top-1/2 hidden !border-0 h-3 w-5 -translate-y-1/2 text-[#a9a9a4] md:block" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true"><path d="M0 5.35h14v1.3H0z" /><path d="M20 6L10.5 2Q16.5 6 10.5 10z" /></svg>
+                  {i === c.arch!.below.at - 1 && (
+                    <div class="absolute inset-x-0 top-full mt-5 hidden h-[5.25rem] flex-col items-center justify-center border border-dashed border-ink-soft/50 bg-white px-2 text-center md:flex">
+                      <span class="absolute -top-5 left-1/2 h-5 border-l border-dashed border-ink-soft/50"></span>
+                      <p class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-soft">{c.arch!.below.t}</p>
+                      <p class="mt-1 whitespace-nowrap text-[0.7rem] text-ink-soft">{c.arch!.below.s}</p>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div class="relative divide-y divide-line self-center border border-line bg-white px-4 md:col-start-3 md:row-start-2">
+              {c.arch!.right.items.map(([t, s]) => <div class="py-5 text-center"><p class="text-sm font-semibold">{t}</p><p class="mt-0.5 text-xs text-ink-soft">{s}</p></div>)}
+            </div>
+            <div class="border border-dashed border-ink-soft/50 bg-white p-3 text-center md:hidden">
+              <p class={label}>{c.arch!.below.t}</p>
+              <p class="mt-1 text-xs text-ink-soft">{c.arch!.below.s}</p>
+            </div>
+          </div>
+          <p class="mt-6 whitespace-pre-line border border-line bg-white p-3 text-center text-xs leading-relaxed text-ink-soft">{c.arch!.note}</p>
+        </div>
+        )}
+      </section>
+
+      {c.evals && (
+      <section class="mt-16 border-t border-line pt-16">
+        <p class={label}>Evaluation</p>
+        <h2 class="mt-3 text-2xl font-medium tracking-tight text-ink md:text-3xl">{c.evals.title}</h2>
+        <p class="mt-5 max-w-3xl leading-relaxed text-ink-soft">{c.evals.lead}</p>
+        <div class="group/g relative mt-8" data-gal>
+          <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-track>
+            {c.evals.shots.map((x, i) => (
+              <figure class="w-[85%] shrink-0 snap-start md:w-[58%]">
+                <button type="button" data-open={i} class="block w-full cursor-zoom-in overflow-hidden border border-line bg-white transition hover:border-accent-ring" aria-label={`Enlarge: ${x.alt}`}>
+                  <img src={`${base}${x.src}`} alt={x.alt} loading="lazy" class="w-full" />
+                </button>
+                <figcaption class="mt-2 text-xs leading-relaxed text-ink-soft">{x.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <button type="button" data-prev aria-label="Previous" style="border-radius:50%;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 6px rgba(0,0,0,.1);backdrop-filter:blur(6px);font-size:.85rem;line-height:1;color:#444" class="gbtn absolute left-2.5 top-[38%] grid size-9 -translate-y-1/2 place-items-center opacity-0 transition hover:scale-105 hover:!bg-white/95 hover:!text-[#111] hover:shadow-lg group-hover/g:opacity-100 ">←</button>
+          <button type="button" data-next aria-label="Next" style="border-radius:50%;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 6px rgba(0,0,0,.1);backdrop-filter:blur(6px);font-size:.85rem;line-height:1;color:#444" class="gbtn absolute right-2.5 top-[38%] grid size-9 -translate-y-1/2 place-items-center opacity-0 transition hover:scale-105 hover:!bg-white/95 hover:!text-[#111] hover:shadow-lg group-hover/g:opacity-100 ">→</button>
+          <dialog data-modal class="group/m m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-[#0a0a0a]/90 backdrop:backdrop-blur-md">
+            <div class="grid h-full place-items-center p-4 md:p-12">
+              <figure class="max-h-full max-w-5xl">
+                <img data-big src="" alt="" class="max-h-[80vh] w-auto bg-white" />
+                <figcaption data-cap class="mt-3 text-center text-sm text-white/80"></figcaption>
+              </figure>
+            </div>
+            <button type="button" data-close aria-label="Close" style="border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);backdrop-filter:blur(6px);line-height:1;width:36px;height:36px;font-size:1.1rem" class="absolute right-6 top-5 grid place-items-center hover:!bg-white/20 hover:!text-white">✕</button>
+            <button type="button" data-mprev aria-label="Previous" style="border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);backdrop-filter:blur(6px);line-height:1;width:44px;height:44px;font-size:1.8rem" class="mbtn absolute left-5 top-1/2 grid -translate-y-1/2 place-items-center opacity-0 transition-opacity hover:!bg-white/20 hover:!text-white group-hover/m:opacity-100">‹</button>
+            <button type="button" data-mnext aria-label="Next" style="border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);backdrop-filter:blur(6px);line-height:1;width:44px;height:44px;font-size:1.8rem" class="mbtn absolute right-5 top-1/2 grid -translate-y-1/2 place-items-center opacity-0 transition-opacity hover:!bg-white/20 hover:!text-white group-hover/m:opacity-100">›</button>
+          </dialog>
+        </div>
+        <ul class="mt-8 divide-y divide-line border-y border-line">
+          {c.evals.findings.map(([h, d]) => (
+            <li class="py-4 text-sm leading-relaxed text-ink-soft"><span class="font-medium text-ink">{h}</span> {d}</li>
+          ))}
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-ink-soft">{c.evals.caveat}</p>
+      </section>
+      )}
+
+      <section class="mt-16 border-t border-line pt-16">
+        <p class={label}>Outcomes</p>
+        <h2 class={h2}>{c.outcomes.title}</h2>
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+          {c.outcomes.stats.map(([n, t]) => (
+            <div class="border border-line bg-[#f4f1e8] p-6">
+              <p class="text-4xl font-semibold tracking-tight">{n}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-soft">{t}</p>
+            </div>
+          ))}
+        </div>
+        <div class="mt-10 grid gap-10 md:grid-cols-2">
+          <div>
+            <p class="flex items-center gap-2 font-semibold"><span class="size-2 rounded-full bg-btn"></span>Shipped</p>
+            <ul class="mt-3">{c.outcomes.shipped.map(([b, t]) => <li class="border-t border-line py-3 text-sm leading-relaxed text-ink-soft"><strong class="font-semibold text-ink">{b}</strong> {t}</li>)}</ul>
+          </div>
+          <div>
+            <p class="flex items-center gap-2 font-semibold"><span class="size-2 rounded-full border border-ink-soft"></span>Deliberately not claimed</p>
+            <ul class="mt-3">{c.outcomes.claimed.map(([b, t]) => <li class="border-t border-line py-3 text-sm leading-relaxed text-ink-soft"><strong class="font-semibold text-ink">{b}</strong> {t}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-16 border-t border-line pt-16">
+        <p class={label}>Reflection</p>
+        <h2 class={h2}>{c.reflection.title}</h2>
+        <ol class="mt-8">
+          {c.reflection.items.map(([b, t], i) => (
+            <li class="grid gap-2 border-t border-line py-6 md:grid-cols-[5rem_1fr]">
+              <span class="text-lg text-ink-soft/60">{roman[i]}</span>
+              <p class="leading-relaxed text-ink-soft"><strong class="font-semibold text-ink">{b}</strong> {t}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <footer class="bg-paper-2">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-12">
+        <a href={work} class="text-sm font-semibold text-ink-soft hover:text-btn">← All case studies</a>
+        {nx && (
+          <a href={nxHref} class="text-right">
+            <span class="block text-[0.7rem] uppercase tracking-[0.14em] text-ink-soft/70">Next</span>
+            <span class="mt-1 block font-semibold hover:text-btn">{nx.title.replace('Master Thesis: ', '')} →</span>
+          </a>
+        )}
+      </div>
+    </footer>
+  </main>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gal]').forEach((g) => {
+    const track = g.querySelector<HTMLElement>('[data-track]')!;
+    const modal = g.querySelector<HTMLDialogElement>('[data-modal]')!;
+    const big = g.querySelector<HTMLImageElement>('[data-big]')!;
+    const cap = g.querySelector<HTMLElement>('[data-cap]')!;
+    const prev = g.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = g.querySelector<HTMLButtonElement>('[data-next]')!;
+    const imgs = [...track.querySelectorAll('img')];
+    let cur = 0;
+    const mid = () => {
+      const im = imgs[0];
+      const y = im.getBoundingClientRect().top - g.getBoundingClientRect().top + im.offsetHeight / 2;
+      [prev, next].forEach((b) => (b.style.top = y + 'px'));
+    };
+    const edges = () => {};
+    imgs[0].addEventListener('load', mid);
+    addEventListener('resize', mid);
+    mid();
+    const step = () => (track.firstElementChild as HTMLElement).offsetWidth + 16;
+    prev.onclick = () => track.scrollBy({ left: -step() });
+    next.onclick = () => track.scrollBy({ left: step() });
+    track.addEventListener('scroll', edges);
+    edges();
+    const mmid = () => {
+      const r = big.getBoundingClientRect();
+      g.querySelectorAll<HTMLElement>('.mbtn').forEach((b) => (b.style.top = r.top + r.height / 2 + 'px'));
+    };
+    big.addEventListener('load', mmid);
+    addEventListener('resize', mmid);
+    const show = (i: number) => {
+      cur = (i + imgs.length) % imgs.length;
+      big.src = imgs[cur].src;
+      big.alt = imgs[cur].alt;
+      cap.textContent = imgs[cur].closest('figure')!.querySelector('figcaption')!.textContent;
+    };
+    track.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => (b.onclick = () => { show(+b.dataset.open!); modal.showModal(); }));
+    g.querySelector<HTMLElement>('[data-close]')!.onclick = () => modal.close();
+    g.querySelector<HTMLElement>('[data-mprev]')!.onclick = () => show(cur - 1);
+    g.querySelector<HTMLElement>('[data-mnext]')!.onclick = () => show(cur + 1);
+    modal.addEventListener('click', (e) => { if (e.target === modal || (e.target as HTMLElement).closest('figure') === null && !(e.target as HTMLElement).closest('button')) modal.close(); });
+    modal.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  });
+</script>
+</Base>

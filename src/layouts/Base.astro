@@ -23,8 +23,8 @@ const ogImage = new URL(`${base}media/img/falgun.jpg`, Astro.site).href;
     <meta name="theme-color" content="#0c0f1d" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body class="min-h-screen overflow-x-hidden">
+  <body class="min-h-screen overflow-x-clip">
     <slot />
-    <script>import '../scripts/consent.ts'; import '../scripts/track.ts'; import '../scripts/motion.ts'; import '../scripts/charts.ts'; import '../scripts/tour.ts'; import '../scripts/assistant.ts'; import '../scripts/lang.ts';</script>
+    <script>import '../scripts/consent.ts'; import '../scripts/track.ts'; import '../scripts/cfa.ts'; import '../scripts/motion.ts'; import '../scripts/form.ts'; import '../scripts/tour.ts'; import '../scripts/assistant.ts'; import '../scripts/lang.ts';</script>
   </body>
 </html>

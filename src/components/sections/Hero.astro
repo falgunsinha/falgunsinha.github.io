@@ -1,0 +1,55 @@
+---
+import Icon from '../Icon.astro';
+import { heroRoles, m, tagLines } from '../../data/view';
+import { profile, stats } from '../../data/content';
+---
+<section id="hero" class="grain relative isolate overflow-hidden">
+  <div class="container-x flex min-h-[100svh] flex-col justify-center pt-28 pb-8 lg:h-[100svh] lg:max-h-[960px] lg:min-h-[680px]">
+    <div class="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-10">
+      <div class="flex flex-col lg:order-1 lg:justify-between lg:gap-10 lg:pb-24">
+        <p class="flex items-center gap-2.5 text-sm text-ink-soft" data-hero-fade>
+          <span class="inline-block size-2 rounded-full bg-accent"></span>
+          <span>{profile.openTo} · {profile.location}</span>
+        </p>
+        <div>
+        <h1 class="text-[1.85rem] leading-[1.08] tracking-[-0.02em] sm:text-[2.8rem] lg:text-[3rem]" data-split>
+          {tagLines.map((l, i) => <Fragment>{i > 0 && <>{' '}<br /></>}{l}</Fragment>)}
+        </h1>
+        <p class="mt-9 max-w-[37rem] text-[1.06rem] leading-relaxed text-ink-soft" data-hero-fade>Enterprise AI, from problem definition to shipped product. I scope the system, drive the architecture decisions, and work with engineering teams on delivery. Fifteen years in complex organisations.</p>
+        <div class="btn-group mt-11 flex flex-wrap gap-3" data-hero-fade>
+          <a href="#projects" class="btn btn-primary !pl-4 !py-2">Explore my work <span class="btn-arrow"><Icon name="arrow" class="size-3.5" /></span></a>
+          <a href={m('cv/')} class="btn btn-ghost !px-5 !py-2.5">View CV</a>
+        </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center lg:order-2 lg:justify-self-end" data-hero-fade>
+        <div id="hero-photo" class="photo-hover aspect-square w-56 overflow-hidden sm:w-56 lg:w-[19rem]" data-tilt>
+          <img
+            src={m('media/img/falgun.jpg')}
+            alt={`Portrait of ${profile.name}`}
+            width="1280" height="1328"
+            class="-ml-[2%] -mt-[7.3%] block w-[104%] max-w-none"
+            fetchpriority="high" decoding="async"
+          />
+        </div>
+        <p class="eyebrow mt-6 text-center text-[0.65rem] leading-relaxed text-ink sm:text-xs" aria-label={heroRoles.join(', ')}>
+          <span class="gen-role" aria-hidden="true">
+            <span class="invisible">{heroRoles.reduce((a, b) => (b.length > a.length ? b : a))}</span>
+            <span class="gen-live" translate="no" data-generate={heroRoles.join('|')}>{heroRoles[0]}</span>
+          </span>
+        </p>
+        <dl class="mt-6 grid w-full max-w-[19rem] grid-cols-2 gap-2.5">
+          {stats.map((s) => (
+            <div class="card bg-white/70 px-3 py-3 text-center" data-hero-fade>
+              <dd class="text-3xl font-medium leading-none tracking-tight">
+                {s.value !== undefined ? <span data-count={s.value}>{s.value}</span> : <span>{s.text}</span>}
+              </dd>
+              <dt class="mt-2 text-xs leading-tight text-ink-soft">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

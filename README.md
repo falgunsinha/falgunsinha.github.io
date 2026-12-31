@@ -24,7 +24,7 @@ Job descriptions are never stored.
 
 The same panel has **Ask about Falgun** feature too.
 
-- **Model and retrieval.** It runs on Mistral Small 3.1 on Cloudflare Workers AI, with retrieval from Vectorize. Open source & completely free (with some limits)
+- **Model and retrieval.** It runs on Gemini through Supabase Edge Functions, with retrieval from Postgres and pgvector (gte-small embeddings) plus keyword matching for exact terms.
 - **Sources.** Every answer carries source chips and shows citations. Hovering one shows the quoted passage beside a snapshot of the CV page or site section it came from.
 - **Cache.** Repeat questions are answered from a cache, so they cost no model calls.
 - **Fallback.** If the AI backend is unavailable, an in-browser search answers instead.
@@ -37,7 +37,7 @@ The same panel has **Ask about Falgun** feature too.
 
 The language picker translates the whole page along with chatbot. Chatbot answers also come back in the chosen language.
 
-- **Engine.** Mistral translates in batches through the Worker. Results are cached in D1 and in the browser, so a language loads instantly the second time.
+- **Engine.** DeepL Free translates in batches through a Supabase function, with Gemini for the languages DeepL lacks. Results are cached in Postgres and in the browser, so a language loads instantly the second time.
 - **Names and job titles.** Names are never translated. Job titles follow the wording used in local job ads.
 
 ![German with language picker](public/media/img/screenshots/language.webp)
@@ -47,6 +47,16 @@ The language picker translates the whole page along with chatbot. Chatbot answer
 A guided tour of about one minute spotlights each section. Visitors can play it on its own or step through it.
 
 ![Tour](public/media/img/screenshots/tour.webp)
+
+### Visitor statistics with a 7-day forecast
+
+A live Visitors section shows daily visits, sessions, countries and locations, with a forecast of the next 7 days.
+
+- **Forecast.** A negative binomial model, fitted in the browser, predicts daily visits. It accounts for Fridays, weekends and German holidays, and shows an 80% prediction interval around the forecast.
+- **Chart.** Hover for the exact values, drag the range slider below it to zoom in, or open the data as a table.
+- **Privacy.** Counts are first-party and anonymous. The section loads its data only after consent.
+
+![Visitors](public/media/img/screenshots/stats.webp)
 
 ### Responsive on every device
 
@@ -63,22 +73,22 @@ The layout adapts to desktops, laptops, tablets and mobile phones.
 ```
 GitHub Pages (Astro static site)
    │
-   ├── /chat  /fit  ─────► Cloudflare Worker ──► Workers AI (Mistral Small 3.1, embeddings)
-   ├── /tr             │                      ├─► Vectorize (CV & site chunks)
-   └── /t  /stats      │                      ├─► KV (answer cache, version)
-                       │                      └─► D1 (translations, visits)
-                       └── cron every 15 min ─► Resend (visit summaries)
+   ├── /chat  /fit  /tr ─► Supabase Edge Functions ─► Gemini, DeepL
+   │                        └─► Postgres + pgvector (chunks, answer and translation caches)
+   └── /t  /stats ───────► Cloudflare Worker ─► D1 (visits)
+                            └── cron every 15 min ─► Resend (visit summaries)
 ```
 
 - **Privacy first.** Visit statistics and hCaptcha load only after consent. Analytics are first-party, with no third-party trackers.
-- **Incremental knowledge base.** `fitanalyser/build.py` embeds only the CV and site sections that changed, deletes removed ones, and waits for Vectorize to apply them before switching versions.
+- **Incremental knowledge base.** `fitanalyser/build.py` embeds only the CV and site sections that changed, deletes removed ones, and resets the answer cache.
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
 | Frontend | Astro, TypeScript, Tailwind CSS v4 |
-| AI backend | Cloudflare Workers, Workers AI (Mistral Small 3.1), Vectorize, KV, D1 |
+| AI backend | Supabase Edge Functions, Postgres and pgvector, Gemini, DeepL |
+| Analytics | Cloudflare Worker and D1, Cloudflare Web Analytics |
 | Knowledge pipeline | Python |
 | Services | Web3Forms, hCaptcha, Resend |
 
@@ -90,7 +100,7 @@ GitHub Pages (Astro static site)
 ├── src/
 │   ├── pages/index.astro          the single-page site
 │   ├── layouts/Base.astro         <head>, meta tags, fonts
-│   ├── components/                Assistant, Tour, Lang, Consent, FlowDiagram, Stats, SectionHead, Icon
+│   ├── components/                Assistant, Tour, Lang, Consent, PipelineFlow, Stats, SectionHead, Icon
 │   ├── scripts/                   assistant, lang (translator), tour, motion, consent, track
 │   ├── data/
 │   │   ├── content.ts             all copy: profile, experience, projects, credentials
@@ -102,8 +112,9 @@ GitHub Pages (Astro static site)
 │       ├── img/                   image contents
 │       ├── videos/                video contents
 │       └── docs/                  CV and project slides
-├── worker/                        Cloudflare Worker: chat, fit, translation, analytics
-│   ├── src/                       index.ts, tr.ts, track.ts
+├── supabase/                      Edge Functions (chat, fit, tr, embed) and migrations
+├── worker/                        Cloudflare Worker: visit analytics
+│   ├── src/                       index.ts, track.ts
 │   ├── schema.sql                 D1 tables
 │   └── wrangler.toml
 ├── fitanalyser/                   knowledgebase build (Python) and prompts
@@ -137,19 +148,16 @@ The site runs without any keys, until you add them.
 
 ### 3. AI backend
 
-This needs a free Cloudflare account.
+This needs a free Supabase project, a Gemini key and a DeepL Free key.
 
 ```bash
-cd worker && npm install
-npx wrangler login
-npx wrangler vectorize create portfolio --dimensions=768 --metric=cosine
-npx wrangler kv namespace create assistant          # paste the id into wrangler.toml
-npx wrangler d1 create portfolio-visits             # paste the id into wrangler.toml
-npx wrangler d1 execute portfolio-visits --remote --file=schema.sql
-npm run deploy
+npx supabase login && npx supabase link --project-ref <ref>
+npx supabase db push
+npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=... DEEPL_KEY=... SB_SECRET_KEY=... ORIGINS=https://<you>.github.io SALT=...
+npx supabase functions deploy --no-verify-jwt
 ```
 
-Put the Worker URL and your Cloudflare keys in `.env` (see `.env.example`). Then build the knowledge base, and run it again whenever your CV or `content.ts` changes:
+Visit analytics use a Cloudflare Worker with D1 (`cd worker && npm install && npm run deploy`). Put the keys in `.env` (see `.env.example`), then build the knowledge base, and run it again whenever your CV or `content.ts` changes:
 
 ```bash
 python3 -m venv fitanalyser/.venv && fitanalyser/.venv/bin/pip install -r fitanalyser/requirements.txt
@@ -160,7 +168,7 @@ fitanalyser/.venv/bin/python fitanalyser/build.py
 
 1. Create a repository named `<your-username>.github.io` and push to `main`.
 2. In the repository settings, set Pages → Source to GitHub Actions.
-3. Add the secret `WEB3FORMS_KEY` and the variable `AI_URL` (your Worker URL).
+3. Add the secret `WEB3FORMS_KEY` and the variables `API_URL` (your Supabase functions URL), `STATS_URL` (your Worker URL) and `CF_BEACON` (Cloudflare Web Analytics token, optional).
 
 ## License
 

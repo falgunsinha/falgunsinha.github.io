@@ -1,0 +1,23 @@
+---
+import SectionHead from '../SectionHead.astro';
+import Icon from '../Icon.astro';
+import { capIcons } from '../../data/view';
+import { capabilities } from '../../data/content';
+---
+<section id="capabilities" class="py-24 md:py-32">
+  <div class="container-x">
+    <SectionHead num="05" title="Capabilities" sub="The skills I use to take AI products from discovery to production." />
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {capabilities.map((c, i) => (
+        <article class="card flex flex-col p-5 md:p-6" data-reveal>
+          <div class="flex items-center justify-between">
+            <span class:list={['grid size-8 place-items-center bg-accent-soft text-accent']}><Icon name={capIcons[i] ?? 'spark'} class="size-4" /></span>
+            <span class="num-serif text-ink-soft">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+          <h3 class="mt-5 text-xl md:text-2xl">{c.title}</h3>
+          <ul class="mt-5 space-y-2.5 text-[0.95rem] leading-snug text-ink-soft">{c.items.map((x) => <li>{x}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

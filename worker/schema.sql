@@ -22,10 +22,3 @@ CREATE TABLE IF NOT EXISTS events (
   n INTEGER
 );
 CREATE INDEX IF NOT EXISTS events_sid ON events (sid);
--- Page translations: one row per language and text (k is a hash of the English text).
-CREATE TABLE IF NOT EXISTS tr (
-  lang TEXT,
-  k TEXT,
-  v TEXT,
-  PRIMARY KEY (lang, k)
-);

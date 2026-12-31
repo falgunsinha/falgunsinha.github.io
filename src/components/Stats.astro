@@ -3,54 +3,55 @@
 import SectionHead from './SectionHead.astro';
 interface Props { num: string }
 const { num } = Astro.props;
-const api = (import.meta.env.PUBLIC_AI_URL ?? '').replace(/\/$/, '');
+const api = (import.meta.env.PUBLIC_STATS_URL ?? '').replace(/\/$/, '');
 const tiles = [
   ['visitors', 'Visitors, all time'], ['today', 'Visitors today'], ['sessions', 'Sessions, all time'],
   ['forecast', 'Sessions, next'], ['countries', 'Countries'], ['places', 'Locations'],
 ];
 const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sources', 'Sources']];
 ---
-<section id="stats" class="py-24 md:py-32" data-api={api}>
+<section id="stats" class="grain py-24 md:py-32" data-api={api}>
   <div class="container-x">
     <SectionHead num={num} title="Visitors" />
-    <div class="grid gap-5 lg:grid-cols-2" data-reveal>
-      <div class="card p-6">
-        <p class="eyebrow text-xs text-label">Visitors with forecast</p>
-        <div class="group relative mt-3">
-          <div class="h-[420px] w-full" data-chart role="img" aria-label="Daily sessions, a test of the forecast on the last 7 days, and the next 7 days"></div>
-          <button type="button" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-white/30 bg-[rgb(17_19_21/0.6)] px-4 py-1.5 text-sm font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" data-zoom>Zoom</button>
+    <div class="grid gap-5 lg:grid-cols-[1.3fr_1fr]" data-reveal>
+      <div class="card overflow-hidden !bg-white p-6">
+        <div class="relative">
+          <p class="eyebrow text-xs text-label">Visitors with forecast</p>
+          <div class="absolute right-0 top-0 z-10 flex flex-col border border-line bg-white px-1.5 py-0.5 text-[0.6rem] leading-[1.35] text-ink-soft" data-legend>
+            <p class="flex items-center gap-1.5"><span class="relative inline-block h-2 w-3"><i class="absolute inset-x-0 top-1/2 h-px bg-[#3746f5]"></i></span>Actual</p>
+            <p class="flex items-center gap-1.5"><span class="relative inline-block h-2 w-3"><i class="absolute inset-x-0 top-1/2 border-t border-dashed border-[#d94701]"></i></span>Forecast</p>
+            <p class="flex items-center gap-1.5"><i class="inline-block h-[5px] w-2.5 bg-[#f8d4c0]"></i>Prediction interval</p>
+          </div>
         </div>
-        <div class="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-ink-soft">
-          <p class="flex items-center gap-1.5"><span class="relative inline-block h-3 w-6"><i class="absolute inset-x-0 top-1/2 h-px bg-[#008FFB]"></i><i class="absolute left-1/2 top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#008FFB] ring-[1.5px] ring-white"></i></span>Actual</p>
-          <p class="flex items-center gap-1.5"><span class="relative inline-block h-3 w-6"><i class="absolute inset-x-0 top-1/2 border-t border-dashed border-[#00E396]"></i><i class="absolute left-1/2 top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00E396] ring-[1.5px] ring-white"></i></span>Forecast</p>
-          <p class="flex items-center gap-1.5"><i class="inline-block h-[5px] w-5 bg-[#c9f7e6]"></i>Prediction interval</p>
+        <div class="relative mt-3">
+          <div class="h-[350px] w-full bg-white" data-chart role="img" aria-label="Daily sessions, a test of the forecast on the last 7 days, and the next 7 days"></div>
         </div>
-        <details class="mt-2 text-xs text-ink-soft">
+        <details class="-mx-6 -mb-6 mt-4 border-t border-line bg-[#fbfaf6] px-6 py-3 text-xs text-ink-soft">
           <summary class="cursor-pointer">Show as table</summary>
           <div class="mt-2 w-full" data-table></div>
         </details>
       </div>
       <div class="grid grid-cols-2 auto-rows-fr gap-5 max-lg:order-first">
         {tiles.map(([k, t]) => (
-          <div class="card flex flex-col justify-center p-5">
-            <p class="text-3xl" data-k={k}>–</p>
-            <p class="eyebrow mt-2 text-xs text-label">{t}{k === 'forecast' && <span class="block whitespace-nowrap">7 days forecast</span>}</p>
+          <div class="card flex flex-col justify-center bg-white/70 px-3 py-3 text-center">
+            <p class="text-3xl font-medium leading-none tracking-tight" data-k={k}>–</p>
+            <p class="mt-2 text-xs leading-tight text-ink-soft">{t}{k === 'forecast' && <span class="block whitespace-nowrap">7 days forecast</span>}</p>
           </div>
         ))}
       </div>
     </div>
     <div class="mt-5 grid gap-5 md:grid-cols-3" data-reveal>
       {lists.map(([k, t]) => (
-        <div class="card p-6"><p class="eyebrow mb-4 text-xs text-label">{t}</p><div class="space-y-3 text-sm" data-list={k}></div></div>
+        <div class="card !bg-white p-6"><p class="eyebrow mb-4 text-xs text-label">{t}</p><div class="grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1.5" data-list={k}></div></div>
       ))}
     </div>
   </div>
-  <dialog class="m-auto w-[90%] max-w-[1000px] rounded-2xl bg-paper p-6 text-ink backdrop:bg-[rgb(5_7_13/0.85)] backdrop:backdrop-blur-md" data-lenis-prevent>
+  <dialog class="m-auto w-[90%] max-w-[1000px] rounded-2xl bg-white p-6 text-ink backdrop:bg-[rgb(5_7_13/0.85)] backdrop:backdrop-blur-md" data-lenis-prevent>
     <div class="flex items-center justify-between gap-3">
       <p class="eyebrow text-xs text-label">Visitors with forecast</p>
-      <form method="dialog"><button class="cursor-pointer px-2 text-2xl leading-none" aria-label="Close">×</button></form>
+      <form method="dialog" class="flex items-center gap-4"><button class="cursor-pointer px-2 text-2xl leading-none" aria-label="Close">×</button></form>
     </div>
-    <div class="mt-3 h-[60vh] w-full" data-chart-large></div>
+    <div class="mt-3 h-[60vh] w-full bg-white" data-chart-large></div>
   </dialog>
 </section>
 
@@ -72,13 +73,13 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
   const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-  // One labelled bar per row; the title shows on hover.
-  const rows = (key: string, list: [string, number, string][]) => {
-    const top = Math.max(1, ...list.map((r) => r[1]));
-    $(`[data-list="${key}"]`).innerHTML = list.map(([name, n, note]) => `<div title="${esc(`${name}: ${note}`)}">
-      <p class="flex justify-between gap-3"><span>${esc(name)}</span><b class="shrink-0">${n}</b></p>
-      <div class="mt-1 h-1.5 rounded bg-line"><div class="h-full rounded bg-accent" style="width:${(n / top) * 100}%"></div></div>
-      <p class="mt-1 text-xs text-ink-soft">${esc(note)}</p></div>`).join('');
+  // One bar per row, value on hover; a square-root scale keeps small values visible.
+  const rows = (key: string, list: [string, number, string][], root = false) => {
+    const f = (n: number) => (root ? Math.sqrt(n) : n);
+    const top = Math.max(1, ...list.map((r) => f(r[1])));
+    $(`[data-list="${key}"]`).innerHTML = list.map(([name, n, note]) => `<div class="group col-span-2 grid grid-cols-subgrid items-center" title="${esc(`${name}: ${note}`)}">
+      <span class="whitespace-nowrap text-[0.65rem] leading-none text-ink-soft">${esc(name)}</span>
+      <div class="flex items-center gap-2"><div class="h-2 bg-[#9fffcb]" style="width:calc(${(f(n) / top) * 96}% + 2px)"></div><b class="shrink-0 text-[0.65rem] font-medium leading-none text-ink-soft opacity-0 transition-opacity group-hover:opacity-100">${n}</b></div></div>`).join('');
   };
 
   const DAY = 864e5;
@@ -120,16 +121,22 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
     rows('devices', s.segment_detail.map((g) => [g.name, g.sessions,
       `${Math.round(g.share * 100)}% of sessions · ${Object.keys(g.browsers).join(', ')}`]));
     rows('countries', s.countries.slice(0, 12).map((c) => [c.country ? name.of(c.country)! : 'Unknown', c.n,
-      `${many(c.n, 'session')}${c.places ? ` from ${many(c.places, 'location')}` : ''}`]));
-    rows('sources', s.sources.map((c) => [c.ref || 'Direct', c.n, many(c.n, 'session')]));
+      `${many(c.n, 'session')}${c.places ? ` from ${many(c.places, 'location')}` : ''}`]), true);
+    rows('sources', s.sources.map((c) => [c.ref || 'Direct', c.n, many(c.n, 'session')]), true);
 
     table(list);
     const { draw: plot } = await import('../scripts/chart');
     const box = $('[data-chart]'), large = $('[data-chart-large]'), modal = el!.querySelector('dialog')!;
-    plot(box, list);
-    $('[data-zoom]').addEventListener('click', () => {
+    plot(box, list.slice(-44));
+    box.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-chart] > div:first-child')) return;
+      if (!modal.querySelector('[data-legend]')) {
+        const key = el!.querySelector('[data-legend]')!.cloneNode(true) as HTMLElement;
+        key.classList.remove('absolute', 'right-0', 'top-0');
+        modal.querySelector('form')!.prepend(key);
+      }
       modal.showModal();
-      plot(large, list, false);
+      plot(large, list);
     });
     modal.addEventListener('click', (e) => e.target === modal && modal.close());
   };
@@ -141,6 +148,7 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
 </script>
 
 <style is:global>
+  #stats [data-chart] > div:first-child, #stats [data-chart] > div:first-child * { cursor: zoom-in !important; }
   #stats .apexcharts-gridline { stroke-width: 0.5px; }
   /* Placeholder markers for empty points, which Apex grows to a dot at the bottom on hover. */
   #stats .apexcharts-series-markers-wrap > g:not(.apexcharts-series-markers) .apexcharts-marker { display: none; }
@@ -152,5 +160,5 @@ const lists = [['devices', 'Visitor devices'], ['countries', 'Countries'], ['sou
   #stats .apexcharts-tooltip-series-group { line-height: 1.1 !important; align-items: center; }
   #stats .apexcharts-tooltip-y-group { padding: 2px 0 !important; }
   #stats .apexcharts-tooltip-marker { width: 8px; height: 8px; margin-right: 6px; }
-  #stats .apexcharts-tooltip-series-group-0 .apexcharts-tooltip-marker { color: #c9f7e6 !important; }
+  #stats .apexcharts-tooltip-series-group-0 .apexcharts-tooltip-marker { color: #f8d4c0 !important; }
 </style>

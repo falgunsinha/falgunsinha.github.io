@@ -1,0 +1,111 @@
+---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { certifications, profile } from '../data/content';
+import { cv } from '../data/cv';
+
+const base = import.meta.env.BASE_URL;
+const m = (p: string) => `${base}${p}`;
+const pdf = `${m(profile.cv)}?v=${createHash('sha1').update(readFileSync(`public/${profile.cv}`)).digest('hex').slice(0, 8)}`;
+const { personal: me } = cv;
+---
+<Base title={`CV — ${cv.name}`} description={cv.summary}>
+  <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
+      <a href={base} class="flex items-center gap-2.5">
+        <img src={m('media/img/icons/logo.svg')} alt="" width="24" height="24" class="size-6" />
+        <span class="font-serif text-xl leading-none" translate="no">{cv.name}</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href={base} class="btn btn-ghost w-36 justify-center !pl-1 !pr-4 !py-[5.5px] text-sm"><span class="btn-arrow !size-5"><Icon name="arrow" class="size-3 rotate-180" /></span>Back to site</a>
+        <a href={pdf} download class="btn btn-primary w-36 justify-center border border-transparent !px-4 !py-[5.5px] text-sm">Download PDF</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-5 py-10 md:py-14">
+    <div class="flex items-center gap-6 md:gap-8">
+      <img src={m('media/img/falgun.jpg')} alt={`Portrait of ${cv.name}`} width="160" height="160" class="size-24 rounded-full object-cover object-top md:size-36" />
+      <h1 class="text-3xl tracking-tight md:text-5xl" translate="no">{cv.name}</h1>
+    </div>
+
+    <div class="mt-12 grid gap-12 md:grid-cols-[1fr_1.7fr]">
+      <div class="space-y-10">
+        <section><h2 class="cv-h">Summary</h2><p class="text-sm leading-relaxed text-ink-soft">{cv.summary}</p></section>
+        <section>
+          <h2 class="cv-h">Skills</h2>
+          <ul class="space-y-1 text-sm text-ink-soft">{cv.skills.map((k) => <li>· {k}</li>)}</ul>
+        </section>
+        <section>
+          <h2 class="cv-h">Education</h2>
+          <div class="space-y-5 text-sm">
+            {cv.education.map((e) => (
+              <article>
+                <p class="font-semibold">{e.school}</p>
+                {e.school2 && <p class="font-semibold">{e.school2}</p>}
+                <p class="mt-1 font-mono text-xs text-ink-soft">{e.period}</p>
+                <p class="text-ink-soft">{e.degree}</p>
+                <p class="text-ink-soft">{e.field}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 class="cv-h">Certifications</h2>
+          <ul class="space-y-3 text-sm">{cv.certifications.map(([n, by], i) => (
+            <li>
+              {certifications[i]?.url ? <a href={certifications[i].url} target="_blank" rel="noopener" class="font-semibold hover:text-btn">{n}</a> : <p class="font-semibold">{n}</p>}
+              <p class="text-ink-soft">{by}</p>
+            </li>
+          ))}</ul>
+        </section>
+        <section>
+          <h2 class="cv-h">Achievements</h2>
+          <ul class="space-y-3 text-sm leading-relaxed text-ink-soft">{cv.achievements.map((a) => <li>{a}</li>)}</ul>
+        </section>
+      </div>
+
+      <div class="space-y-10">
+        <section>
+          <h2 class="cv-h">Personal details</h2>
+          <ul class="space-y-2 text-sm text-ink-soft">
+            <li class="flex items-center gap-3"><Icon name="pin" class="size-4 shrink-0 text-btn" />{me.address}</li>
+            <li class="flex items-center gap-3"><Icon name="phone" class="size-4 shrink-0 text-btn" />{me.phone}</li>
+            <li class="flex items-center gap-3"><Icon name="mail" class="size-4 shrink-0 text-btn" /><a href={`mailto:${me.email}`} class="hover:text-btn">{me.email}</a></li>
+            <li class="flex items-center gap-3"><Icon name="linkedin" class="size-4 shrink-0 text-btn" /><a href={profile.linkedin} target="_blank" rel="noopener" class="hover:text-btn">{me.linkedin}</a></li>
+            <li class="flex items-center gap-3"><Icon name="globe" class="size-4 shrink-0 text-btn" /><a href={base} class="hover:text-btn">{me.web}</a></li>
+          </ul>
+        </section>
+        <section>
+          <h2 class="cv-h">Professional experience</h2>
+          <div class="space-y-6">
+            {cv.experience.map((j) => (
+              <article>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="font-sans text-sm font-semibold">{j.company}</h3><span class="font-mono text-xs text-ink-soft">{j.period}</span></div>
+                <p class="text-sm text-ink-soft">{j.role}</p>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-soft">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 class="cv-h">Projects</h2>
+          <div class="space-y-6">
+            {cv.projects.map((p) => (
+              <article>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="font-sans text-sm font-semibold">{p.title}</h3><span class="font-mono text-xs text-ink-soft">{p.period}</span></div>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-soft">{p.points.map((pt) => <li>{pt}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .cv-h { margin-bottom: 1rem; border-bottom: 1px solid var(--color-line); padding-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-label); }
+</style>

@@ -1,0 +1,65 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { owner, updated } from '../data/legal';
+---
+<Legal title="Datenschutzerklärung" description="Informationen zur Verarbeitung personenbezogener Daten nach Art. 13 DSGVO">
+  <p>Stand: {updated}</p>
+  <p>Der Schutz Ihrer personenbezogenen Daten ist mir wichtig. Diese Website ist ein privates berufliches Portfolio. Nachfolgend informiere ich Sie nach Art. 13 DSGVO darüber, welche Daten beim Besuch und bei der Nutzung der Website verarbeitet werden.</p>
+
+  <h2>1. Verantwortlicher</h2>
+  <address>{owner.name}<br />{owner.street}<br />{owner.city}<br />{owner.country}<br />E-Mail: <a href={`mailto:${owner.email}`}>{owner.email}</a></address>
+
+  <h2>2. Hosting (GitHub Pages)</h2>
+  <p>Die Website wird über GitHub Pages ausgeliefert (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet der Anbieter technisch notwendige Verbindungsdaten wie IP-Adresse, Datum und Uhrzeit, abgerufene Datei, Browser und Referrer in Server-Logfiles. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer und fehlerfreier Betrieb). Eine Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss zum EU-US Data Privacy Framework bzw. auf Standardvertragsklauseln.</p>
+
+  <h2>3. Server-Funktionen (Cloudflare und Supabase)</h2>
+  <p>Für die Besuchsstatistik läuft ein Server-Dienst bei Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (Cloudflare Workers und D1). Für KI-Assistent und Übersetzung laufen Server-Funktionen bei Supabase (Rechenzentrum in Irland, EU) mit einer Datenbank, in der Wissensbasis, zwischengespeicherte Antworten und Übersetzungen liegen. Beide Anbieter verarbeiten als Auftragsverarbeiter die IP-Adresse Ihrer Anfrage. Ich speichere die IP-Adresse nicht. Details zu den einzelnen Funktionen finden Sie unten.</p>
+
+  <h2>4. Lokale Speicherung im Browser</h2>
+  <p>Es werden keine Cookies gesetzt. Die Website nutzt den lokalen Speicher (Local Storage) Ihres Browsers für folgende Einträge:</p>
+  <ul>
+    <li><strong>consent:</strong> Ihre Auswahl im Datenschutz-Banner mit Datum, damit Sie nicht bei jedem Besuch erneut gefragt werden.</li>
+    <li><strong>lang:</strong> die gewählte Sprache.</li>
+    <li><strong>tour-seen:</strong> ob Sie die Seitentour bereits gesehen haben.</li>
+    <li><strong>tr5:Sprachcode:</strong> die übersetzten Seitentexte, nachdem Sie eine andere Sprache gewählt haben, damit sie nicht erneut geladen werden müssen.</li>
+    <li><strong>notrack:</strong> nur, wenn Sie die Besuchsmessung über den Parameter <em>?notrack</em> ausgeschaltet haben.</li>
+  </ul>
+  <p>Diese Einträge sind für von Ihnen gewünschte Funktionen erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG), die Verarbeitung beruht auf Art. 6 Abs. 1 lit. f DSGVO. Sie verbleiben in Ihrem Browser und können dort jederzeit gelöscht werden.</p>
+
+  <h2>5. Einwilligung und Cookie settings</h2>
+  <p>Beim ersten Besuch erscheint ein Banner, in dem Sie die optionalen Funktionen (anonyme Besuchsstatistik, Spam-Schutz) zulassen oder ablehnen können. Beide sind standardmäßig aus. Ihre Auswahl können Sie jederzeit mit Wirkung für die Zukunft über „Cookie settings“ im Seitenfuß ändern oder widerrufen. Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt (Art. 7 Abs. 3 DSGVO).</p>
+
+  <h2>6. Anonyme Besuchsstatistik</h2>
+  <p>Nur wenn Sie im Banner zustimmen, sendet die Website Messdaten an meinen Server bei Cloudflare. Ohne Ihre Zustimmung werden keine Messdaten übertragen. Gespeichert werden: ungefährer Standort (Stadt, Region, Land) und Zeitzone aus den Verbindungsdaten, Name des Netzwerkanbieters, Gerätetyp, Betriebssystem, Browser, Sprache, Bildschirmgröße, Herkunftsseite (Referrer), aufgerufene Seite, aktive Zeit, Scrolltiefe sowie Klicks auf einzelne Elemente und gestellte Fragen an den Assistenten. Die IP-Adresse wird nicht gespeichert; zur Wiedererkennung innerhalb der Statistik wird lediglich ein mit einem geheimen Wert gesalzener Hash aus IP-Adresse und Browserkennung abgelegt. Die Kennung eines Besuchs besteht nur für den jeweiligen Seitenaufruf.</p>
+  <p>Zusätzlich lade ich, ebenfalls nur nach Ihrer Zustimmung, die Reichweitenmessung Cloudflare Web Analytics (Cloudflare, Inc., USA). Sie arbeitet ohne Cookies und ohne Speicherung im Browser und erfasst Seitenaufrufe, Herkunftsseite, Land, Browser, Betriebssystem und Gerätetyp in aggregierter Form. Ohne Zustimmung wird das Skript nicht geladen.</p>
+  <p>Zu jedem Besuch erhalte ich eine Zusammenfassung per E-Mail. Die Daten werden etwa 13 Monate gespeichert. Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Sie können sie jederzeit über „Cookie settings“ im Seitenfuß widerrufen.</p>
+
+  <h2>7. KI-Assistent und Job-Fit-Check</h2>
+  <p>Wenn Sie dem Assistenten eine Frage stellen oder im Fit-Check eine Stellenbeschreibung eingeben, wird der eingegebene Text an meine Server-Funktion bei Supabase (Irland, EU) gesendet und dort zusammen mit passenden Auszügen aus meinem Lebenslauf an das KI-Modell Gemini von Google (Google LLC bzw. Google Ireland Limited, Server auch in den USA) übermittelt. Antworten auf Fragen werden bis zu 30 Tage zwischengespeichert, damit gleiche Fragen schneller beantwortet werden können. Zum Schutz vor Missbrauch wird für einen Tag ein mit einem geheimen Wert gesalzener Hash Ihrer IP-Adresse gespeichert, nicht die IP-Adresse selbst. Eine Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss zum EU-US Data Privacy Framework bzw. auf Standardvertragsklauseln. Bitte geben Sie keine personenbezogenen Daten Dritter oder vertrauliche Informationen ein, da Google Eingaben je nach Tarif zur Verbesserung seiner Dienste verwenden kann. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b bzw. f DSGVO.</p>
+  <p>Ist der KI-Dienst nicht erreichbar, bietet die Website eine Ersatzsuche an. Dafür lädt Ihr Browser (nur bei Bedarf, einmalig) ein kleines Sprachmodell von Hugging Face (Hugging Face, Inc., USA) sowie die zugehörige Programmbibliothek über den Dienst jsDelivr (Content-Delivery-Network). Die Auswertung Ihrer Frage findet dann lokal in Ihrem Browser statt. Dabei erhalten die Anbieter technisch bedingt Ihre IP-Adresse. Gleiches gilt für den Job-Fit-Check im Offline-Modus. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
+
+  <h2>8. Übersetzung</h2>
+  <p>Wählen Sie eine andere Sprache, werden die Texte der Seite (keine personenbezogenen Daten) zur maschinellen Übersetzung an meine Server-Funktion bei Supabase (Irland, EU) gesendet und dort an den Dienst DeepL (DeepL SE, Köln, Deutschland) weitergegeben. Für Sprachen, die DeepL nicht anbietet, übersetzt stattdessen Google Gemini (siehe Abschnitt 7). Die Übersetzungen werden in der Datenbank bei Supabase gespeichert und wiederverwendet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
+
+  <h2>9. Kontaktformular und E-Mail</h2>
+  <p>Wenn Sie das Formular absenden, werden Name, E-Mail-Adresse und Nachricht über den Dienst Web3Forms an mein E-Mail-Postfach weitergeleitet und ausschließlich zur Bearbeitung Ihrer Anfrage verwendet. Gleiches gilt bei direkter Kontaktaufnahme per E-Mail. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b bzw. f DSGVO. Die Daten werden gelöscht, sobald die Anfrage erledigt ist und keine Aufbewahrungspflichten entgegenstehen.</p>
+  <p>Zum Schutz vor Spam setzt das Formular hCaptcha (Intuition Machines, Inc., USA) ein. Der Dienst wird erst nach Ihrer Einwilligung im Banner geladen und kann Cookies setzen; dabei werden Ihre IP-Adresse und Browserdaten an den Anbieter übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Ohne Einwilligung kann das Formular nicht abgesendet werden; Sie können mir stattdessen eine E-Mail schreiben.</p>
+
+  <h2>10. Schriftarten</h2>
+  <p>Die verwendeten Schriftarten sind lokal eingebunden und werden von der Website selbst ausgeliefert. Es findet keine Verbindung zu Servern von Google oder anderen Anbietern statt.</p>
+
+  <h2>11. Externe Links</h2>
+  <p>Die Website verlinkt auf externe Dienste, zum Beispiel LinkedIn und GitHub. Mit dem Klick verlassen Sie diese Website; auf die Datenverarbeitung der Anbieter habe ich keinen Einfluss. Es gelten deren Datenschutzbestimmungen.</p>
+
+  <h2>12. Verschlüsselung</h2>
+  <p>Die Seite nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung.</p>
+
+  <h2>13. Ihre Rechte</h2>
+  <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) und Widerruf erteilter Einwilligungen mit Wirkung für die Zukunft (Art. 7 Abs. 3). Eine formlose Nachricht an <a href={`mailto:${owner.email}`}>{owner.email}</a> genügt.</p>
+
+  <h2>14. Beschwerderecht</h2>
+  <p>Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts oder Arbeitsplatzes. Für Bayern ist dies das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.</p>
+
+  <h2>15. Änderungen</h2>
+  <p>Ich passe diese Erklärung an, wenn Änderungen an der Website oder an rechtlichen Vorgaben dies erfordern. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+</Legal>

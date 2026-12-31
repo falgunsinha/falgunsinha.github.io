@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // Guided tour: intro card, then a floating step card (scripts/tour.ts).
 ---
 <div id="tour" hidden>
@@ -18,15 +19,15 @@
     <p data-tour-desc class="mt-2 text-[0.95rem] leading-relaxed text-ink-soft" aria-live="polite"></p>
 
     <div data-tour-intro class="mt-6 space-y-3">
-      <button type="button" data-tour-play-all class="btn btn-primary w-full justify-center !rounded-xl !py-3.5">Play the tour (about 1 min)</button>
-      <button type="button" data-tour-step-all class="w-full rounded-xl border border-line py-3.5 text-[0.95rem] font-medium transition hover:border-accent hover:text-accent">Step through it</button>
+      <button type="button" data-tour-play-all class="btn btn-primary w-full justify-center !py-2.5">Play the tour (about 1 min) <span class="btn-arrow"><Icon name="arrow" class="size-3.5" /></span></button>
+      <button type="button" data-tour-step-all class="w-full border border-line py-3.5 text-[0.95rem] font-medium transition hover:border-btn hover:text-btn">Step through it</button>
       <div class="flex justify-end pt-1">
         <button type="button" data-tour-skip class="px-2 py-1 text-sm font-semibold text-ink-soft hover:text-ink">Skip</button>
       </div>
     </div>
 
     <div data-tour-controls class="mt-5 hidden">
-      <div class="h-1 overflow-hidden rounded-full bg-gray-pale"><div data-tour-bar class="h-full w-0 rounded-full bg-accent"></div></div>
+      <div class="h-1 overflow-hidden bg-gray-pale"><div data-tour-bar class="h-full w-0 bg-btn"></div></div>
       <div class="mt-4 flex items-center justify-between gap-2">
         <button type="button" data-tour-skip class="px-1 py-1 text-sm font-semibold text-ink-soft hover:text-ink">End tour</button>
         <div class="flex items-center gap-2">
@@ -37,7 +38,7 @@
             <svg data-icon="pause" viewBox="0 0 24 24" class="size-4" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
             <svg data-icon="play" viewBox="0 0 24 24" class="hidden size-4" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
           </button>
-          <button type="button" data-tour-next class="btn btn-primary !rounded-xl !px-4 !py-2 text-sm">Next</button>
+          <button type="button" data-tour-next class="btn btn-primary !pl-4 !py-1.5 text-sm">Next <span class="btn-arrow"><Icon name="arrow" class="size-3.5" /></span></button>
         </div>
       </div>
     </div>
