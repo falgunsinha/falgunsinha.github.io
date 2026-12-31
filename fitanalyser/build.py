@@ -29,6 +29,7 @@ OUT = ROOT / 'public' / 'assistant'
 GEN = ROOT / 'supabase' / 'functions' / '_shared' / 'gen.ts'
 ALIAS_COS = 0.9
 MODEL = 'Xenova/gte-small'
+CV_DIR = 'media/docs/cv'
 DIM = 384
 
 # Every built page is indexed except what is listed here.
@@ -206,10 +207,18 @@ def chunks(c):
     for x in c['capabilities']:
         add('Capabilities', 'Capabilities', '#capabilities',
             f"{x['title']}: {j(x['items'])}.")
-    cv = ROOT / 'public' / p['cv']
-    for page, text in cv_chunks(cv) if cv.exists() else []:
-        add('CV', 'CV', f"{p['cv']}#page={page}", text, split=False)
+    cv = cv_file()
+    for page, text in cv_chunks(ROOT / 'public' / cv):
+        add('CV', 'CV', f'{cv}#page={page}', text, split=False)
     return out + page_chunks(out)
+
+
+def cv_file():
+    """Path of the one *cv.pdf in the cv folder, relative to public."""
+    found = sorted((ROOT / 'public' / CV_DIR).glob('*[cC][vV].pdf'))
+    if len(found) != 1:
+        sys.exit(f'Expected one *cv.pdf in public/{CV_DIR}, found {len(found)}.')
+    return f'{CV_DIR}/{found[0].name}'
 
 
 def cv_chunks(pdf, size=1200, overlap=300):

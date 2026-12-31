@@ -5,10 +5,12 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { certifications, profile } from '../data/content';
 import { cv } from '../data/cv';
+import { cvFile } from '../data/cvfile';
 
 const base = import.meta.env.BASE_URL;
 const m = (p: string) => `${base}${p}`;
-const pdf = `${m(profile.cv)}?v=${createHash('sha1').update(readFileSync(`public/${profile.cv}`)).digest('hex').slice(0, 8)}`;
+const file = cvFile();
+const pdf = `${m(file)}?v=${createHash('sha1').update(readFileSync(`public/${file}`)).digest('hex').slice(0, 8)}`;
 const { personal: me } = cv;
 ---
 <Base title={`CV — ${cv.name}`} description={cv.summary}>

@@ -27,7 +27,7 @@ LABEL = 'com.falgunsinha.portfolio-sync'
 PLIST = Path.home() / 'Library' / 'LaunchAgents' / f'{LABEL}.plist'
 FUNCS = ROOT / 'supabase' / 'functions'
 WATCH = {
-    'kb': ['src', 'public/media/docs/Falgun_cv.pdf',
+    'kb': ['src', 'public/media/docs/cv',
            'fitanalyser/prompt.txt', 'fitanalyser/fit.txt',
            'fitanalyser/build.py', 'fitanalyser/dump.mjs'],
     'db': ['supabase/migrations'],

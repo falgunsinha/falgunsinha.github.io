@@ -5,7 +5,6 @@ export const profile = {
   email: 'falgun.sinha@gmail.com',
   linkedin: 'https://www.linkedin.com/in/falgun-sinha/',
   github: 'https://github.com/falgunsinha',
-  cv: 'media/docs/Falgun_cv.pdf',
   
   headlineRoles: ['AI Product Manager', 'GenAI', 'RAG', 'Agents', 'Machine Learning', 'Data & AI'],
  
